@@ -1,5 +1,6 @@
 ---
 import Layout from '@layouts/Layout.astro';
+import Portrait from '@components/Portrait.astro';
 ---
 
 <Layout
@@ -7,8 +8,14 @@ import Layout from '@layouts/Layout.astro';
   description='This is the mockup of the home page of my portfolio.'
 >
   <main>
+    <section
+      id='intro'
+      aria-label='Intro'
+      class='flex min-h-svh items-end justify-center overflow-hidden bg-paper'
+    >
+      <Portrait />
+    </section>
     <!-- Reference colours for the first iteration; the new design will replace them. -->
-    <section id='intro' aria-label='Intro' class='min-h-svh bg-paper'></section>
     <section id='about' aria-label='About' class='min-h-svh bg-tennis-ball'></section>
     <section id='journey' aria-label='Journey' class='min-h-svh bg-ultramarine'></section>
   </main>

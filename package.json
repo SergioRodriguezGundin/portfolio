@@ -18,10 +18,12 @@
     "@fontsource/audiowide": "^5.3.0",
     "astro": "^4.15.1",
     "tailwindcss": "^3.4.10",
+    "three": "^0.187.0",
     "typescript": "^5.5.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.6",
+    "@types/three": "^0.187.0"
   }
 }

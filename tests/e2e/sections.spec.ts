@@ -32,6 +32,34 @@ test('an anchor scrolls its section into view', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Journey' })).toBeInViewport({ ratio: 0.9 });
 });
 
+test('Intro shows the portrait, resting on its bottom edge', async ({ page }) => {
+  const intro = page.getByRole('region', { name: 'Intro' });
+  const portrait = intro.getByRole('img', { name: 'Low-poly portrait of Sergio' });
+  await expect(portrait).toBeVisible();
+  expect(await portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+  // Wait for the entrance to finish before measuring.
+  const frame = intro.locator('[data-portrait]');
+  await frame.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const introBox = (await intro.boundingBox())!;
+  const box = (await frame.boundingBox())!;
+  expect(Math.abs(box.y + box.height - (introBox.y + introBox.height))).toBeLessThanOrEqual(1);
+});
+
+test('the pointer turns the portrait into palette-colour blocks', async ({ page }) => {
+  const frame = page.locator('[data-portrait="ready"]');
+  await expect(frame).toBeVisible();
+  await frame.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+
+  const box = (await frame.boundingBox())!;
+  const before = await frame.locator('canvas').screenshot();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.45);
+  await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height * 0.45 + 12);
+  await expect(async () => {
+    expect(Buffer.compare(before, await frame.locator('canvas').screenshot())).not.toBe(0);
+  }).toPass({ timeout: 2000 });
+});
+
 test('there is no theme switch', async ({ page }) => {
   await expect(page.getByRole('button', { name: /theme/i })).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
