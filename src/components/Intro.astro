@@ -1,0 +1,119 @@
+---
+// Intro: the Name heading, the Role word behind the portrait and the Role sticker
+// beside it, on a paper field with the dot field in the top-right corner.
+import DotField from '@components/DotField.astro';
+import Portrait from '@components/Portrait.astro';
+---
+
+<section id='intro' aria-label='Intro' class='intro'>
+  <DotField />
+
+  <header class='intro__head' data-dots-clear>
+    <h1>Sergio<br />Rodríguez <br class='intro__break' />Gundín</h1>
+    <p class='sr-only'>Software Engineer</p>
+  </header>
+
+  <div class='intro__role' data-role-word aria-hidden='true'>Software</div>
+  <div class='intro__sticker sp-wipe-in' style='--i: 6' data-role-sticker aria-hidden='true'>
+    <span>Engineer</span>
+  </div>
+
+  <Portrait />
+</section>
+
+<style>
+  .intro {
+    /* The portrait's box, so the words can be placed against it. */
+    --pw: min(100vw, calc(80svh * 1012 / 840));
+    --ph: calc(var(--pw) * 840 / 1012);
+    --role-bottom: calc(var(--ph) * 0.16);
+    --sticker-size: clamp(32px, 5.4vw, 80px);
+
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--night);
+  }
+
+  /* Back to front: dots, Role word, portrait, then the heading and the sticker. */
+  .intro :global(.sp-dots) { z-index: 0; }
+  .intro__role { z-index: 1; }
+  .intro :global(.sp-portrait) { z-index: 2; }
+  .intro__head, .intro__sticker { z-index: 3; }
+
+  .intro__head {
+    position: absolute;
+    top: var(--space-12);
+    left: var(--space-12);
+  }
+  .intro__break { display: none; }
+  .intro__head h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 51px;
+    line-height: 1.02;
+    letter-spacing: -0.031em;
+  }
+
+  .intro__role {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--role-bottom);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(72px, 19vw, 320px);
+    line-height: 0.9;
+    letter-spacing: -0.031em;
+    white-space: nowrap;
+  }
+
+  /* The sticker sits at the Role word's height, straddling its lower-left edge. */
+  .intro__sticker {
+    position: absolute;
+    left: max(var(--space-12), calc(50% - 46vw));
+    bottom: calc(var(--role-bottom) - 0.5 * var(--sticker-size));
+    transform: rotate(-3deg);
+    transform-origin: left bottom;
+  }
+  .intro__sticker span {
+    display: block;
+    padding: 0.08em 0.32em 0.14em;
+    border-radius: var(--radius-sticker);
+    background: var(--ultramarine);
+    color: var(--tennis-ball);
+    font-family: var(--font-display);
+    font-size: var(--sticker-size);
+    line-height: 1.02;
+    letter-spacing: -0.031em;
+  }
+  .intro__sticker::after {
+    content: '';
+    position: absolute;
+    left: 4%;
+    right: -6%;
+    bottom: -18px;
+    height: var(--space-2);
+    background: var(--night);
+    transform: rotate(-1.5deg);
+  }
+
+  @media (max-width: 640px) {
+    .intro {
+      /* The portrait runs wider than the screen so it fills the section. */
+      --pw: min(150vw, calc(62svh * 1012 / 840));
+      /* The Role word rises above the head; the hair overlaps its lower edge. */
+      --role-bottom: calc(var(--ph) * 0.9);
+    }
+    .intro :global(.sp-portrait) { width: var(--pw); flex: none; }
+    .intro__head { top: var(--space-6); left: var(--space-4); }
+    .intro__head h1 { font-size: 38px; }
+    .intro__break { display: inline; }
+    .intro__sticker { left: var(--space-4); }
+    .intro__sticker::after { bottom: -12px; height: var(--space-1); }
+  }
+</style>

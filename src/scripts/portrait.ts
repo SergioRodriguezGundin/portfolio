@@ -171,3 +171,6 @@ async function mount(root: HTMLElement) {
 }
 
 document.querySelectorAll<HTMLElement>('[data-portrait]').forEach((root) => void mount(root));
+
+// A module, so its names stay out of the other scripts' scope.
+export {};

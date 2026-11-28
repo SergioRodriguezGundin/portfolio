@@ -1,0 +1,19 @@
+---
+// The dot field behind a section. Decorative: drawn on a canvas by the script.
+---
+
+<canvas class='sp-dots' data-dots aria-hidden='true'></canvas>
+
+<script>
+  import '../scripts/dot-field';
+</script>
+
+<style>
+  .sp-dots {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+</style>

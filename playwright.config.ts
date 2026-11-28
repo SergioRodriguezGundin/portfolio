@@ -22,7 +22,8 @@ export default defineConfig({
   ],
   webServer: {
     // The Vercel adapter does not support `astro preview`, so the tests run against the dev server.
-    command: `pnpm astro dev --port ${port}`,
+    // Run node directly: through pnpm, Windows leaves the server running after the tests.
+    command: `node node_modules/astro/astro.js dev --port ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
