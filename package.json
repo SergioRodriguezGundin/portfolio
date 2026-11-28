@@ -8,7 +8,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check": "astro check && playwright test"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.3",
