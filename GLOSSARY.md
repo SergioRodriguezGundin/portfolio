@@ -25,6 +25,22 @@ _Avoid_: block, panel, slide, bento
 **Intro**:
 The first section: who he is.
 
+**Name heading**:
+His name, "Sergio Rodríguez Gundín", as the heading of Intro.
+_Avoid_: logo, title
+
+**Role word**:
+The giant word, "Software", behind the portrait in Intro.
+_Avoid_: title, tagline
+
+**Role sticker**:
+The word "Engineer" beside the portrait in Intro, on a tilted ultramarine block. With the Role word it reads "Software Engineer".
+_Avoid_: badge, tag, highlight
+
+**Connect bubble**:
+The floating circle, "Let's connect", that stays on screen over every section and opens into his contact links (LinkedIn, email).
+_Avoid_: CTA, floating button, contact button
+
 **About**:
 The section after Intro: more about him.
 

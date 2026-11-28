@@ -81,8 +81,24 @@ body { margin: 0; background: var(--surface); color: var(--text); font-family: v
   50% { transform: scale(1.04) rotate(-2deg); }
 }
 .sp-breathe { animation: sp-breathe 6s var(--sp-ease) infinite; transform-origin: 50% 50%; }
+/* Portrait — rests on the bottom edge of its section and rises in from below it.
+   The section needs overflow hidden so the portrait is clipped while it rises.
+   The canvas draws the same image through the pointer shader and replaces the img once ready. */
+@keyframes sp-rise-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sp-portrait {
+  position: relative; aspect-ratio: 1012 / 840;
+  width: min(100%, calc(80svh * 1012 / 840));
+  animation: sp-rise-in var(--sp-dur) var(--sp-ease) backwards;
+}
+.sp-portrait img, .sp-portrait canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.sp-portrait canvas { visibility: hidden; }
+.sp-portrait[data-portrait="ready"] canvas { visibility: visible; }
+.sp-portrait[data-portrait="ready"] img { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .sp-wipe-in, .sp-breathe { animation: none; }
+  .sp-wipe-in, .sp-breathe, .sp-portrait { animation: none; }
   .sp-btn, .sp-card, .sp-tag, .sp-frame { transition: none; }
 }
 

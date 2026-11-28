@@ -1,0 +1,119 @@
+---
+// The Connect bubble: a floating circle that stays on screen over every section and
+// opens into his contact links on hover, keyboard focus or tap.
+const links = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sergio-rodr%C3%ADguez-gundin-435a6713b' },
+  { label: 'Email', href: 'mailto:sergio.gundin.rodriguez@gmail.com?subject=Hello' },
+];
+---
+
+<div class='bubble' data-connect-bubble>
+  <button class='bubble__toggle' type='button' aria-expanded='false' aria-controls='connect-links'>
+    Let's connect
+  </button>
+  <ul class='bubble__links' id='connect-links'>
+    {
+      links.map(({ label, href }, i) => (
+        <li style={`--i: ${i}`}>
+          <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel='noopener'>
+            {label}
+            <span aria-hidden='true'>↗</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import '../scripts/connect-bubble';
+</script>
+
+<style>
+  .bubble {
+    --size: 96px;
+    position: fixed;
+    right: var(--space-6);
+    bottom: var(--space-6);
+    z-index: 50;
+    width: var(--size);
+    height: var(--size);
+    border-radius: calc(var(--size) / 2);
+    overflow: hidden;
+    background: var(--tennis-ball);
+    color: var(--night);
+    box-shadow: var(--shadow-hard);
+    transition:
+      width var(--sp-dur) var(--sp-ease),
+      height var(--sp-dur) var(--sp-ease),
+      border-radius var(--sp-dur) var(--sp-ease),
+      transform var(--sp-dur) var(--sp-ease),
+      box-shadow var(--sp-dur) var(--sp-ease);
+  }
+  .bubble:not([data-dismissed]):is(:hover, :focus-within, [data-open]) {
+    width: 232px;
+    height: 168px;
+    border-radius: var(--radius-button);
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-hard-lift);
+  }
+
+  .bubble__toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--size);
+    height: var(--size);
+    padding: var(--space-4);
+    color: inherit;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.007em;
+    line-height: 1.3;
+    text-transform: lowercase;
+  }
+  .bubble__toggle:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -8px;
+    border-radius: 50%;
+  }
+
+  .bubble__links {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    visibility: hidden;
+  }
+  .bubble__links li {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--sp-dur) var(--sp-ease);
+  }
+  .bubble:not([data-dismissed]):is(:hover, :focus-within, [data-open]) .bubble__links { visibility: visible; }
+  .bubble:not([data-dismissed]):is(:hover, :focus-within, [data-open]) .bubble__links li {
+    clip-path: inset(0 0 0 0);
+    transition-delay: calc(200ms + var(--i) * var(--sp-stagger));
+  }
+  .bubble__links a {
+    display: flex;
+    gap: var(--space-2);
+    font-family: var(--font-display);
+    font-size: 21px;
+    line-height: 1.02;
+    letter-spacing: -0.031em;
+  }
+  .bubble__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .bubble__links a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+
+  @media (max-width: 640px) {
+    .bubble { --size: 80px; right: var(--space-4); bottom: var(--space-4); }
+    .bubble__toggle { padding: var(--space-2); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bubble, .bubble__links li { transition: none; }
+  }
+</style>
