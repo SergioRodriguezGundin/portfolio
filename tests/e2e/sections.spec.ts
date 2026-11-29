@@ -59,11 +59,21 @@ test('the pointer turns the portrait into palette-colour blocks', async ({ page 
   await frame.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 
   const box = (await frame.boundingBox())!;
-  const before = await frame.locator('canvas').screenshot();
+  // The part of the portrait on screen. Not an element screenshot: on mobile the portrait is wider
+  // than the viewport, so Playwright would resize the viewport to fit it, and a resize clears the trail.
+  const viewport = page.viewportSize()!;
+  const x = Math.max(0, box.x);
+  const clip = {
+    x,
+    y: box.y,
+    width: Math.min(viewport.width, box.x + box.width) - x,
+    height: Math.min(viewport.height, box.y + box.height) - box.y,
+  };
+  const before = await page.screenshot({ clip });
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.45);
   await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height * 0.45 + 12);
   await expect(async () => {
-    expect(Buffer.compare(before, await frame.locator('canvas').screenshot())).not.toBe(0);
+    expect(Buffer.compare(before, await page.screenshot({ clip }))).not.toBe(0);
   }).toPass({ timeout: 2000 });
 });
 
