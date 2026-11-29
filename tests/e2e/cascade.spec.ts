@@ -26,6 +26,18 @@ async function expectActive(page: Page, index: number) {
   await expect(journeyOf(page).getByText(`0${index + 1} / 06`)).toBeVisible();
 }
 
+/** How far the page has scrolled into Journey, in pixels: 0 with the section's top at the top of the screen. */
+const scrolledInto = (page: Page) =>
+  page.evaluate(() => -document.querySelector('#journey')!.getBoundingClientRect().top);
+
+/** The page has come to rest on a scroll step of Journey. */
+async function expectAtStep(page: Page, step: number) {
+  const wanted = step * page.viewportSize()!.height * 0.7;
+  await expect(async () => {
+    expect(Math.abs((await scrolledInto(page)) - wanted)).toBeLessThanOrEqual(1);
+  }).toPass();
+}
+
 test.describe('with 3D available and no reduced-motion preference', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -92,6 +104,128 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     }
     await expect(sceneCanvas(page)).toHaveCount(1);
     await expect(journey.locator('canvas:not([aria-hidden="true"]):not([role="img"])')).toHaveCount(0);
+  });
+
+  test('the arrow keys move one Case forward or back, by scrolling the page to its step', async ({ page }) => {
+    await scrollToStep(page, 0);
+    await expectActive(page, 0);
+
+    await page.keyboard.press('ArrowRight');
+    await expectActive(page, 1);
+    await expectAtStep(page, 1);
+    await page.keyboard.press('ArrowDown');
+    await expectActive(page, 2);
+    await expectAtStep(page, 2);
+
+    await page.keyboard.press('ArrowLeft');
+    await expectActive(page, 1);
+    await expectAtStep(page, 1);
+    await page.keyboard.press('ArrowUp');
+    await expectActive(page, 0);
+    await expectAtStep(page, 0);
+  });
+
+  test('before the section is pinned, the arrow keys scroll the page as usual', async ({ page }) => {
+    // Half a step short of the section's top: Journey is on screen, but not pinned yet.
+    await scrollToStep(page, -0.5);
+
+    await page.keyboard.press('ArrowDown');
+    // An ordinary key scroll is a few lines at most; a move to the next Case would be a step and a half.
+    await page.waitForTimeout(700);
+    expect(await scrolledInto(page)).toBeLessThan(0);
+    await expectActive(page, 0);
+  });
+
+  test('at the first and last Case the arrow keys are left alone, so the page scrolls on', async ({ page, isMobile }) => {
+    // Whether a key press was left to the browser, as the page itself can tell.
+    await page.evaluate(() => {
+      const seen = ((window as unknown as { leftAlone: boolean[] }).leftAlone = [] as boolean[]);
+      // Added after the page's own listeners, so it sees what they decided.
+      window.addEventListener('keydown', (event) => seen.push(!event.defaultPrevented));
+    });
+    const press = async (key: string) => {
+      await page.keyboard.press(key);
+      return page.evaluate(() => (window as unknown as { leftAlone: boolean[] }).leftAlone.pop());
+    };
+
+    await scrollToStep(page, 0);
+    await expectActive(page, 0);
+    expect(await press('ArrowRight')).toBe(false);
+    await expectAtStep(page, 1);
+    await scrollToStep(page, 0);
+    await expectActive(page, 0);
+    for (const key of ['ArrowLeft', 'ArrowUp']) expect(await press(key)).toBe(true);
+    // The page scrolls back towards About. The emulated phone does not scroll on key presses at all.
+    if (!isMobile) await expect.poll(() => scrolledInto(page)).toBeLessThan(0);
+    await expectActive(page, 0);
+
+    await scrollToStep(page, LAST);
+    await expectActive(page, LAST);
+    for (const key of ['ArrowRight', 'ArrowDown']) expect(await press(key)).toBe(true);
+    await page.waitForTimeout(700);
+    await expectActive(page, LAST);
+  });
+
+  test('with focus in a form field or editable text, the arrow keys are left alone', async ({ page }) => {
+    // The page has no field of its own yet, so the test brings two.
+    await page.evaluate(() => {
+      const stage = document.querySelector('#journey [data-stage]')!;
+      stage.insertAdjacentHTML(
+        'beforeend',
+        `<input aria-label="A field" style="position: absolute; top: 0; left: 0" />
+         <p contenteditable="true" aria-label="Editable text" style="position: absolute; top: 2em; left: 0">text</p>`,
+      );
+    });
+    await scrollToStep(page, 1);
+    await expectActive(page, 1);
+
+    for (const name of ['A field', 'Editable text']) {
+      await page.getByLabel(name).focus();
+      for (const key of ['ArrowRight', 'ArrowLeft']) await page.keyboard.press(key);
+      await page.waitForTimeout(700);
+      await expectAtStep(page, 1);
+      await expectActive(page, 1);
+    }
+  });
+
+  test('a click on a Case further back brings it to the front', async ({ page, isMobile }) => {
+    // A point where a Case behind the first one shows with the first Case active, as fractions
+    // of the viewport, and which Case it is. Read off the scene's framing on each screen size.
+    const behind = isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 };
+    const { width, height } = page.viewportSize()!;
+    await scrollToStep(page, 0);
+    await expectActive(page, 0);
+    // The scene draws only what it has been seen to show.
+    await page.waitForTimeout(500);
+
+    await page.mouse.click(width * behind.x, height * behind.y);
+    await expectActive(page, behind.index);
+    await expectAtStep(page, behind.index);
+  });
+
+  test('a sideways drag on the Cascade moves one Case in its direction, and a short one moves none', async ({ page }) => {
+    const { width, height } = page.viewportSize()!;
+    // Clear paper above the Cascade, away from the details card.
+    const from = { x: width * 0.5, y: height * 0.05 };
+    const drag = async (dx: number) => {
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + dx, from.y + 10, { steps: 5 });
+      await page.mouse.up();
+    };
+    await scrollToStep(page, 0);
+    await expectActive(page, 0);
+
+    await drag(-120);
+    await expectActive(page, 1);
+    await expectAtStep(page, 1);
+    await drag(120);
+    await expectActive(page, 0);
+    await expectAtStep(page, 0);
+
+    await drag(-30);
+    await page.waitForTimeout(700);
+    await expectAtStep(page, 0);
   });
 });
 
