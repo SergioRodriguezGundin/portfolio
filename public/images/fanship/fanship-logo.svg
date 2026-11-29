@@ -1,0 +1,5 @@
+<!-- Placeholder until Fanship's real logo arrives (ticket 06). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 32" width="96" height="32" fill="#ff3d9a">
+  <path d="M0 0h24v8H8v6h12v8H8v10H0z"/>
+  <rect x="32" y="12" width="64" height="8"/>
+</svg>

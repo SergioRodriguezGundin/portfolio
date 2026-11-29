@@ -1,10 +1,14 @@
 {
-  "id": "bankinter",
-  "sortOrder": 4,
+  "sortOrder": 5,
   "title": "Bankinter",
-  "logo": "/images/bankinter/bankinter-logo.png",
+  "employer": "Sopra Steria",
+  "role": "Frontend Developer",
+  "period": "2016 - 2018",
+  "logo": "/images/bankinter/bankinter-logo.svg",
+  "brandColours": [
+    "#ff821c"
+  ],
   "description": "Bankinter is the second largest bank in Spain and is part of the Banco Santander group. It offers a wide range of financial services to its customers.",
-  "company": "Bankinter",
   "milestones": [
     {
       "strongPoints": [
@@ -42,8 +46,8 @@
     }
   ],
   "url": "https://www.bankinter.com",
-  "colors": {
-    "project-primary": "sopra-bankinter"
-  },
-  "background": "/images/bankinter/bankinter.webp"
+  "placeholders": [
+    "logo",
+    "brandColours"
+  ]
 }

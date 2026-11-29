@@ -1,0 +1,21 @@
+{
+  "sortOrder": 1,
+  "title": "Fanship",
+  "employer": "Dixper",
+  "role": "Lead Software Engineer",
+  "period": "2025 - Present",
+  "logo": "/images/fanship/fanship-logo.svg",
+  "brandColours": [
+    "#ff3d9a"
+  ],
+  "description": "Placeholder: Sergio’s current project at Dixper. The real description is still to come.",
+  "milestones": [],
+  "stack": [],
+  "placeholders": [
+    "description",
+    "milestones",
+    "stack",
+    "logo",
+    "brandColours"
+  ]
+}

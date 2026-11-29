@@ -1,10 +1,14 @@
 {
-  "id": "la-liga",
-  "sortOrder": 3,
+  "sortOrder": 4,
   "title": "La Liga Fantasy",
-  "logo": "/images/laliga/laliga-logo.png",
+  "employer": "Secture",
+  "role": "Frontend Developer",
+  "period": "2018 - 2020",
+  "logo": "/images/laliga/laliga-logo.svg",
+  "brandColours": [
+    "#ff4942"
+  ],
   "description": "A sports management app where users can build their own teams using real football players. A fun and competitive experience with friends or in public leagues.",
-  "company": "La Liga",
   "milestones": [
     {
       "strongPoints": [
@@ -54,8 +58,8 @@
     }
   ],
   "url": "https://www.laliga.com",
-  "colors": {
-    "project-primary": "secture-laliga"
-  },
-  "background": "/images/laliga/laligafantasy.webp"
+  "placeholders": [
+    "logo",
+    "brandColours"
+  ]
 }

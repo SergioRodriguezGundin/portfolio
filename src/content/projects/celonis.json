@@ -1,10 +1,14 @@
 {
-  "id": "celonis",
-  "sortOrder": 1,
+  "sortOrder": 2,
   "title": "Celonis",
-  "logo": "/images/celonis/celonis-logo.png",
+  "employer": "Celonis",
+  "role": "Software Engineer",
+  "period": "Jun 2024 - Apr 2025",
+  "logo": "/images/celonis/celonis-logo.svg",
+  "brandColours": [
+    "#59fe4d"
+  ],
   "description": "Celonis is the leading provider of process mining software. It is the leading provider of process mining software in the world and is used by many large companies.",
-  "company": "Celonis",
   "milestones": [
     {
       "strongPoints": [
@@ -37,8 +41,8 @@
     }
   ],
   "url": "https://www.celonis.com",
-  "colors": {
-    "project-primary": "celonis-foreground"
-  },
-  "background": "/images/celonis/celonis.webp"
+  "placeholders": [
+    "logo",
+    "brandColours"
+  ]
 }

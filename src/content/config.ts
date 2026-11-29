@@ -1,13 +1,20 @@
 import { defineCollection, z } from 'astro:content';
 
+// The one source for Journey: one entry per project, each carrying the role it was built in.
 const projectsCollection = defineCollection({
   type: 'data',
   schema: z.object({
-    id: z.string(),
+    // 1 is the most recent project.
     sortOrder: z.number(),
     title: z.string(),
-    company: z.string(),
+    employer: z.string(),
+    role: z.string(),
+    period: z.string(),
     logo: z.string(),
+    // Third-party brand colours: they appear only on this project's Cover.
+    brandColours: z.array(z.string()).min(1),
+    // The Cover illustration; without one the Cover is a flat fill in the first brand colour.
+    illustration: z.string().optional(),
     description: z.string(),
     milestones: z.array(z.object({
       strongPoints: z.array(z.string()).optional(),
@@ -18,28 +25,12 @@ const projectsCollection = defineCollection({
       name: z.string(),
       icon: z.string(),
     })),
-    url: z.string().url(),
-    colors: z.object({
-      'project-primary': z.string(),
-    }),
-    background: z.string(),
-  }),
-});
-
-const journeyCollection = defineCollection({
-  type: 'data',
-  schema: z.object({
-    id: z.string(),
-    sortOrder: z.number(),
-    jobPosition: z.string(),
-    company: z.string(),
-    period: z.string(),
-    url: z.string().url(),
-    color: z.string(),
+    url: z.string().url().optional(),
+    // Fields whose values stand in until Sergio supplies the real ones.
+    placeholders: z.array(z.enum(['description', 'milestones', 'stack', 'logo', 'brandColours'])).optional(),
   }),
 });
 
 export const collections = {
   projects: projectsCollection,
-  journey: journeyCollection,
 };

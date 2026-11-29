@@ -1,0 +1,148 @@
+---
+// Journey: the six projects as a list, most recent first, on a paper field.
+// Each entry shows its Cover flat beside the project's text.
+import { getCollection } from 'astro:content';
+import { COVER_HEIGHT, COVER_WIDTH } from '../scripts/cover';
+
+const projects = (await getCollection('projects'))
+  .map((entry) => entry.data)
+  .sort((a, b) => a.sortOrder - b.sortOrder);
+---
+
+<section id='journey' aria-label='Journey' class='journey'>
+  <ol class='journey__list'>
+    {
+      projects.map((project) => (
+        <li>
+          <article class='journey__entry'>
+            {/* Until the Cover is composed, the canvas shows its flat brand-colour fill. */}
+            <canvas
+              class='journey__cover'
+              role='img'
+              aria-label={`Cover of ${project.title}`}
+              width={COVER_WIDTH}
+              height={COVER_HEIGHT}
+              style={`background: ${project.brandColours[0]}`}
+              data-cover
+              data-parts={JSON.stringify({
+                name: project.title,
+                logo: project.logo,
+                colours: project.brandColours,
+                illustration: project.illustration,
+              })}
+            />
+            <div class='journey__text'>
+              <h2 class='h2'>{project.title}</h2>
+              <dl class='journey__meta label'>
+                <dt class='sr-only'>Employer</dt>
+                <dd>{project.employer}</dd>
+                <dt class='sr-only'>Role</dt>
+                <dd>{project.role}</dd>
+                <dt class='sr-only'>Period</dt>
+                <dd>{project.period}</dd>
+              </dl>
+              <p>{project.description}</p>
+              {project.stack.length > 0 && (
+                <ul class='journey__stack' aria-label='Stack'>
+                  {project.stack.map((tech) => (
+                    <li class='sp-tag'>{tech.name}</li>
+                  ))}
+                </ul>
+              )}
+              {project.milestones.length > 0 && (
+                <ul class='journey__milestones' aria-label='Milestones'>
+                  {project.milestones.map((milestone) => (
+                    <li>
+                      <span class='body-bold'>{milestone.title}</span>
+                      {milestone.strongPoints && (
+                        <ul>
+                          {milestone.strongPoints.map((point) => (
+                            <li>{point}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<script>
+  import { composeCover } from '../scripts/cover';
+
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas[data-cover]')) {
+    composeCover(canvas, JSON.parse(canvas.dataset.parts!)).then(() => {
+      canvas.dataset.cover = 'ready';
+    });
+  }
+</script>
+
+<style>
+  .journey {
+    min-height: 100svh;
+    padding: var(--space-12);
+    background: var(--paper);
+    color: var(--night);
+  }
+  .journey__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .journey__entry {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+  .journey__cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    box-shadow: var(--shadow-hard);
+  }
+  .journey__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .journey__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+  .journey__meta dd:not(:last-child)::after {
+    content: '·';
+    margin-left: var(--space-2);
+  }
+  .journey__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  .journey__milestones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .journey__milestones ul {
+    padding-left: var(--space-4);
+  }
+
+  @media (max-width: 640px) {
+    .journey { padding: var(--space-12) var(--space-4); }
+    .journey__entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+    .journey__cover { max-width: 280px; }
+  }
+</style>
