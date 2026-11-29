@@ -13,7 +13,7 @@ const projects = (await getCollection('projects'))
 
 <section id='journey' aria-label='Journey' class='journey' style={`--cases: ${projects.length}`}>
   <div class='journey__stage' data-stage>
-    <div class='journey__card'>
+    <div class='journey__card' data-card>
       <p class='journey__counter label'>journey · <span data-counter></span></p>
       <ol class='journey__list'>
         {
@@ -160,6 +160,8 @@ const projects = (await getCollection('projects'))
     height: 100svh;
     overflow: hidden;
     background: var(--paper);
+    /* A vertical swipe scrolls the page; a sideways one is left to the Cascade. */
+    touch-action: pan-y pinch-zoom;
   }
   .journey__stage > :global(canvas[aria-hidden]) {
     position: absolute;

@@ -1,6 +1,6 @@
 // Cascade scene: everything 3D in Journey. It is given a stage element, the composed Covers
-// and the scene settings, and draws the Cases at a progress through the Cascade. It knows
-// nothing about scrolling, content or the details card.
+// and the scene settings, draws the Cases at a progress through the Cascade, and tells which
+// Case is under a point. It knows nothing about scrolling, content or the details card.
 
 import * as THREE from 'three';
 import { MOBILE_QUERY, type CascadeSettings } from './cascade-settings';
@@ -8,6 +8,8 @@ import { MOBILE_QUERY, type CascadeSettings } from './cascade-settings';
 export interface CascadeScene {
   /** Brings the Cascade to `progress`: 0 puts the first Case at the front, 1 the second, and so on. */
   show(progress: number): void;
+  /** The index of the Case drawn under a point of the viewport, or null where there is none. */
+  caseAt(clientX: number, clientY: number): number | null;
   dispose(): void;
 }
 
@@ -128,6 +130,7 @@ export function createCascadeScene(
     return group;
   });
 
+  const raycaster = new THREE.Raycaster();
   const mobile = matchMedia(MOBILE_QUERY);
   let target = 0;
   // Unset until the first `show`, which is drawn as it is rather than animated to.
@@ -203,6 +206,21 @@ export function createCascadeScene(
         draw();
       }
       wake();
+    },
+    caseAt(clientX, clientY) {
+      // The Cases stand where the last frame drew them.
+      const box = canvas.getBoundingClientRect();
+      if (!visible || !box.width || !box.height) return null;
+      const point = new THREE.Vector2(
+        ((clientX - box.left) / box.width) * 2 - 1,
+        1 - ((clientY - box.top) / box.height) * 2,
+      );
+      raycaster.setFromCamera(point, camera);
+      // The nearest Case wins; one that has been passed is not there to be pressed.
+      const shown = cases.filter((group) => group.visible);
+      const hit = raycaster.intersectObjects(shown)[0];
+      const index = hit ? cases.indexOf(hit.object.parent as THREE.Group) : -1;
+      return index < 0 ? null : index;
     },
     dispose() {
       cancelAnimationFrame(frame);

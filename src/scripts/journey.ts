@@ -1,9 +1,15 @@
 // Journey section: composes each entry's flat Cover, and, when the browser can draw 3D and
 // the visitor has not asked for reduced motion, upgrades the list to the pinned Cascade.
-// The page's scroll position alone decides the Active Case.
+// The page's scroll position alone decides the Active Case: the arrow keys, a drag and a
+// click all move through the Cascade by scrolling the page.
 
 import { cascadeSettings } from './cascade-settings';
 import { composeCover } from './cover';
+
+/** A press that travels further sideways than this, in pixels, is a drag; a shorter one is a click. */
+const DRAG_DISTANCE = 50;
+/** How many Cases each arrow key moves by. */
+const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 function canDraw3D(): boolean {
   const gl = document.createElement('canvas').getContext('webgl2');
@@ -42,11 +48,32 @@ async function mount(section: HTMLElement) {
   const pad = (n: number) => String(n).padStart(2, '0');
   let active = -1;
 
+  // The section is one stage tall plus one scroll step per further Case.
+  const stepHeight = () => (section.offsetHeight - stage!.offsetHeight) / last;
+
+  /** Every move besides scrolling is a smooth scroll of the page to the wanted Case's step. */
+  function goTo(index: number) {
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + index * stepHeight(), behavior: 'smooth' });
+  }
+
+  /** The stage is pinned while the section covers the whole screen. A pixel of slack absorbs fractional scroll positions. */
+  function pinned(): boolean {
+    const { top, bottom } = section.getBoundingClientRect();
+    return top <= 1 && bottom >= stage!.offsetHeight - 1;
+  }
+
+  /** Moves `delta` Cases from the Active Case. False at either end, where there is no such Case. */
+  function move(delta: number): boolean {
+    const wanted = active + delta;
+    if (wanted < 0 || wanted > last) return false;
+    goTo(wanted);
+    return true;
+  }
+
   function update() {
-    // The section is one stage tall plus one scroll step per further Case.
-    const step = (section.offsetHeight - stage!.offsetHeight) / last;
     const scrolled = -section.getBoundingClientRect().top;
-    const index = Math.max(0, Math.min(last, Math.round(scrolled / step)));
+    const index = Math.max(0, Math.min(last, Math.round(scrolled / stepHeight())));
     scene.show(index);
     if (index === active) return;
     active = index;
@@ -56,6 +83,48 @@ async function mount(section: HTMLElement) {
     });
     counter!.textContent = `${pad(index + 1)} / ${pad(entries.length)}`;
   }
+
+  window.addEventListener('keydown', (event) => {
+    const delta = ARROWS[event.key];
+    if (!delta || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    // In a form field or editable text the arrows move the caret.
+    const focused = event.target instanceof HTMLElement ? event.target : null;
+    if (focused?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    if (!pinned()) return;
+    // A held key moves one Case: restarting the smooth scroll on every repeat would stall it.
+    // At the first and last Case the key is left alone, so the page scrolls on.
+    if (event.repeat ? active + delta >= 0 && active + delta <= last : move(delta)) event.preventDefault();
+  });
+
+  // A press on the Cascade, from where it began. Presses on the details card are the card's own.
+  let press: { id: number; x: number; y: number } | undefined;
+  stage.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    if (event.target instanceof Element && event.target.closest('[data-card]')) return;
+    // Keeps a mouse drag from selecting the card's text on its way.
+    if (event.pointerType === 'mouse') event.preventDefault();
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  window.addEventListener('pointerup', (event) => {
+    if (!press || event.pointerId !== press.id) return;
+    const { x, y } = press;
+    const dx = event.clientX - x;
+    const dy = event.clientY - y;
+    press = undefined;
+    if (Math.abs(dx) > DRAG_DISTANCE) {
+      // The Cascade runs off to the left, so pulling it right-to-left brings the next Case.
+      if (Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+      return;
+    }
+    if (Math.abs(dy) > DRAG_DISTANCE) return;
+    // The Case under where the press began, so one released over the details card still counts.
+    const clicked = scene.caseAt(x, y);
+    if (clicked !== null && clicked !== active) goTo(clicked);
+  });
+  // The browser takes a touch over once it turns into a vertical scroll.
+  window.addEventListener('pointercancel', (event) => {
+    if (event.pointerId === press?.id) press = undefined;
+  });
 
   window.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
