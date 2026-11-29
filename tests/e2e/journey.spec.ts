@@ -10,6 +10,10 @@ const projects = [
   { name: 'Dreamfit', employer: 'Webtools', role: 'Frontend Developer', period: '2015 - 2016' },
 ];
 
+// These read Journey as the list: what ships to every visitor, and what stays on screen
+// without 3D or with reduced motion. The Cascade it upgrades to is in cascade.spec.ts.
+test.use({ reducedMotion: 'reduce' });
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });

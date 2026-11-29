@@ -1,6 +1,8 @@
 ---
 // Journey: the six projects as a list, most recent first, on a paper field.
-// Each entry shows its Cover flat beside the project's text.
+// Each entry shows its Cover flat beside the project's text. This is what ships to every
+// visitor; where 3D can be drawn and motion is welcome, the script upgrades it to the
+// pinned Cascade, with the entries as the details card (`data-cascade` on the section).
 import { getCollection } from 'astro:content';
 import { COVER_HEIGHT, COVER_WIDTH } from '../scripts/cover';
 
@@ -9,78 +11,77 @@ const projects = (await getCollection('projects'))
   .sort((a, b) => a.sortOrder - b.sortOrder);
 ---
 
-<section id='journey' aria-label='Journey' class='journey'>
-  <ol class='journey__list'>
-    {
-      projects.map((project) => (
-        <li>
-          <article class='journey__entry'>
-            {/* Until the Cover is composed, the canvas shows its flat brand-colour fill. */}
-            <canvas
-              class='journey__cover'
-              role='img'
-              aria-label={`Cover of ${project.title}`}
-              width={COVER_WIDTH}
-              height={COVER_HEIGHT}
-              style={`background: ${project.brandColours[0]}`}
-              data-cover
-              data-parts={JSON.stringify({
-                name: project.title,
-                logo: project.logo,
-                colours: project.brandColours,
-                illustration: project.illustration,
-              })}
-            />
-            <div class='journey__text'>
-              <h2 class='h2'>{project.title}</h2>
-              <dl class='journey__meta label'>
-                <dt class='sr-only'>Employer</dt>
-                <dd>{project.employer}</dd>
-                <dt class='sr-only'>Role</dt>
-                <dd>{project.role}</dd>
-                <dt class='sr-only'>Period</dt>
-                <dd>{project.period}</dd>
-              </dl>
-              <p>{project.description}</p>
-              {project.stack.length > 0 && (
-                <ul class='journey__stack' aria-label='Stack'>
-                  {project.stack.map((tech) => (
-                    <li class='sp-tag'>{tech.name}</li>
-                  ))}
-                </ul>
-              )}
-              {project.milestones.length > 0 && (
-                <ul class='journey__milestones' aria-label='Milestones'>
-                  {project.milestones.map((milestone) => (
-                    <li>
-                      <span class='body-bold'>{milestone.title}</span>
-                      {milestone.strongPoints && (
-                        <ul>
-                          {milestone.strongPoints.map((point) => (
-                            <li>{point}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </article>
-        </li>
-      ))
-    }
-  </ol>
+<section id='journey' aria-label='Journey' class='journey' style={`--cases: ${projects.length}`}>
+  <div class='journey__stage' data-stage>
+    <div class='journey__card'>
+      <p class='journey__counter label'>journey · <span data-counter></span></p>
+      <ol class='journey__list'>
+        {
+          projects.map((project) => (
+            <li>
+              <article class='journey__entry'>
+                {/* Until the Cover is composed, the canvas shows its flat brand-colour fill. */}
+                <canvas
+                  class='journey__cover'
+                  role='img'
+                  aria-label={`Cover of ${project.title}`}
+                  width={COVER_WIDTH}
+                  height={COVER_HEIGHT}
+                  style={`background: ${project.brandColours[0]}`}
+                  data-cover
+                  data-parts={JSON.stringify({
+                    name: project.title,
+                    logo: project.logo,
+                    colours: project.brandColours,
+                    illustration: project.illustration,
+                  })}
+                />
+                <div class='journey__text'>
+                  <h2 class='h2'>{project.title}</h2>
+                  <dl class='journey__meta label'>
+                    <dt class='sr-only'>Employer</dt>
+                    <dd>{project.employer}</dd>
+                    <dt class='sr-only'>Role</dt>
+                    <dd>{project.role}</dd>
+                    <dt class='sr-only'>Period</dt>
+                    <dd>{project.period}</dd>
+                  </dl>
+                  <p>{project.description}</p>
+                  {project.stack.length > 0 && (
+                    <ul class='journey__stack' aria-label='Stack'>
+                      {project.stack.map((tech) => (
+                        <li class='sp-tag'>{tech.name}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {project.milestones.length > 0 && (
+                    <ul class='journey__milestones' aria-label='Milestones'>
+                      {project.milestones.map((milestone) => (
+                        <li>
+                          <span class='body-bold'>{milestone.title}</span>
+                          {milestone.strongPoints && (
+                            <ul>
+                              {milestone.strongPoints.map((point) => (
+                                <li>{point}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
 </section>
 
 <script>
-  import { composeCover } from '../scripts/cover';
-
-  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas[data-cover]')) {
-    composeCover(canvas, JSON.parse(canvas.dataset.parts!)).then(() => {
-      canvas.dataset.cover = 'ready';
-    });
-  }
+  import '../scripts/journey';
 </script>
 
 <style>
@@ -90,6 +91,7 @@ const projects = (await getCollection('projects'))
     background: var(--paper);
     color: var(--night);
   }
+  .journey__counter { display: none; }
   .journey__list {
     display: flex;
     flex-direction: column;
@@ -144,5 +146,88 @@ const projects = (await getCollection('projects'))
       gap: var(--space-6);
     }
     .journey__cover { max-width: 280px; }
+  }
+
+  /* The Cascade. The section is one screen tall plus one scroll step per further Case,
+     and its stage stays pinned while the page scrolls through the steps. */
+  .journey[data-cascade] {
+    height: calc(100svh + (var(--cases) - 1) * 70svh);
+    padding: 0;
+  }
+  .journey[data-cascade] .journey__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .journey__stage > :global(canvas[aria-hidden]) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* The details card: on the right, the Cascade running off to the left. */
+  .journey[data-cascade] .journey__card {
+    position: absolute;
+    right: var(--space-12);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: min(24rem, 34vw);
+    padding: var(--space-6);
+    background: var(--paper);
+    color: var(--night);
+    box-shadow: var(--shadow-hard);
+  }
+  .journey[data-cascade] .journey__counter {
+    display: block;
+    color: var(--ultramarine);
+  }
+  /* Every entry stays in the accessibility tree; only the Active Case's is shown. */
+  .journey[data-cascade] .journey__list {
+    display: grid;
+    max-width: none;
+    margin: 0;
+  }
+  .journey[data-cascade] .journey__list > li { grid-area: 1 / 1; }
+  .journey[data-cascade] .journey__entry {
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .journey[data-cascade] .journey__entry[aria-current] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .journey[data-cascade] .journey__cover { display: none; }
+  .journey[data-cascade] .journey__entry h2 { font-size: 51px; }
+  .journey[data-cascade] .journey__meta { color: var(--ultramarine); }
+
+  /* Below 768px, the same width at which the scene takes its mobile settings. */
+  @media (max-width: 767px) {
+    /* The card sits at the bottom of the screen, in a compact form. */
+    .journey[data-cascade] .journey__card {
+      inset: auto var(--space-4) var(--space-12) var(--space-4);
+      transform: none;
+      gap: var(--space-2);
+      width: auto;
+      padding: var(--space-4);
+    }
+    .journey[data-cascade] .journey__text { gap: var(--space-2); }
+    .journey[data-cascade] .journey__entry h2 { font-size: 38px; }
+    /* Stack and milestones do not fit one screen: they stay for assistive technology only. */
+    .journey[data-cascade] .journey__stack,
+    .journey[data-cascade] .journey__milestones {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 </style>
