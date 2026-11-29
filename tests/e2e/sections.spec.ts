@@ -29,7 +29,14 @@ test('every section is at least one screen tall', async ({ page }) => {
 
 test('an anchor scrolls its section into view', async ({ page }) => {
   await page.goto('/#journey');
-  await expect(page.getByRole('region', { name: 'Journey' })).toBeInViewport({ ratio: 0.9 });
+  // Journey is taller than a screen, so "in view" means it starts at the top and fills the screen.
+  const journey = page.getByRole('region', { name: 'Journey' });
+  const viewport = page.viewportSize()!;
+  await expect(async () => {
+    const box = (await journey.boundingBox())!;
+    expect(Math.abs(box.y)).toBeLessThanOrEqual(1);
+    expect(box.y + box.height).toBeGreaterThanOrEqual(viewport.height);
+  }).toPass({ timeout: 5000 });
 });
 
 test('Intro shows the portrait, resting on its bottom edge', async ({ page }) => {

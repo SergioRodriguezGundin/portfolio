@@ -13,7 +13,7 @@ One of the four design system colours (paper, night, tennis-ball, ultramarine) o
 _Avoid_: base colour, primary/secondary (as colour names)
 
 **Third-party brand colour**:
-A colour that belongs to someone else's identity: a client or employer (Celonis, Dixper, LaLiga, Bankinter, Dreamfit…) or a technology (Angular, React, AWS…). It appears only inside that party's own logo or icon and is not a palette colour.
+A colour that belongs to someone else's identity: a client or employer (Celonis, Dixper, Fanship, LaLiga, Bankinter, Dreamfit…) or a technology (Angular, React, AWS…). It appears only inside that party's own logo or icon, or on that party's own Cover, and is not a palette colour.
 _Avoid_: project brand colour, company colour, theme colour
 
 ## Page structure
@@ -45,5 +45,35 @@ _Avoid_: CTA, floating button, contact button
 The section after Intro: more about him.
 
 **Journey**:
-The section with where he has worked and what he has built there, roles and projects together.
+The section with where he has worked and what he has built there, roles and projects together. It shows one Case per project, arranged in the Cascade.
 _Avoid_: work, career, projects (as the section's name)
+
+## Journey
+
+**Case**:
+A 3D game case, black plastic on the left and clear glass over the front, that stands for one project in Journey.
+_Avoid_: card, slide, jewel case, box
+
+**Active Case**:
+The Case at the front of the Cascade, whose project is the one being described in text beside it.
+_Avoid_: selected card, current slide
+
+**Cover**:
+The printed image seen behind a Case's glass, laid out like a real game cover: the Cover illustration with the Cover logo and the Name band on top of it.
+_Avoid_: artwork, thumbnail, poster
+
+**Cover illustration**:
+The dithered picture that fills a Cover, in the project's third-party brand colours with paper and night. The Cover logo and the Name band always sit over it.
+_Avoid_: background, artwork, photo
+
+**Cover logo**:
+The project's logo in the top-left corner of its Cover.
+_Avoid_: badge, platform logo
+
+**Name band**:
+The strip across the full width of the bottom of a Cover that carries the name.
+_Avoid_: footer, title bar
+
+**Cascade**:
+The row of Cases receding into depth, most recent project at the front, that the visitor moves through one Case at a time.
+_Avoid_: slider, carousel, gallery

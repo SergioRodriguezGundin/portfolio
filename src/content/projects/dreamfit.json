@@ -1,10 +1,14 @@
 {
-  "id": "dreamfit",
-  "sortOrder": 5,
+  "sortOrder": 6,
   "title": "Dreamfit",
-  "logo": "/images/dreamfit/dreamfit-logo.png",
+  "employer": "Webtools",
+  "role": "Frontend Developer",
+  "period": "2015 - 2016",
+  "logo": "/images/dreamfit/dreamfit-logo.svg",
+  "brandColours": [
+    "#84bd00"
+  ],
   "description": "Webtools-Dreamfit implemented a tailor-made evaluation system, to listen to your voice through surveys. Manage your data and get insights.",
-  "company": "Webtools",
   "milestones": [
     {
       "strongPoints": [
@@ -41,8 +45,8 @@
     }
   ],
   "url": "https://www.webtools.com",
-  "colors": {
-    "project-primary": "webtools-dreamfit"
-  },
-  "background": "/images/dreamfit/dreamfit.webp"
+  "placeholders": [
+    "logo",
+    "brandColours"
+  ]
 }

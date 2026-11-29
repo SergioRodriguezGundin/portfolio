@@ -1,10 +1,14 @@
 {
-  "id": "dixper",
-  "sortOrder": 2,
+  "sortOrder": 3,
   "title": "Dixper",
-  "logo": "/images/dixper/dixper-logo.webp",
+  "employer": "Dixper",
+  "role": "Software Engineer & Squad Lead",
+  "period": "2020 - 2024",
+  "logo": "/images/dixper/dixper-logo.svg",
+  "brandColours": [
+    "#14f5bf"
+  ],
   "description": "Dixper allows you to take your streaming to another level with a real time interactions between viewers and streamers.",
-  "company": "Dixper",
   "milestones": [
     {
       "strongPoints": [
@@ -54,8 +58,7 @@
     }
   ],
   "url": "https://dixper.gg",
-  "colors": {
-    "project-primary": "dixper"
-  },
-  "background": "/images/dixper/dixper.webp"
+  "placeholders": [
+    "brandColours"
+  ]
 }
