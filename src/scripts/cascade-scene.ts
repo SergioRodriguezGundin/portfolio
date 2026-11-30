@@ -1,6 +1,7 @@
 // Cascade scene: everything 3D in Journey. It is given a stage element, the composed Covers
 // and the scene settings, draws the Cases at a progress through the Cascade, and tells which
-// Case is under a point. It knows nothing about scrolling, content or the details card.
+// Case is under a point. The ambient motion is its own too: the Cascade tilts toward the
+// cursor and the Cases float. It knows nothing about scrolling, content or the details card.
 
 import * as THREE from 'three';
 import { MOBILE_QUERY, type CascadeSettings } from './cascade-settings';
@@ -31,10 +32,21 @@ const COVER_Z = -0.006;
 const MAX_PIXEL_RATIO = 2;
 // How fast the Cascade catches up with the progress it was asked to show, per second.
 const CATCH_UP = 6;
-// Closer to the progress asked for than this, the Cascade has arrived and stops drawing.
+// Closer to where it is going than this, the Cascade's progress or its tilt has arrived.
 const SETTLED = 0.001;
-// A Case that has been passed is hidden once the next one is nearer the front than it is.
-const PASSED_AT = -0.5;
+// With only the float left to draw, which is slow and small, this many frames a second are enough.
+const RESTING_FRAME_RATE = 30;
+// A Case that has been passed leaves past the camera: for each step past the front it slides
+// this many Case sizes sideways and this far towards the camera. A whole step past, it is
+// clear of the screen and hidden, so no passed Case is left standing at the edge of a wide one.
+const EXIT_SIDEWAYS = 3.4;
+const EXIT_TOWARDS_CAMERA = 0.5;
+const PASSED_AT = -1;
+// How fast the tilt catches up with the cursor, per second.
+const TILT_CATCH_UP = 4;
+// The float: radians per second, and how far each Case is out of step with the one before.
+const FLOAT_SPEED = 0.9;
+const FLOAT_OFFSET = 1.3;
 
 /** A studio to reflect: dark walls with thin slanted light bars, so flat glass shows bars that move as the Case moves. */
 function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
@@ -106,6 +118,9 @@ export function createCascadeScene(
   const lid = new THREE.BoxGeometry(WIDTH - STRIP, HEIGHT, LID_DEPTH);
   const disposables: { dispose(): void }[] = [plastic, glass, tray, strip, ridge, sheet, lid, scene.environment];
 
+  // The Cases stand in one group, which the cursor tilts as a whole.
+  const cascade = new THREE.Group();
+  scene.add(cascade);
   const cases = covers.map((cover) => {
     const group = new THREE.Group();
     const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number) => {
@@ -126,7 +141,7 @@ export function createCascadeScene(
     disposables.push(map, print);
     add(sheet, print, STRIP / 2, 0, COVER_Z);
     add(lid, glass, STRIP / 2, 0, (DEPTH - LID_DEPTH) / 2);
-    scene.add(group);
+    cascade.add(group);
     return group;
   });
 
@@ -137,6 +152,12 @@ export function createCascadeScene(
   let progress: number | undefined;
   // Nothing is drawn while the stage is off screen.
   let visible = false;
+  // Seconds of motion drawn so far: the float stands still while the stage is off screen.
+  let time = 0;
+  // Where the cursor is over the stage, from -1 to 1 each way and 0 at the centre, where it
+  // also counts as being once it leaves. The tilt follows it.
+  const cursor = new THREE.Vector2();
+  const tilt = new THREE.Vector2();
 
   function draw() {
     if (!visible) return;
@@ -147,35 +168,65 @@ export function createCascadeScene(
 
     const { right, rise, depth } = current.cascade;
     const { yaw, roll, size } = current.case;
+    const { pushX, pushY, float } = current.parallax;
+    const rad = THREE.MathUtils.degToRad;
+    // A passed Case carries on the way the Cases were coming, away from the side the Cascade runs to.
+    const exit = -(Math.sign(right) || 1) * EXIT_SIDEWAYS * size;
     cases.forEach((group, i) => {
       // How many steps behind the front this Case stands; negative once it has been passed.
       const behind = i - (progress ?? target);
       group.visible = behind > PASSED_AT;
-      group.position.set(behind * right, behind * rise, -behind * depth);
-      group.rotation.set(0, THREE.MathUtils.degToRad(yaw), THREE.MathUtils.degToRad(roll));
+      if (behind >= 0) group.position.set(behind * right, behind * rise, -behind * depth);
+      else group.position.set(-behind * exit, 0, -behind * EXIT_TOWARDS_CAMERA);
+      group.position.y += Math.sin(time * FLOAT_SPEED + i * FLOAT_OFFSET) * float;
+      group.rotation.set(0, rad(yaw), rad(roll));
       group.scale.setScalar(size);
     });
+    cascade.rotation.set(rad(tilt.y * pushY), rad(tilt.x * pushX), 0);
     renderer.render(scene, camera);
   }
 
-  // Frames run only while the stage is on screen and the Cascade is still catching up.
+  // Frames run only while the stage is on screen. The float never rests, so there they run on,
+  // at the resting rate once the Cascade has caught up with its progress and the cursor.
   let frame = 0;
   let last = 0;
+  let drawn = 0;
   function tick(now: number) {
     frame = 0;
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
+    time += dt;
     progress = progress ?? target;
+    const resting = progress === target && tilt.equals(cursor);
     progress += (target - progress) * Math.min(1, dt * CATCH_UP);
     if (Math.abs(target - progress) < SETTLED) progress = target;
-    draw();
-    wake();
+    tilt.lerp(cursor, Math.min(1, dt * TILT_CATCH_UP));
+    if (tilt.distanceTo(cursor) < SETTLED) tilt.copy(cursor);
+    // A few milliseconds of slack, so a frame that arrives a little early is not skipped.
+    if (!resting || now - drawn > 1000 / RESTING_FRAME_RATE - 4) {
+      drawn = now;
+      draw();
+    }
+    if (visible) frame = requestAnimationFrame(tick);
   }
   function wake() {
-    if (frame || !visible || progress === target) return;
+    if (frame || !visible) return;
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
+
+  // Only a mouse has a cursor to tilt toward; a finger on the stage is a drag or a scroll.
+  function followCursor(event: PointerEvent) {
+    if (event.pointerType !== 'mouse') return;
+    const box = stage.getBoundingClientRect();
+    cursor.set(
+      ((event.clientX - box.left) / box.width) * 2 - 1,
+      ((event.clientY - box.top) / box.height) * 2 - 1,
+    );
+  }
+  const rest = () => cursor.set(0, 0);
+  stage.addEventListener('pointermove', followCursor);
+  stage.addEventListener('pointerleave', rest);
 
   function resize() {
     const { width, height } = stage.getBoundingClientRect();
@@ -205,7 +256,6 @@ export function createCascadeScene(
         progress = next;
         draw();
       }
-      wake();
     },
     caseAt(clientX, clientY) {
       // The Cases stand where the last frame drew them.
@@ -227,6 +277,8 @@ export function createCascadeScene(
       onScreen.disconnect();
       resized.disconnect();
       mobile.removeEventListener('change', draw);
+      stage.removeEventListener('pointermove', followCursor);
+      stage.removeEventListener('pointerleave', rest);
       for (const item of disposables) item.dispose();
       renderer.dispose();
       canvas.remove();
