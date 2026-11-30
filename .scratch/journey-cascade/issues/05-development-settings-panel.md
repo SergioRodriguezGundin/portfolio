@@ -15,11 +15,13 @@ See the spec: `.scratch/journey-cascade/spec.md` (Modules: Settings panel, Scene
 - [x] "Copy values" puts the current set on the clipboard in the same shape as the scene settings, so it can be pasted over them. If the clipboard is unavailable the values can still be selected and copied by hand.
 - [x] The panel can be collapsed, and starts collapsed on a narrow screen.
 - [x] The panel is not rendered in a production build, and a Playwright test asserts it is absent from the page as tested or, if the tests run against the dev server, that it only appears when asked for.
-- [ ] `pnpm check` passes.
+- [x] `pnpm check` passes.
 
 ## Comments
 
-**2026-11-30, agent.** Implemented on `journey-cascade/05-settings-panel`. The types pass and the panel's 16 tests passed on every run, but `pnpm check` did not come out green on the agent's machine: on each of four full runs one to three of the older Cascade and portrait tests timed out, different ones each time. Untouched `v2.0` passed one of two runs the same morning and failed the other the same way, so the box is left open for Sergio to judge. The panel's tests add 16 more pages drawing the Cascade in software, which does not help.
+**2026-11-30, agent.** Implemented on `journey-cascade/05-settings-panel`. `pnpm check` passes, three runs in a row.
+
+It did not at first. Older Cascade and portrait tests timed out at random, on untouched `v2.0` too, and CI has failed on every PR since ticket 02. The cause is the 3D scenes being drawn in software: with eight test pages at once they starve each other, and on CI's small runner a page takes longer to build its scenes than the tests waited. The Playwright config now runs at most four workers locally and allows 90 seconds a test and 15 a check, and the two tight waits in the section tests are longer. Whether that is enough for CI's runner is only known once this ticket's PR has run there; the same tests pass locally pinned to a single core.
 
 How to open it: run the dev server and add `?settings` to the address (`/?settings#journey`). The tests run against the dev server, so the panel appears only when asked for; a production build drops its code and styles (checked by building and searching the output).
 

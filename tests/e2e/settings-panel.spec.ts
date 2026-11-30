@@ -4,10 +4,6 @@ import { expect, test, type Page } from '@playwright/test';
 // when the address asks for it. A production build does not carry it at all.
 const ASKED_FOR = '/?settings';
 
-// Each test waits for the Cascade and then for the panel's own code, both fetched late, while
-// the other tests draw their scenes in software: the default 30 seconds do not always cover it.
-test.describe.configure({ timeout: 90_000 });
-
 // The groups and their settings, as the spec's scene settings list them.
 const groups = {
   camera: ['posX', 'posY', 'dolly', 'fov'],

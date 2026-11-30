@@ -36,7 +36,7 @@ test('an anchor scrolls its section into view', async ({ page }) => {
     const box = (await journey.boundingBox())!;
     expect(Math.abs(box.y)).toBeLessThanOrEqual(1);
     expect(box.y + box.height).toBeGreaterThanOrEqual(viewport.height);
-  }).toPass({ timeout: 5000 });
+  }).toPass({ timeout: 20_000 });
 });
 
 test('Intro shows the portrait, resting on its bottom edge', async ({ page }) => {
@@ -74,7 +74,7 @@ test('the pointer turns the portrait into palette-colour blocks', async ({ page 
   await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height * 0.45 + 12);
   await expect(async () => {
     expect(Buffer.compare(before, await page.screenshot({ clip }))).not.toBe(0);
-  }).toPass({ timeout: 2000 });
+  }).toPass({ timeout: 10_000 });
 });
 
 test('there is no theme switch', async ({ page }) => {
