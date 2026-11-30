@@ -6,16 +6,34 @@
   "period": "2025 - Present",
   "logo": "/images/fanship/fanship-logo.svg",
   "brandColours": [
-    "#ff3d9a"
+    "#f4f4f4"
   ],
-  "description": "Placeholder: Sergio’s current project at Dixper. The real description is still to come.",
-  "milestones": [],
-  "stack": [],
-  "placeholders": [
-    "description",
-    "milestones",
-    "stack",
-    "logo",
-    "brandColours"
+  "description": "Fanship was conceived as a platform to bring the e-sports community closer to its favourite teams. It is a desktop app built with Electron and Angular 21, with Supabase for the database, authentication and storage. It reads what happens in Counter-Strike in real time and replaces the game's UI with a custom one, where fans complete missions, clear levels and collect the players of their membership or favourite team.",
+  "milestones": [
+    {
+      "strongPoints": [
+        "Game events read live as they happen",
+        "Game UI replaced with a custom one built from Spine assets"
+      ],
+      "title": "Counter-Strike events in real time"
+    }
+  ],
+  "stack": [
+    {
+      "name": "Electron",
+      "icon": "electron"
+    },
+    {
+      "name": "Angular 21",
+      "icon": "angular"
+    },
+    {
+      "name": "Supabase",
+      "icon": "supabase"
+    },
+    {
+      "name": "Spine",
+      "icon": "spine"
+    }
   ]
 }

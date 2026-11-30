@@ -44,9 +44,5 @@
       "icon": "thymeleaf"
     }
   ],
-  "url": "https://www.webtools.com",
-  "placeholders": [
-    "logo",
-    "brandColours"
-  ]
+  "url": "https://www.webtools.com"
 }

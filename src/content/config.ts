@@ -26,8 +26,6 @@ const projectsCollection = defineCollection({
       icon: z.string(),
     })),
     url: z.string().url().optional(),
-    // Fields whose values stand in until Sergio supplies the real ones.
-    placeholders: z.array(z.enum(['description', 'milestones', 'stack', 'logo', 'brandColours'])).optional(),
   }),
 });
 

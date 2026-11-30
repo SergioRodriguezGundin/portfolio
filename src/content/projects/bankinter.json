@@ -45,9 +45,5 @@
       "icon": "angular"
     }
   ],
-  "url": "https://www.bankinter.com",
-  "placeholders": [
-    "logo",
-    "brandColours"
-  ]
+  "url": "https://www.bankinter.com"
 }

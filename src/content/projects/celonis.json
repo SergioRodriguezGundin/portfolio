@@ -40,9 +40,5 @@
       "icon": "nx"
     }
   ],
-  "url": "https://www.celonis.com",
-  "placeholders": [
-    "logo",
-    "brandColours"
-  ]
+  "url": "https://www.celonis.com"
 }
