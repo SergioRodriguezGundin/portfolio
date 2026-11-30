@@ -29,6 +29,14 @@ The first section: who he is.
 His name, "Sergio Rodríguez Gundín", as the heading of Intro.
 _Avoid_: logo, title
 
+**Portrait**:
+The low-poly picture of Sergio in Intro.
+_Avoid_: avatar, photo, hero image
+
+**Portrait trail**:
+The trail of square dots in palette colours that the pointer leaves on the Portrait and that fades away on its own.
+_Avoid_: hover effect, cursor, pixelation
+
 **Role word**:
 The giant word, "Software", behind the portrait in Intro.
 _Avoid_: title, tagline
