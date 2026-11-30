@@ -7,6 +7,13 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
+  // The 3D scenes are drawn in software here, on every core a page can get. With a worker for
+  // every other core the pages starve each other and tests time out at random, so no more than
+  // four run at once. CI's runner has fewer cores than that and keeps Playwright's own count.
+  workers: process.env.CI ? undefined : 4,
+  // Software drawing is slow on a small runner: a page can take several seconds to build its scenes.
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
   use: {
     baseURL: `http://localhost:${port}`,
   },

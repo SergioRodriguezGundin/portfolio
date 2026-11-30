@@ -129,6 +129,13 @@ async function mount(section: HTMLElement) {
   window.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
   update();
+
+  // The settings panel: in a development build only, and only when the address asks for it
+  // (`?settings`). The condition is false at build time, so a production build drops the panel's code.
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('settings')) {
+    const { mountSettingsPanel } = await import('./cascade-settings-panel');
+    mountSettingsPanel(stage, cascadeSettings);
+  }
 }
 
 const journey = document.querySelector<HTMLElement>('#journey');
