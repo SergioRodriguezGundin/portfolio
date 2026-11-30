@@ -2,9 +2,8 @@ import { expect, test, type Locator } from '@playwright/test';
 
 // Most recent first. The literals are what Sergio confirmed, not read from the content.
 // `colour` is the project's third-party brand colour, as the Cover's fill is read back.
-// Fanship's is the colour of the logo he sent; he named none.
 const projects = [
-  { name: 'Fanship', employer: 'Dixper', role: 'Lead Software Engineer', period: '2025 - Present', colour: [244, 244, 244] },
+  { name: 'Fanship', employer: 'Dixper', role: 'Lead Software Engineer', period: '2025 - Present', colour: [56, 91, 143] },
   { name: 'Celonis', employer: 'Celonis', role: 'Software Engineer', period: 'Jun 2024 - Apr 2025', colour: [89, 254, 77] },
   { name: 'Dixper', employer: 'Dixper', role: 'Software Engineer & Squad Lead', period: '2020 - 2024', colour: [20, 245, 191] },
   { name: 'La Liga Fantasy', employer: 'Secture', role: 'Frontend Developer', period: '2018 - 2020', colour: [255, 73, 66] },
@@ -114,6 +113,8 @@ function pixelAt(cover: Locator, x: number, y: number) {
 
 const NIGHT = [1, 3, 0];
 const PAPER = [238, 241, 233];
+// Fanship's logo is white, not its brand colour.
+const FANSHIP_LOGO = [244, 244, 244];
 const colourOf = (name: string) => projects.find((p) => p.name === name)!.colour;
 
 /**
@@ -170,7 +171,7 @@ test('the Cover of Fanship carries its Cover logo, drawn in its own colour', asy
 
   // The logo is two arrowheads, a little wider than tall, so its night box is far from
   // the long strip a wordmark gets.
-  const { box, inColour } = await logoBox(cover, colourOf('Fanship'));
+  const { box, inColour } = await logoBox(cover, FANSHIP_LOGO);
   const shape = (box.right - box.left + 1) / (box.bottom - box.top + 1);
   expect(shape).toBeGreaterThan(1.2);
   expect(shape).toBeLessThan(1.5);
