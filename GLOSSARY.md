@@ -82,6 +82,14 @@ _Avoid_: badge, platform logo
 The strip across the full width of the bottom of a Cover that carries the name.
 _Avoid_: footer, title bar
 
+**Back cover**:
+The printed image seen through the back of a Case, on the opposite side from its Cover.
+_Avoid_: back artwork, inlay, rear insert
+
+**Spine**:
+The narrow printed strip on each side edge of a Case, carrying the project's name. A Case has two, and they belong to the same printed sheet as its Back cover.
+_Avoid_: side label, lomo, edge
+
 **Cascade**:
 The row of Cases receding into depth, most recent project at the front, that the visitor moves through one Case at a time.
 _Avoid_: slider, carousel, gallery
