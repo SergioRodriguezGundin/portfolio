@@ -53,7 +53,18 @@ test('Intro shows the portrait, resting on its bottom edge', async ({ page }) =>
   expect(Math.abs(box.y + box.height - (introBox.y + introBox.height))).toBeLessThanOrEqual(1);
 });
 
-test('the pointer turns the portrait into palette-colour blocks', async ({ page }) => {
+test('with reduced motion the portrait stays a plain image', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  const frame = page.locator('[data-portrait]');
+  await expect(frame.getByRole('img', { name: 'Low-poly portrait of Sergio' })).toBeVisible();
+  // The trail's script has run by the time the page has loaded, and it has left the image in place.
+  await page.waitForLoadState('networkidle');
+  await expect(frame).not.toHaveAttribute('data-portrait', 'ready');
+  await expect(frame.locator('canvas')).toBeHidden();
+});
+
+test('the pointer leaves the Portrait trail on the portrait', async ({ page }) => {
   const frame = page.locator('[data-portrait="ready"]');
   await expect(frame).toBeVisible();
   await frame.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
