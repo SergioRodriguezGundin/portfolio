@@ -1,0 +1,67 @@
+/* The Cascade's settings panel. A development tool, deliberately not in the design system's
+   look: it is never shipped, and it should not be mistaken for part of the page. */
+.cascade-panel {
+  position: absolute;
+  z-index: 10;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  color: #111;
+}
+.cascade-panel button {
+  padding: 8px 12px;
+  font: inherit;
+  background: #f7f6f1;
+  color: #111;
+  border: 1px solid #111;
+  cursor: pointer;
+}
+.cascade-panel__body {
+  width: 290px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100svh - 80px);
+  overflow: auto;
+  padding: 14px;
+  background: #f7f6f1;
+  border: 1px solid #111;
+}
+.cascade-panel__body[hidden] {
+  display: none;
+}
+.cascade-panel__editing {
+  font-weight: 700;
+}
+.cascade-panel fieldset {
+  display: grid;
+  grid-template-columns: 52px 1fr 44px;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 12px;
+}
+.cascade-panel legend {
+  margin-bottom: 4px;
+  color: #666;
+}
+.cascade-panel input {
+  width: 100%;
+  accent-color: #111;
+}
+.cascade-panel output {
+  text-align: right;
+}
+.cascade-panel__readout {
+  margin: 12px 0 8px;
+  padding: 8px;
+  overflow-x: auto;
+  font-size: 10.5px;
+  border: 1px solid #bbb;
+  user-select: all;
+}
+.cascade-panel__actions {
+  display: flex;
+  gap: 8px;
+}
