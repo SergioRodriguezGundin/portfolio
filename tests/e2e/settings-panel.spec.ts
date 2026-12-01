@@ -133,6 +133,35 @@ test('moving a slider changes the Cascade at once', async ({ page, isMobile }) =
   await expect(heading).not.toHaveText('Fanship');
 });
 
+/**
+ * Starts noting every label the "copy values" button takes. The label that answers a press
+ * lasts a second and a half, and a page busy drawing can let all of it go by between two looks.
+ */
+async function noteCopyLabels(page: Page) {
+  await panelOf(page)
+    .getByRole('button', { name: 'copy values' })
+    .evaluate((button) => {
+      const labels: string[] = [];
+      (window as unknown as { copyLabels: string[] }).copyLabels = labels;
+      new MutationObserver(() => labels.push(button.textContent ?? '')).observe(button, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    });
+}
+
+/** Waits until the button has answered `times` presses with `label`. */
+const answered = (page: Page, label: string, times = 1) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        (label) => (window as unknown as { copyLabels: string[] }).copyLabels.filter((l) => l === label).length,
+        label,
+      ),
+    )
+    .toBe(times);
+
 test('"copy values" puts the current set on the clipboard in the scene settings\x27 shape', async ({
   page,
   context,
@@ -140,18 +169,17 @@ test('"copy values" puts the current set on the clipboard in the scene settings\
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openPanel(page);
-  const copy = panelOf(page).getByRole('button', { name: 'copy values' });
-  const copied = panelOf(page).getByRole('button', { name: 'copied' });
+  const copy = panelOf(page).getByRole('button', { name: /copy values|copied/ });
+  await noteCopyLabels(page);
 
   await copy.click();
-  await expect(copied).toBeVisible();
+  await answered(page, 'copied');
   expect(await clipboard(page)).toBe(await shownAsCode(page, viewportOf(isMobile)));
 
   // A moved slider is in the next copy.
   await slider(page, 'fov').fill('70');
-  await expect(copy).toBeVisible();
   await copy.click();
-  await expect(copied).toBeVisible();
+  await answered(page, 'copied', 2);
   const text = await clipboard(page);
   expect(text).toBe(await shownAsCode(page, viewportOf(isMobile)));
   expect(text).toContain('fov: 70 },');
@@ -162,7 +190,8 @@ test('without a clipboard, "copy values" selects the values to copy by hand', as
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
   });
   await openPanel(page);
+  await noteCopyLabels(page);
   await panelOf(page).getByRole('button', { name: 'copy values' }).click();
-  await expect(panelOf(page).getByRole('button', { name: 'selected: copy by hand' })).toBeVisible();
+  await answered(page, 'selected: copy by hand');
   expect(await page.evaluate(() => getSelection()!.toString())).toBe(await shownAsCode(page, viewportOf(isMobile)));
 });

@@ -13,7 +13,7 @@ One of the four design system colours (paper, night, tennis-ball, ultramarine) o
 _Avoid_: base colour, primary/secondary (as colour names)
 
 **Third-party brand colour**:
-A colour that belongs to someone else's identity: a client or employer (Celonis, Dixper, Fanship, LaLiga, Bankinter, Dreamfit…) or a technology (Angular, React, AWS…). It appears only inside that party's own logo or icon, or on that party's own Cover, and is not a palette colour.
+A colour that belongs to someone else's identity: a client or employer (Celonis, Dixper, Fanship, LaLiga, Bankinter, Dreamfit…) or a technology (Angular, React, AWS…). It appears only inside that party's own logo or icon, or on the print of that party's own Case (its Cover, Back cover and Spines), and is not a palette colour.
 _Avoid_: project brand colour, company colour, theme colour
 
 ## Page structure

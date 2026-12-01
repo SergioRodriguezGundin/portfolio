@@ -11,7 +11,7 @@ const projectsCollection = defineCollection({
     role: z.string(),
     period: z.string(),
     logo: z.string(),
-    // Third-party brand colours: they appear only on this project's Cover.
+    // Third-party brand colours: they appear only on the print of this project's Case.
     brandColours: z.array(z.string()).min(1),
     // The Cover illustration; without one the Cover is a flat fill in the first brand colour.
     illustration: z.string().optional(),
