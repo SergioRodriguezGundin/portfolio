@@ -32,15 +32,30 @@ async function mount(section: HTMLElement) {
   if (!stage || !counter || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
-  // The scene's code is fetched only now that the section is going to upgrade.
-  const [{ createCascadeScene }] = await Promise.all([import('./cascade-scene'), composed]);
-  // Pinned first, so the scene is built on a stage that already has its size and colour.
-  section.dataset.cascade = '';
+  // The scene's code and the Case model are fetched only now that the section is going to upgrade.
+  // Until both are here, and for good if either fails, the list stays.
   let scene: import('./cascade-scene').CascadeScene;
   try {
-    scene = createCascadeScene(stage, covers, cascadeSettings);
+    const [{ createCascadeScene }, model, prints] = await Promise.all([
+      import('./cascade-scene'),
+      import('./case-model').then(({ loadCaseModel }) => loadCaseModel()),
+      // The sheet at the back of each Case is composed only here: the list never shows it.
+      import('./back-cover').then(({ composeBackCover }) =>
+        Promise.all(
+          covers.map(async (cover) => {
+            const backCover = document.createElement('canvas');
+            await composeBackCover(backCover, JSON.parse(cover.dataset.parts!));
+            return { cover, backCover };
+          }),
+        ),
+      ),
+      composed,
+    ]);
+    // Pinned first, so the scene is built on a stage that already has its size and colour.
+    section.dataset.cascade = '';
+    scene = createCascadeScene(stage, model, prints, cascadeSettings);
   } catch {
-    delete section.dataset.cascade; // The list stays.
+    delete section.dataset.cascade;
     return;
   }
 

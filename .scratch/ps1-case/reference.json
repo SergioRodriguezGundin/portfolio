@@ -1,0 +1,178 @@
+{
+  "nombre": "Estuche PlayStation 1 PAL de un disco",
+  "descripcion": "Caja rígida de perfil bajo, ligeramente más ancha que alta, con tapa frontal transparente, base trasera transparente y bandeja interior negra. Una banda negra vertical ocupa el extremo izquierdo del frontal. La tapa abre como un libro y deja a la vista el alojamiento circular del CD y su retén central en forma de estrella.",
+  "referencias_visuales": {
+    "modelo_base": "Usar las vistas de Hércules para el frontal cerrado y la foto de la caja vacía y abierta para la construcción interior.",
+    "detalle_opcional": "La referencia de WipEout 2097 muestra la inscripción PlayStation moldeada en la banda negra y el título impreso en el canto. Son dos elementos distintos.",
+    "variantes": "Metal Gear Solid y The Legend of Dragoon sirven como referencias visuales de otros estuches. Para reproducir sus respectivos formatos físicos se requiere comprobar su grosor, bisagra y distribución de bandejas.",
+    "limite_de_precision": "Las fotos permiten reproducir la construcción visible. Las cotas internas y la posición exacta de la bisagra son aproximaciones de modelado."
+  },
+  "dimensiones": {
+    "unidad": "mm",
+    "caja_cerrada": {
+      "ancho": 142.6,
+      "alto": 130.4,
+      "grosor": 17.4,
+      "procedencia": "Medidas publicadas de un estuche de reemplazo compatible PAL, usadas como escala de referencia."
+    },
+    "cotas_internas_estimadas": {
+      "ancho_banda_negra_frontal": 15,
+      "espesor_pared_plastica_clara": 1.2,
+      "radio_bisel_exterior": 0.4,
+      "diametro_alojamiento_cd": 122,
+      "centro_cd_xy": [78.5, 65.2],
+      "diametro_base_del_reten": 30
+    },
+    "sistema_de_coordenadas": {
+      "origen": "Esquina inferior izquierda de la caja cerrada, vista desde el frontal y situada en el plano exterior trasero.",
+      "x_positivo": "Derecha.",
+      "y_positivo": "Arriba.",
+      "z_positivo": "Hacia el frontal.",
+      "plano_del_cd": "Paralelo al plano XY."
+    }
+  },
+  "piezas": {
+    "base_trasera": {
+      "nodo_padre": "caja",
+      "material": "plastico_transparente",
+      "geometria": "Carcasa rectangular hueca con pared posterior plana, bordes perimetrales estrechos y alojamientos para el encaje de la bandeja. Dejar espacio entre la pared trasera y la bandeja para la contraportada y sus pliegues laterales."
+    },
+    "tapa_frontal": {
+      "nodo_padre": "bisagra",
+      "material": "plastico_transparente",
+      "geometria": "Panel plano de espesor real con marco poco profundo, microbiseles y esquinas suavizadas. Modelar dos pestañas interiores de retención arriba y dos abajo, con extremos redondeados, para sujetar el folleto. Integrar los apoyos de la bisagra en el extremo izquierdo."
+    },
+    "banda_negra_frontal": {
+      "nodo_padre": "base_trasera",
+      "material": "plastico_negro",
+      "geometria": "Franja estrecha de altura completa junto a la bisagra. Separarla del panel transparente mediante una junta vertical fina. El canto izquierdo exterior queda disponible para el título impreso del juego.",
+      "inscripcion_playstation_moldeada": {
+        "opcional": true,
+        "ubicacion": "Cara frontal de la franja, con orientación vertical.",
+        "acabado": "Negro sobre negro, visible por el relieve y la luz rasante."
+      }
+    },
+    "bandeja_cd": {
+      "nodo_padre": "base_trasera",
+      "material": "plastico_negro",
+      "geometria": "Inserto rectangular con asiento circular desplazado hacia la derecha respecto al centro de la caja. El asiento deja zonas de plástico en las esquinas y presenta interrupciones someras del borde circular cerca de los cantos superior e inferior para facilitar el acceso al disco. Situar el apoyo del CD sobre un anillo central, con holgura bajo la superficie de lectura."
+    },
+    "reten_central": {
+      "nodo_padre": "bandeja_cd",
+      "material": "plastico_negro",
+      "geometria": "Base circular con dedos radiales separados por ranuras. Los dedos entran por el orificio central del disco y forman el patrón de estrella visible con la bandeja vacía."
+    },
+    "cd": {
+      "nodo_padre": "bandeja_cd",
+      "extraible": true,
+      "geometria": "Disco anular con grosor real, orificio pasante y cantos suavizados.",
+      "dimensiones_nominales_mm": {
+        "diametro_exterior": 120,
+        "diametro_orificio": 15,
+        "grosor": 1.2
+      },
+      "orientacion": {
+        "cara_impresa": "Hacia la tapa frontal.",
+        "cara_de_lectura": "Hacia la bandeja.",
+        "montaje": "Alinear el orificio con el retén y apoyar la zona central del disco sobre el asiento."
+      }
+    }
+  },
+  "articulacion": {
+    "nodo": "bisagra",
+    "nodo_padre": "base_trasera",
+    "ubicacion": "Junto a la junta vertical izquierda, con apoyos en los extremos superior e inferior.",
+    "eje": [0, 1, 0],
+    "angulo_cerrado_grados": 0,
+    "angulo_abierto_de_presentacion_grados": 110,
+    "sentido_de_apertura": "Al abrir, el canto libre derecho de la tapa se desplaza inicialmente hacia +Z. Con la caja abierta, la tapa queda a la izquierda y la bandeja a la derecha.",
+    "elementos_que_giran": ["tapa_frontal", "folleto_portada"]
+  },
+  "materiales": {
+    "plastico_transparente": {
+      "aspecto": "Plástico rígido incoloro, liso y brillante. Las caras dejan ver el papel y los cantos pulidos definen el perímetro mediante reflejos.",
+      "pbr_orientativo": {
+        "metalness": 0,
+        "transmission": 1,
+        "roughness": 0.08,
+        "ior": 1.58
+      },
+      "desgaste_opcional": "Microarañazos y marcas de manipulación en la rugosidad, con mayor densidad cerca de cantos y pestañas."
+    },
+    "plastico_negro": {
+      "aspecto": "Negro carbón opaco, con grano fino en la bandeja y brillo satinado en los cantos, el reborde circular y el retén.",
+      "pbr_orientativo": {
+        "base_color_srgb": "#171719",
+        "metalness": 0,
+        "roughness": 0.46
+      }
+    },
+    "papel_impreso": {
+      "aspecto": "Papel opaco con ligero satinado. La portada puede representarse como un folleto fino con canto de páginas. La contraportada es una lámina plegada con el arte orientado hacia el exterior de la base."
+    },
+    "cd_cara_impresa": {
+      "aspecto": "Impresión directa sobre el disco, con arte propio de cada juego. Conservar un anillo central de plástico visible según la edición."
+    },
+    "cd_cara_lectura": {
+      "aspecto": "Superficie oscura y especular, característica de los discos originales de PlayStation. Mostrar reflejos suaves y anillos concéntricos sutiles, con un centro de mayor transparencia."
+    }
+  },
+  "arte_intercambiable": {
+    "portada": {
+      "textura": "portada",
+      "malla": "folleto_portada",
+      "nodo_padre": "tapa_frontal",
+      "ancho_mm_orientativo": 122.5,
+      "alto_mm_orientativo": 125.5,
+      "colocacion": "Por dentro de la tapa y bajo las pestañas, con la impresión hacia el frontal. Puede incluir una textura independiente para la cara interior del folleto."
+    },
+    "contraportada": {
+      "texturas": ["contraportada", "lomo_izquierdo", "lomo_derecho"],
+      "malla": "inserto_trasero",
+      "nodo_padre": "base_trasera",
+      "formato_desplegado_mm_orientativo": {
+        "ancho_total": 163.5,
+        "alto": 122.5,
+        "ancho_panel_central": 137.5,
+        "ancho_por_lomo": 13
+      },
+      "colocacion": "Entre la base transparente y la bandeja negra. Plegar los dos lomos hacia el frontal y orientar sus impresiones hacia los respectivos cantos exteriores.",
+      "uv": "Admite una textura para el inserto completo o tres texturas independientes. La contraportada se lee al mirar la caja desde atrás."
+    },
+    "cd": {
+      "textura": "cd_etiqueta",
+      "malla": "cd",
+      "uv": "Proyección planar centrada en el orificio. Mantener la relación de aspecto y el contorno circular. La cara de lectura usa un material independiente."
+    },
+    "regla_de_intercambio": "Cada juego puede cambiar la portada, la contraportada, los lomos y la impresión del disco de forma independiente. Los elementos gráficos específicos del juego, incluidos logos impresos y bandas, pertenecen a las texturas correspondientes."
+  },
+  "comprobaciones_del_modelo": [
+    "Con la caja cerrada, verificar que se distinguen el plástico transparente, el papel interior y la banda negra izquierda.",
+    "Al abrir la caja, verificar que el folleto sigue la tapa y el disco permanece encajado en la bandeja.",
+    "Al retirar el disco, deben quedar visibles el rebaje circular, sus interrupciones y el retén radial.",
+    "Al girar la caja, comprobar la orientación de la contraportada y de ambos lomos desde el exterior.",
+    "Comprobar que la tapa cierra con el folleto y el CD montados y que las superficies transparentes y el papel están físicamente separados."
+  ],
+  "fuentes": [
+    {
+      "uso": "Dimensiones de la caja compatible PAL",
+      "url": "https://extremegrippro.com/product/ps1-compatible-jewel-cases-replacement-psx-pal-disc-size-uk-made-game-protection/"
+    },
+    {
+      "uso": "Variantes de estuche PAL y detalles moldeados",
+      "url": "https://www.psxpaldb.com/case-types/"
+    },
+    {
+      "uso": "Medidas orientativas de portada y contraportada",
+      "url": "https://darius-saturn.com/forum/viewtopic.php?p=399914"
+    },
+    {
+      "uso": "Dimensiones nominales del CD-ROM",
+      "url": "https://ecma-international.org/wp-content/uploads/ECMA-130_2nd_edition_june_1996.pdf"
+    },
+    {
+      "uso": "Aspecto de la cara de lectura del CD de PlayStation",
+      "url": "https://www.pscollectables.com.au/blogs/playstation-guides/why-original-playstation-discs-were-black"
+    }
+  ]
+}

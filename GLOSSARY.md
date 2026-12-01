@@ -13,7 +13,7 @@ One of the four design system colours (paper, night, tennis-ball, ultramarine) o
 _Avoid_: base colour, primary/secondary (as colour names)
 
 **Third-party brand colour**:
-A colour that belongs to someone else's identity: a client or employer (Celonis, Dixper, Fanship, LaLiga, Bankinter, Dreamfit…) or a technology (Angular, React, AWS…). It appears only inside that party's own logo or icon, or on that party's own Cover, and is not a palette colour.
+A colour that belongs to someone else's identity: a client or employer (Celonis, Dixper, Fanship, LaLiga, Bankinter, Dreamfit…) or a technology (Angular, React, AWS…). It appears only inside that party's own logo or icon, or on the print of that party's own Case (its Cover, Back cover and Spines), and is not a palette colour.
 _Avoid_: project brand colour, company colour, theme colour
 
 ## Page structure
@@ -81,6 +81,14 @@ _Avoid_: badge, platform logo
 **Name band**:
 The strip across the full width of the bottom of a Cover that carries the name.
 _Avoid_: footer, title bar
+
+**Back cover**:
+The printed image seen through the back of a Case, on the opposite side from its Cover.
+_Avoid_: back artwork, inlay, rear insert
+
+**Spine**:
+The narrow printed strip on each side edge of a Case, carrying the project's name. A Case has two, and they belong to the same printed sheet as its Back cover.
+_Avoid_: side label, lomo, edge
 
 **Cascade**:
 The row of Cases receding into depth, most recent project at the front, that the visitor moves through one Case at a time.

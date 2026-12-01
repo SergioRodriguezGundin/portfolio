@@ -12,18 +12,28 @@ export interface CoverParts {
   illustration?: string;
 }
 
-// The printed sheet behind a Case's glass, in pixels.
-export const COVER_WIDTH = 1024;
-export const COVER_HEIGHT = 1008;
+// The printed sheet behind a Case's glass, in pixels: 122.5 x 125.5 mm, a little taller than wide.
+export const COVER_WIDTH = 1000;
+export const COVER_HEIGHT = 1024;
 
 const MARGIN = COVER_WIDTH * 0.05;
 const LOGO_BOX_HEIGHT = COVER_HEIGHT * 0.15;
 const LOGO_PADDING = LOGO_BOX_HEIGHT * 0.24;
 const LOGO_MAX_WIDTH = COVER_WIDTH * 0.42;
-const BAND_HEIGHT = COVER_HEIGHT * 0.17;
-const BAND_FONT_SIZE = Math.round(BAND_HEIGHT * 0.52);
+// The Name band. The Back cover's band is the same size.
+export const BAND_HEIGHT = COVER_HEIGHT * 0.17;
+export const BAND_FONT_SIZE = Math.round(BAND_HEIGHT * 0.52);
 // The design system's headline tracking.
-const DISPLAY_TRACKING = -0.031;
+export const DISPLAY_TRACKING = -0.031;
+// Display type sits a little high of its middle line; this fraction of its strip's height sets it back.
+export const OPTICAL_DROP = 0.03;
+
+/** What a Case's print is drawn with: the design system's night, paper and display typeface. */
+export function printInks(): { night: string; paper: string; display: string } {
+  const css = getComputedStyle(document.documentElement);
+  const read = (name: string) => css.getPropertyValue(name).trim();
+  return { night: read('--night'), paper: read('--paper'), display: read('--font-display') };
+}
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -36,10 +46,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 /** Draws the Cover onto `canvas`. Resolves once it is complete; the page's fonts are awaited first. */
 export async function composeCover(canvas: HTMLCanvasElement, parts: CoverParts): Promise<void> {
-  const css = getComputedStyle(document.documentElement);
-  const night = css.getPropertyValue('--night').trim();
-  const paper = css.getPropertyValue('--paper').trim();
-  const bandFont = `400 ${BAND_FONT_SIZE}px ${css.getPropertyValue('--font-display').trim()}`;
+  const { night, paper, display } = printInks();
+  const bandFont = `400 ${BAND_FONT_SIZE}px ${display}`;
 
   const [logo, illustration] = await Promise.all([
     // A part that fails to load is left out; the rest of the Cover is still drawn.
@@ -79,5 +87,5 @@ export async function composeCover(canvas: HTMLCanvasElement, parts: CoverParts)
   ctx.font = bandFont;
   ctx.letterSpacing = `${BAND_FONT_SIZE * DISPLAY_TRACKING}px`;
   ctx.textBaseline = 'middle';
-  ctx.fillText(parts.name, MARGIN, COVER_HEIGHT - BAND_HEIGHT / 2 + BAND_HEIGHT * 0.03, COVER_WIDTH - MARGIN * 2);
+  ctx.fillText(parts.name, MARGIN, COVER_HEIGHT - BAND_HEIGHT / 2 + BAND_HEIGHT * OPTICAL_DROP, COVER_WIDTH - MARGIN * 2);
 }

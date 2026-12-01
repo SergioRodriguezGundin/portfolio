@@ -27,3 +27,6 @@ pnpm-debug.log*
 # playwright
 test-results/
 playwright-report/
+
+# blender backups
+*.blend1

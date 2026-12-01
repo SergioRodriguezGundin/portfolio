@@ -9,4 +9,7 @@ The design system asks for palette colours only, no gradients, and 3D that is pi
 
 ## Consequences
 
-- The exception stops at the Case. The illustration on a Cover is still dithered and its type is still the design system's. Tennis ball and ultramarine stay off the Cover; third-party brand colours stay off the rest of the page.
+- The exception stops at the Case. The illustration on a Cover is still dithered and its type is still the design system's. Tennis ball and ultramarine stay off the Cover; third-party brand colours stay off the rest of the page. The Back cover and the Spines are print of the same Case and follow the same rule as its Cover.
+- The glass is a physical material (it transmits and refracts what is behind it), not reflections painted over the Cover. A Cover seen through it is no longer colour-exact to the pixel: the glass is colourless, so the brand colour is not tinted, but reflections and refraction sit over it. We accepted that for a Case that reads as real plastic from every side, which matters once a Case can be turned and opened.
+- Through one Case's glass, the glass of the Cases behind it is not drawn; their Covers and black plastic are.
+- Where a phone cannot keep the Cascade smooth with physical glass, it falls back to glass that only adds reflections.

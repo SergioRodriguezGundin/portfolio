@@ -204,6 +204,34 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     await expectAtStep(page, behind.index);
   });
 
+  test('a Cover seen through the glass keeps its brand colour, untinted', async ({ page, isMobile }) => {
+    // Fanship's brand colour, and a point of its Cover's flat fill that no reflection falls on with
+    // the first Case active, as fractions of the viewport. Read off the scene's framing on each screen size.
+    const brand = [0x38, 0x5b, 0x8f];
+    const clear = isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 };
+    const { width, height } = page.viewportSize()!;
+    await scrollToStep(page, 0);
+    await expectActive(page, 0);
+    // The scene draws only what it has been seen to show.
+    await page.waitForTimeout(500);
+    await expect(sceneCanvas(page)).toHaveAttribute('data-glass', 'physical');
+
+    const pixel = await page.screenshot({
+      clip: { x: Math.round(width * clear.x), y: Math.round(height * clear.y), width: 1, height: 1 },
+    });
+    const seen = await page.evaluate(async (png) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const context = new OffscreenCanvas(1, 1).getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    }, pixel.toString('base64'));
+    // Clear plastic reflects a twentieth of the light that reaches it, so the colour arrives a
+    // shade darker. A tint, or a reflection of the studio's lights, would be tens of levels away.
+    brand.forEach((level, channel) => expect(Math.abs(seen[channel] - level)).toBeLessThanOrEqual(4));
+  });
+
   test('a sideways drag on the Cascade moves one Case in its direction, and a short one moves none', async ({ page }) => {
     const { width, height } = page.viewportSize()!;
     // Clear paper above the Cascade, away from the details card.
@@ -279,4 +307,27 @@ test('where 3D cannot be drawn, Journey is the list', async ({ page }) => {
   });
   await page.goto('/');
   await expectTheList(page);
+});
+
+test('where the Case model fails to load, Journey is the list', async ({ page }) => {
+  const asked = page.waitForRequest('**/models/case.glb');
+  await page.route('**/models/case.glb', (route) => route.abort());
+  await page.goto('/');
+  await asked;
+  await expectTheList(page);
+});
+
+test('while the Case model loads, Journey is the list', async ({ page }) => {
+  let deliver = () => {};
+  const held = new Promise<void>((resolve) => (deliver = resolve));
+  const asked = page.waitForRequest('**/models/case.glb');
+  await page.route('**/models/case.glb', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/');
+  await asked;
+  await expectTheList(page);
+  deliver();
+  await upgraded(page);
 });

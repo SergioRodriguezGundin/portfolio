@@ -1,10 +1,18 @@
-// Cascade scene: everything 3D in Journey. It is given a stage element, the composed Covers
-// and the scene settings, draws the Cases at a progress through the Cascade, and tells which
+// Cascade scene: everything 3D in Journey. It is given a stage element, the Case model, each
+// Case's composed print and the scene settings, draws the Cases at a progress through the Cascade, and tells which
 // Case is under a point. The ambient motion is its own too: the Cascade tilts toward the
 // cursor and the Cases float. It knows nothing about scrolling, content or the details card.
 
 import * as THREE from 'three';
+import type { CaseMaterial, CasePart } from './case-model';
 import { MOBILE_QUERY, type CascadeSettings } from './cascade-settings';
+
+/** What is printed for one Case, composed. */
+export interface CasePrint {
+  cover: HTMLCanvasElement;
+  /** The sheet with the Back cover and both Spines. */
+  backCover: HTMLCanvasElement;
+}
 
 export interface CascadeScene {
   /** Brings the Cascade to `progress`: 0 puts the first Case at the front, 1 the second, and so on. */
@@ -13,21 +21,6 @@ export interface CascadeScene {
   caseAt(clientX: number, clientY: number): number | null;
   dispose(): void;
 }
-
-// A Case before `size`: 142 x 125 x 10 mm, in scene units.
-const WIDTH = 1.42;
-const HEIGHT = 1.25;
-const DEPTH = 0.1;
-// The hinge strip, about a tenth of the width, and its grip ridges.
-const STRIP = 0.15;
-const RIDGES = 34;
-const RIDGE_INSET = 0.1;
-// Front to back: the glass lid over the Cover, on the back tray.
-const LID_DEPTH = 0.058;
-const TRAY_DEPTH = 0.04;
-// The Cover sits just inside the glass's edges, and just behind the glass.
-const COVER_INSET = 0.02;
-const COVER_Z = -0.006;
 
 const MAX_PIXEL_RATIO = 2;
 // How fast the Cascade catches up with the progress it was asked to show, per second.
@@ -47,6 +40,21 @@ const TILT_CATCH_UP = 4;
 // The float: radians per second, and how far each Case is out of step with the one before.
 const FLOAT_SPEED = 0.9;
 const FLOAT_OFFSET = 1.3;
+// The Case's clear plastic: polystyrene, 1.2 mm thick, in scene units.
+const GLASS_IOR = 1.58;
+const GLASS_THICKNESS = 0.012;
+// The studio's light bars are brighter than paper, as a real softbox is. The environment
+// image tops out at white, so the glass reflects it this many times brighter.
+const GLASS_STUDIO_BRIGHTNESS = 2.5;
+// Whether the Cascade is smooth with physical glass is judged on the device, while the Cascade
+// moves, by the median time of this many frames in a row. Longer than this many milliseconds
+// is not smooth: on a 60 Hz screen, half the frames or more are missing their turn.
+const JUDGED_FRAMES = 30;
+const SMOOTH_FRAME = 25;
+// The fallback glass is then tried over as many frames, and kept only if their median time is
+// this fraction of the physical glass's or less. Where frames are slow for another reason, such
+// as a browser that halves the frame rate to save battery, the physical glass comes back.
+const WORTH_FALLING_BACK = 0.8;
 
 /** A studio to reflect: dark walls with thin slanted light bars, so flat glass shows bars that move as the Case moves. */
 function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
@@ -80,11 +88,16 @@ function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
 /** Throws if the browser cannot draw 3D. */
 export function createCascadeScene(
   stage: HTMLElement,
-  covers: HTMLCanvasElement[],
+  model: CasePart[],
+  prints: CasePrint[],
   settings: CascadeSettings,
 ): CascadeScene {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+  // What shows through glass is read from a picture of the scene without its glass, and the read
+  // softens it by about a pixel of that picture. So the picture is always taken at the highest
+  // pixel ratio, and on a screen with fewer pixels a Cover behind glass stays sharp.
+  renderer.transmissionResolutionScale = MAX_PIXEL_RATIO / renderer.getPixelRatio();
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
 
@@ -97,10 +110,24 @@ export function createCascadeScene(
   scene.add(key, new THREE.AmbientLight(0xffffff, 0.5));
   const camera = new THREE.PerspectiveCamera();
 
-  // The "sheen" materials: matte plastic, and glass that draws only its reflections,
-  // added on top of the Cover behind it. The Cover is unlit, so its colours are exact.
+  // Matte plastic and paper. The print is unlit, so the colours it sends to the glass are exact.
   const plastic = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.8 });
+  const paper = new THREE.MeshStandardMaterial({ color: 0xe6e4dc, roughness: 0.9 });
+  // Physical glass: it transmits and refracts what is behind it, and it is colourless, so a
+  // Cover is not tinted. Drawing it costs a second pass over everything that is not glass.
   const glass = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    roughness: 0,
+    transmission: 1,
+    ior: GLASS_IOR,
+    thickness: GLASS_THICKNESS,
+    // The brightness only applies to an environment the material is given itself.
+    envMap: scene.environment,
+    envMapIntensity: GLASS_STUDIO_BRIGHTNESS,
+  });
+  // The fallback where the Cascade is not smooth with physical glass: glass that draws only
+  // its reflections, added on top of what is behind it. It costs no second pass.
+  const reflections = new THREE.MeshPhysicalMaterial({
     color: 0x000000,
     roughness: 0.02,
     ior: 2.1,
@@ -109,38 +136,36 @@ export function createCascadeScene(
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
+  const shared: Record<Exclude<CaseMaterial, 'portada' | 'contraportada'>, THREE.Material> = {
+    plastico_transparente: glass,
+    plastico_negro: plastic,
+    papel: paper,
+  };
+  const disposables: { dispose(): void }[] = [plastic, paper, glass, reflections, scene.environment];
+  for (const part of model) disposables.push(part.geometry);
 
-  const stripX = -WIDTH / 2 + STRIP / 2;
-  const tray = new THREE.BoxGeometry(WIDTH, HEIGHT, TRAY_DEPTH);
-  const strip = new THREE.BoxGeometry(STRIP, HEIGHT, DEPTH);
-  const ridge = new THREE.BoxGeometry(STRIP * 0.62, 0.012, 0.008);
-  const sheet = new THREE.PlaneGeometry(WIDTH - STRIP - COVER_INSET, HEIGHT - COVER_INSET);
-  const lid = new THREE.BoxGeometry(WIDTH - STRIP, HEIGHT, LID_DEPTH);
-  const disposables: { dispose(): void }[] = [plastic, glass, tray, strip, ridge, sheet, lid, scene.environment];
-
-  // The Cases stand in one group, which the cursor tilts as a whole.
+  // The Cases stand in one group, which the cursor tilts as a whole. Every Case is drawn
+  // from the model's geometries; only its print is its own.
   const cascade = new THREE.Group();
   scene.add(cascade);
-  const cases = covers.map((cover) => {
-    const group = new THREE.Group();
-    const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number) => {
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(x, y, z);
-      group.add(mesh);
-    };
-    add(tray, plastic, 0, 0, (TRAY_DEPTH - DEPTH) / 2);
-    add(strip, plastic, stripX, 0, 0);
-    for (let i = 0; i < RIDGES; i++) {
-      const y = -HEIGHT / 2 + RIDGE_INSET + i * ((HEIGHT - RIDGE_INSET * 2) / (RIDGES - 1));
-      add(ridge, plastic, stripX, y, DEPTH / 2 + 0.003);
-    }
-    const map = new THREE.CanvasTexture(cover);
+  function printed(image: HTMLCanvasElement): THREE.Material {
+    const map = new THREE.CanvasTexture(image);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 8;
+    // The model's UVs start at the top of the image, as glTF's do.
+    map.flipY = false;
     const print = new THREE.MeshBasicMaterial({ map });
     disposables.push(map, print);
-    add(sheet, print, STRIP / 2, 0, COVER_Z);
-    add(lid, glass, STRIP / 2, 0, (DEPTH - LID_DEPTH) / 2);
+    return print;
+  }
+  const cases = prints.map(({ cover, backCover }) => {
+    const materials: Record<CaseMaterial, THREE.Material> = {
+      ...shared,
+      portada: printed(cover),
+      contraportada: printed(backCover),
+    };
+    const group = new THREE.Group();
+    for (const part of model) group.add(new THREE.Mesh(part.geometry, materials[part.material]));
     cascade.add(group);
     return group;
   });
@@ -158,6 +183,35 @@ export function createCascadeScene(
   // also counts as being once it leaves. The tilt follows it.
   const cursor = new THREE.Vector2();
   const tilt = new THREE.Vector2();
+
+  // Which glass the Cases are drawn with, readable from outside the scene.
+  const panes = cases.flatMap((group) => (group.children as THREE.Mesh[]).filter((mesh) => mesh.material === glass));
+  function glaze(material: THREE.Material, name: 'physical' | 'reflections') {
+    for (const pane of panes) pane.material = material;
+    canvas.dataset.glass = name;
+  }
+  glaze(glass, 'physical');
+  // How long the last frames of motion took, in milliseconds, until the glass is settled.
+  let frameTimes: number[] = [];
+  // The median frame time that put the fallback on trial; unset before any trial.
+  let slow: number | undefined;
+  let settled = false;
+  /** Takes one frame of motion into account: the physical glass first, then, if the Cascade is not smooth, the fallback. */
+  function judge(frameTime: number) {
+    if (settled) return;
+    frameTimes.push(frameTime);
+    if (frameTimes.length < JUDGED_FRAMES) return;
+    const median = frameTimes.sort((a, b) => a - b)[JUDGED_FRAMES >> 1];
+    frameTimes = [];
+    if (slow === undefined) {
+      if (median <= SMOOTH_FRAME) return;
+      slow = median;
+      glaze(reflections, 'reflections');
+      return;
+    }
+    if (median > slow * WORTH_FALLING_BACK) glaze(glass, 'physical');
+    settled = true;
+  }
 
   function draw() {
     if (!visible) return;
@@ -191,13 +245,20 @@ export function createCascadeScene(
   let frame = 0;
   let last = 0;
   let drawn = 0;
+  // Whether the frame before this one was drawn with the Cascade in motion.
+  let inMotion = false;
   function tick(now: number) {
     frame = 0;
-    const dt = Math.min((now - last) / 1000, 0.1);
+    const frameTime = now - last;
+    const dt = Math.min(frameTime / 1000, 0.1);
     last = now;
     time += dt;
     progress = progress ?? target;
     const resting = progress === target && tilt.equals(cursor);
+    // Only frames between two drawn in motion count: at rest, frames are skipped on purpose.
+    if (inMotion && !resting) judge(frameTime);
+    else frameTimes = [];
+    inMotion = !resting;
     progress += (target - progress) * Math.min(1, dt * CATCH_UP);
     if (Math.abs(target - progress) < SETTLED) progress = target;
     tilt.lerp(cursor, Math.min(1, dt * TILT_CATCH_UP));
@@ -211,6 +272,7 @@ export function createCascadeScene(
   }
   function wake() {
     if (frame || !visible) return;
+    inMotion = false;
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
