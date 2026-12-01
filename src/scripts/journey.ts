@@ -1,7 +1,8 @@
 // Journey section: composes each entry's flat Cover, and, when the browser can draw 3D and
 // the visitor has not asked for reduced motion, upgrades the list to the pinned Cascade.
 // The page's scroll position alone decides the Active Case: the arrow keys, a drag and a
-// click all move through the Cascade by scrolling the page.
+// click all move through the Cascade by scrolling the page. A click on the Active Case picks
+// it up, as the Held Case; Esc, a click outside it, scrolling or an arrow key puts it back.
 
 import { cascadeSettings } from './cascade-settings';
 import { composeCover } from './cover';
@@ -100,12 +101,15 @@ async function mount(section: HTMLElement) {
   }
 
   window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') scene.putBack();
     const delta = ARROWS[event.key];
     if (!delta || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     // In a form field or editable text the arrows move the caret.
     const focused = event.target instanceof HTMLElement ? event.target : null;
     if (focused?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
     if (!pinned()) return;
+    // Where the key is left to the browser, the page may not scroll at all.
+    scene.putBack();
     // A held key moves one Case: restarting the smooth scroll on every repeat would stall it.
     // At the first and last Case the key is left alone, so the page scrolls on.
     if (event.repeat ? active + delta >= 0 && active + delta <= last : move(delta)) event.preventDefault();
@@ -134,14 +138,28 @@ async function mount(section: HTMLElement) {
     if (Math.abs(dy) > DRAG_DISTANCE) return;
     // The Case under where the press began, so one released over the details card still counts.
     const clicked = scene.caseAt(x, y);
-    if (clicked !== null && clicked !== active) goTo(clicked);
+    if (scene.holding) {
+      // A click outside the Held Case only puts it back, even on another Case.
+      if (clicked !== active) scene.putBack();
+    } else if (clicked === active) scene.pickUp();
+    else if (clicked !== null) goTo(clicked);
+  });
+  // Over the Active Case the cursor is a hand, unless the details card is in the way.
+  stage.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    const onCard = event.target instanceof Element && event.target.closest('[data-card]');
+    stage.style.cursor = !onCard && scene.caseAt(event.clientX, event.clientY) === active ? 'pointer' : '';
   });
   // The browser takes a touch over once it turns into a vertical scroll.
   window.addEventListener('pointercancel', (event) => {
     if (event.pointerId === press?.id) press = undefined;
   });
 
-  window.addEventListener('scroll', update, { passive: true });
+  // The scroll is never locked: it goes on, and the Held Case is put back.
+  window.addEventListener('scroll', () => {
+    scene.putBack();
+    update();
+  }, { passive: true });
   window.addEventListener('resize', update);
   update();
 

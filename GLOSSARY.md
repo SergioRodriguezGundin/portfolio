@@ -70,6 +70,10 @@ _Avoid_: selected card, current slide
 The Case the visitor has picked up out of the Cascade to turn and open. There is at most one, and it is always the Active Case.
 _Avoid_: selected Case, focused Case, zoomed Case
 
+**Veil**:
+The paper-coloured sheet drawn inside the scene between the Cascade and the Held Case, so the Held Case stands out and the other Cases stay faintly in view.
+_Avoid_: overlay, backdrop, blur, scrim
+
 **Details card**:
 The block of text that describes the Active Case's project: its name, employer, role, period and what was done there.
 _Avoid_: card (on its own), panel, experience card
