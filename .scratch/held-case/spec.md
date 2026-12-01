@@ -67,7 +67,7 @@ Nothing changes: the flat list stays, with no button.
 ## Decisions
 
 - One GLB replaces the current one. The lid and the Cover booklet hang from the hinge; the detailed tray, the hub and the Disc are in the file but drawn only for the Held Case. The other Cases draw what they draw today. This replaces the earlier plan of a second GLB.
-- The hinge's pivot is redone in Blender so the lid reaches about 175 degrees. The 110 degree hinge was an estimate.
+- The hinge keeps its pivot, on the lid's front-left edge: the lid reaches 175 degrees there without touching anything. Open, the lid stands one Case thickness nearer the viewer than the tray, where a real case lies flat. A pivot at the back, as on a real case, needs the strip and the lid's edges remodelled and changes how the closed Case looks, so it is left out.
 - The Details card stays HTML. Printing the text inside the booklet would blur it and duplicate the content.
 - The held pose, the open pose and the durations go in the `?settings` panel, with separate desktop and mobile values.
 - No ADR: none of these choices is hard to reverse.

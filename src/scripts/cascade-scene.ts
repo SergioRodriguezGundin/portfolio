@@ -4,7 +4,7 @@
 // cursor and the Cases float. It knows nothing about scrolling, content or the details card.
 
 import * as THREE from 'three';
-import type { CaseMaterial, CasePart } from './case-model';
+import type { CaseMaterial, CaseModel } from './case-model';
 import { MOBILE_QUERY, type CascadeSettings } from './cascade-settings';
 
 /** What is printed for one Case, composed. */
@@ -88,7 +88,7 @@ function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
 /** Throws if the browser cannot draw 3D. */
 export function createCascadeScene(
   stage: HTMLElement,
-  model: CasePart[],
+  model: CaseModel,
   prints: CasePrint[],
   settings: CascadeSettings,
 ): CascadeScene {
@@ -113,6 +113,8 @@ export function createCascadeScene(
   // Matte plastic and paper. The print is unlit, so the colours it sends to the glass are exact.
   const plastic = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.8 });
   const paper = new THREE.MeshStandardMaterial({ color: 0xe6e4dc, roughness: 0.9 });
+  // The Disc: plain silver on both faces, with no label.
+  const silver = new THREE.MeshStandardMaterial({ color: 0xd8dadc, metalness: 1, roughness: 0.25 });
   // Physical glass: it transmits and refracts what is behind it, and it is colourless, so a
   // Cover is not tinted. Drawing it costs a second pass over everything that is not glass.
   const glass = new THREE.MeshPhysicalMaterial({
@@ -140,9 +142,13 @@ export function createCascadeScene(
     plastico_transparente: glass,
     plastico_negro: plastic,
     papel: paper,
+    cd_etiqueta: silver,
+    cd_cara_lectura: silver,
   };
-  const disposables: { dispose(): void }[] = [plastic, paper, glass, reflections, scene.environment];
-  for (const part of model) disposables.push(part.geometry);
+  const disposables: { dispose(): void }[] = [plastic, paper, silver, glass, reflections, scene.environment];
+  for (const part of model.parts) disposables.push(part.geometry);
+  // A Case in the Cascade is closed: it has a plain tray and none of the interior.
+  const closed = model.parts.filter((part) => part.drawnIn !== 'held');
 
   // The Cases stand in one group, which the cursor tilts as a whole. Every Case is drawn
   // from the model's geometries; only its print is its own.
@@ -165,7 +171,7 @@ export function createCascadeScene(
       contraportada: printed(backCover),
     };
     const group = new THREE.Group();
-    for (const part of model) group.add(new THREE.Mesh(part.geometry, materials[part.material]));
+    for (const part of closed) group.add(new THREE.Mesh(part.geometry, materials[part.material]));
     cascade.add(group);
     return group;
   });
