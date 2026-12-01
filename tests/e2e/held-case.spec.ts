@@ -9,6 +9,27 @@ const activeEntry = (page: Page) => journeyOf(page).locator('article[aria-curren
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
 const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
   expect(sceneCanvas(page)).toHaveAttribute('data-case', state);
+const detailsCard = (page: Page) => journeyOf(page).locator('[data-card]');
+/** Which half of the stage the Details card is in, once it has stopped moving. */
+async function expectCardOn(page: Page, side: 'left' | 'right') {
+  const { width } = page.viewportSize()!;
+  // Drawn in software, the scene can keep the page too busy to answer for seconds at a time.
+  await expect
+    .poll(
+      async () => {
+        const box = (await detailsCard(page).boundingBox())!;
+        if (box.x + box.width < width / 2) return 'left';
+        return box.x > width / 2 ? 'right' : 'across';
+      },
+      { timeout: 45_000 },
+    )
+    .toBe(side);
+}
+/** A click in the middle of the Details card, on its text. */
+async function clickCard(page: Page) {
+  const box = (await detailsCard(page).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
 const expectActive = (page: Page, index: number) =>
   expect(activeEntry(page).getByRole('heading')).toHaveText(names[index]);
 
@@ -30,9 +51,9 @@ const scrolledInto = (page: Page) =>
 const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 });
 /** On a Case behind the first one, and which Case it is. */
 const onBehind = (isMobile: boolean) => (isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 });
-/** On the open Case's lid, which lies to the left of the stage's centre. */
-const onOpenLid = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.33, y: 0.5 });
-/** Clear paper above the Cascade, away from the details card and from the Held Case. */
+/** On the open Case: its lid on a narrow screen, and on a wide one its tray, clear of the Details card. */
+const onOpenCase = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.62, y: 0.5 });
+/** Clear paper above the Cascade, away from the Details card and from the Held Case. */
 const OUTSIDE = { x: 0.5, y: 0.03 };
 
 /** Which way the Held Case is turned: degrees about the vertical axis, then degrees of tilt. */
@@ -91,6 +112,13 @@ test.describe('with a Case held', () => {
     await expectActive(page, 0);
   });
 
+  test('the Details card stays where it is, and a press on it is its own', async ({ page, isMobile }) => {
+    if (!isMobile) await expectCardOn(page, 'right');
+    await clickCard(page);
+    await page.waitForTimeout(300);
+    await expectCase(page, 'held');
+  });
+
   test('a click on it opens it', async ({ page, isMobile }) => {
     await click(page, onActive(isMobile));
     await expectCase(page, 'open');
@@ -119,8 +147,34 @@ test.describe('with a Case held', () => {
       await expectCase(page, 'open');
     });
 
+    test('the Details card is in a column on the left, with its size, and goes back as the Case closes', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'on a narrow screen the Details card stays at the bottom');
+      await expectCardOn(page, 'left');
+      const { width, height } = (await detailsCard(page).boundingBox())!;
+      await click(page, onOpenCase(isMobile));
+      await expectCardOn(page, 'right');
+      const back = (await detailsCard(page).boundingBox())!;
+      expect([back.width, back.height]).toEqual([width, height]);
+    });
+
+    test('on a narrow screen the Details card stays at the bottom', async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'on a wide screen the Details card moves to the left');
+      const { width, height } = page.viewportSize()!;
+      await page.waitForTimeout(1000);
+      const box = (await detailsCard(page).boundingBox())!;
+      expect(box.y + box.height).toBeGreaterThan(height * 0.9);
+      expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0);
+    });
+
+    test('a press on the Details card is its own', async ({ page, isMobile }) => {
+      if (!isMobile) await expectCardOn(page, 'left');
+      await clickCard(page);
+      await page.waitForTimeout(300);
+      await expectCase(page, 'open');
+    });
+
     test('a click on it closes it and leaves it held', async ({ page, isMobile }) => {
-      await click(page, onOpenLid(isMobile));
+      await click(page, onOpenCase(isMobile));
       await expectCase(page, 'held');
       // It stays held: it is not on its way back to the Cascade.
       await page.waitForTimeout(500);
@@ -232,6 +286,48 @@ test.describe('with a Case held', () => {
     // Straight to the top of the page, where Journey is off screen.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expectCase(page, 'cascade');
+  });
+});
+
+test.describe('with the keyboard only', () => {
+  /** The Details card's button, whatever it says. */
+  const cardButton = (page: Page) => journeyOf(page).getByRole('button');
+
+  test.beforeEach(async ({ page }) => {
+    // From the top of the page, Tab reaches the button after the links before Journey.
+    for (let i = 0; i < 40; i++) {
+      if (await cardButton(page).evaluate((button) => button === document.activeElement)) break;
+      await page.keyboard.press('Tab');
+    }
+    await expect(cardButton(page)).toBeFocused();
+  });
+
+  test('the button picks the Case up, opens it and puts it back, and keeps focus', async ({ page }) => {
+    await expect(cardButton(page)).toHaveAccessibleName('Pick up');
+    await page.keyboard.press('Enter');
+    await expectCase(page, 'held');
+    await expect(cardButton(page)).toHaveAccessibleName('Open');
+    await expect(cardButton(page)).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expectCase(page, 'open');
+    await expect(cardButton(page)).toHaveAccessibleName('Put back');
+    await expect(cardButton(page)).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expectCase(page, 'cascade');
+    await expect(cardButton(page)).toHaveAccessibleName('Pick up');
+    await expect(cardButton(page)).toBeFocused();
+    await expectActive(page, 0);
+  });
+
+  test('Esc puts back a Case that the button picked up and opened', async ({ page }) => {
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expectCase(page, 'open');
+    await page.keyboard.press('Escape');
+    await expectCase(page, 'cascade');
+    await expect(cardButton(page)).toHaveAccessibleName('Pick up');
   });
 });
 

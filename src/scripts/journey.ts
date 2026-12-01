@@ -3,7 +3,8 @@
 // The page's scroll position alone decides the Active Case: the arrow keys, a drag and a
 // click all move through the Cascade by scrolling the page. A click on the Active Case picks
 // it up, as the Held Case; a drag then turns it, a click on it opens or closes it, and Esc, a
-// click outside it, scrolling or an arrow key puts it back.
+// click outside it, scrolling or an arrow key puts it back. The Details card's button does the
+// same without a pointer, and while the Case lies open the Details card is over its lid.
 
 import { cascadeSettings } from './cascade-settings';
 import { composeCover } from './cover';
@@ -16,6 +17,17 @@ import { composeCover } from './cover';
 const DRAG_DISTANCE = 50;
 /** How many Cases each arrow key moves by. */
 const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+type Scene = import('./cascade-scene').CascadeScene;
+/**
+ * The Details card's button in each state of the scene: what it says, and what a press does. It
+ * always says what the next press does, so it goes ahead of `data-case`: it says "Put back" from
+ * the start of the opening, when a press reverses it, and "Open" from the start of the closing.
+ */
+const PICK_UP = { label: 'Pick up', press: (scene: Scene) => scene.pickUp() };
+const OPEN = { label: 'Open', press: (scene: Scene) => scene.open() };
+const PUT_BACK = { label: 'Put back', press: (scene: Scene) => scene.putBack() };
+const BUTTON = { cascade: PICK_UP, held: OPEN, closing: OPEN, opening: PUT_BACK, open: PUT_BACK };
 
 function canDraw3D(): boolean {
   const gl = document.createElement('canvas').getContext('webgl2');
@@ -35,12 +47,13 @@ async function mount(section: HTMLElement) {
   const stage = section.querySelector<HTMLElement>('[data-stage]');
   const counter = section.querySelector<HTMLElement>('[data-counter]');
   const entries = [...section.querySelectorAll<HTMLElement>('article')];
-  if (!stage || !counter || entries.length < 2) return;
+  const button = section.querySelector<HTMLButtonElement>('[data-action]');
+  if (!stage || !counter || !button || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
   // The scene's code and the Case model are fetched only now that the section is going to upgrade.
   // Until both are here, and for good if either fails, the list stays.
-  let scene: import('./cascade-scene').CascadeScene;
+  let scene: Scene;
   try {
     const [{ createCascadeScene }, model, prints] = await Promise.all([
       import('./cascade-scene'),
@@ -59,7 +72,11 @@ async function mount(section: HTMLElement) {
     ]);
     // Pinned first, so the scene is built on a stage that already has its size and colour.
     section.dataset.cascade = '';
-    scene = createCascadeScene(stage, model, prints, cascadeSettings);
+    scene = createCascadeScene(stage, model, prints, cascadeSettings, (state) => {
+      button.textContent = BUTTON[state].label;
+      // The Details card is over the lid only while the Case lies open.
+      stage.toggleAttribute('data-open', state === 'open');
+    });
   } catch {
     delete section.dataset.cascade;
     return;
@@ -119,6 +136,11 @@ async function mount(section: HTMLElement) {
     // At the first and last Case the key is left alone, so the page scrolls on.
     if (event.repeat ? active + delta >= 0 && active + delta <= last : move(delta)) event.preventDefault();
   });
+
+  // The button takes the Case through its states, so none of them needs a pointer.
+  button.textContent = BUTTON[scene.state].label;
+  button.hidden = false;
+  button.addEventListener('click', () => BUTTON[scene.state].press(scene));
 
   // A press on the stage, from where it began. Presses on the details card are the card's own.
   // One that began with a Case held turns that Case instead of moving the Cascade: for it, where

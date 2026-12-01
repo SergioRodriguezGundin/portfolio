@@ -158,6 +158,8 @@ export function createCascadeScene(
   model: CaseModel,
   prints: CasePrint[],
   settings: CascadeSettings,
+  /** Called with each new `state` of the scene, as it is entered. */
+  onState: (state: CascadeScene['state']) => void,
 ): CascadeScene {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
@@ -353,6 +355,7 @@ export function createCascadeScene(
     wantOpen = false;
     closeAfterOpening = false;
     canvas.dataset.case = 'cascade';
+    reportState();
   }
   /** The Case is back in its place in the Cascade, at once. */
   function drop() {
@@ -363,6 +366,14 @@ export function createCascadeScene(
     if (!holding) return 'cascade';
     if (wantOpen) return openness < 1 ? 'opening' : 'open';
     return openness > 0 ? 'closing' : 'held';
+  }
+  let reported = state();
+  /** Reports the state to `onState`, if it has changed since the last report. */
+  function reportState() {
+    const now = state();
+    if (now === reported) return;
+    reported = now;
+    onState(now);
   }
   const position = new THREE.Vector3();
   const facing = new THREE.Quaternion();
@@ -542,6 +553,7 @@ export function createCascadeScene(
         canvas.dataset.case = 'open';
         if (closeAfterOpening) wantOpen = closeAfterOpening = false;
       } else if (state() === 'held') canvas.dataset.case = 'held';
+      reportState();
     }
     // A few milliseconds of slack, so a frame that arrives a little early is not skipped.
     if (!resting || now - drawn > 1000 / RESTING_FRAME_RATE - 4) {
@@ -638,6 +650,7 @@ export function createCascadeScene(
       if (lifted !== front) takeOut(front);
       holding = true;
       canvas.dataset.case = 'held';
+      reportState();
       wake();
     },
     turn(right, down) {
@@ -651,11 +664,13 @@ export function createCascadeScene(
       wantOpen = true;
       // The short way to the front: whole turns already made do not count.
       setTurn(turned.yaw - FULL_TURN * Math.round(turned.yaw / FULL_TURN), turned.tilt);
+      reportState();
       wake();
     },
     close() {
       if (state() === 'opening') closeAfterOpening = true;
       else if (state() === 'open') wantOpen = false;
+      reportState();
       wake();
     },
     get state() {
