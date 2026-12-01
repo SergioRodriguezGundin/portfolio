@@ -2,12 +2,17 @@
 // the visitor has not asked for reduced motion, upgrades the list to the pinned Cascade.
 // The page's scroll position alone decides the Active Case: the arrow keys, a drag and a
 // click all move through the Cascade by scrolling the page. A click on the Active Case picks
-// it up, as the Held Case; Esc, a click outside it, scrolling or an arrow key puts it back.
+// it up, as the Held Case; a drag then turns it, and Esc, a click outside it, scrolling or an
+// arrow key puts it back.
 
 import { cascadeSettings } from './cascade-settings';
 import { composeCover } from './cover';
 
-/** A press that travels further sideways than this, in pixels, is a drag; a shorter one is a click. */
+/**
+ * A press that travels further than this, in pixels, is a drag; a shorter one is a click. On the
+ * Cascade it is how far sideways the press ends from where it began; with a Held Case, how far
+ * it has moved in all, so a turn that ends where it began is still a drag.
+ */
 const DRAG_DISTANCE = 50;
 /** How many Cases each arrow key moves by. */
 const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
@@ -115,27 +120,54 @@ async function mount(section: HTMLElement) {
     if (event.repeat ? active + delta >= 0 && active + delta <= last : move(delta)) event.preventDefault();
   });
 
-  // A press on the Cascade, from where it began. Presses on the details card are the card's own.
-  let press: { id: number; x: number; y: number } | undefined;
+  // A press on the stage, from where it began. Presses on the details card are the card's own.
+  // One that began with a Case held turns that Case instead of moving the Cascade: for it, where
+  // the press was last seen and how far it has moved in all.
+  let press:
+    | { id: number; x: number; y: number; turns?: { lastX: number; lastY: number; travel: number } }
+    | undefined;
   stage.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest('[data-card]')) return;
     // Keeps a mouse drag from selecting the card's text on its way.
     if (event.pointerType === 'mouse') event.preventDefault();
-    press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    const { pointerId: id, clientX: x, clientY: y } = event;
+    press = { id, x, y, turns: scene.holding ? { lastX: x, lastY: y, travel: 0 } : undefined };
+  });
+  // The Held Case turns with the press as it moves.
+  window.addEventListener('pointermove', (event) => {
+    if (!press?.turns || event.pointerId !== press.id) return;
+    // A press whose release was never heard of is over.
+    if (!(event.buttons & 1)) {
+      press = undefined;
+      return;
+    }
+    const { turns } = press;
+    const dx = event.clientX - turns.lastX;
+    const dy = event.clientY - turns.lastY;
+    scene.turn(dx, dy);
+    turns.lastX = event.clientX;
+    turns.lastY = event.clientY;
+    turns.travel += Math.hypot(dx, dy);
   });
   window.addEventListener('pointerup', (event) => {
     if (!press || event.pointerId !== press.id) return;
-    const { x, y } = press;
+    const { x, y, turns } = press;
     const dx = event.clientX - x;
     const dy = event.clientY - y;
     press = undefined;
-    if (Math.abs(dx) > DRAG_DISTANCE) {
-      // The Cascade runs off to the left, so pulling it right-to-left brings the next Case.
-      if (Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
-      return;
+    if (turns) {
+      // A drag has turned the Case already, and does not move the Cascade. A press that outlived
+      // the Held Case, put back with a key or by scrolling, is no click either.
+      if (turns.travel > DRAG_DISTANCE || !scene.holding) return;
+    } else {
+      if (Math.abs(dx) > DRAG_DISTANCE) {
+        // The Cascade runs off to the left, so pulling it right-to-left brings the next Case.
+        if (Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+        return;
+      }
+      if (Math.abs(dy) > DRAG_DISTANCE) return;
     }
-    if (Math.abs(dy) > DRAG_DISTANCE) return;
     // The Case under where the press began, so one released over the details card still counts.
     const clicked = scene.caseAt(x, y);
     if (scene.holding) {

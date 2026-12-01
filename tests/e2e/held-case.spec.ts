@@ -33,6 +33,19 @@ const onBehind = (isMobile: boolean) => (isMobile ? { x: 0.02, y: 0.35, index: 2
 /** Clear paper above the Cascade, away from the details card and from the Held Case. */
 const OUTSIDE = { x: 0.5, y: 0.03 };
 
+/** Which way the Held Case is turned: degrees about the vertical axis, then degrees of tilt. */
+const turnOf = async (page: Page) =>
+  ((await sceneCanvas(page).getAttribute('data-turn')) ?? '').split(' ').map(Number);
+
+/** Presses at one point of the stage, moves to another and lets go. */
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  const { width, height } = page.viewportSize()!;
+  await page.mouse.move(width * from.x, height * from.y);
+  await page.mouse.down();
+  await page.mouse.move(width * to.x, height * to.y, { steps: 8 });
+  await page.mouse.up();
+}
+
 async function click(page: Page, point: { x: number; y: number }) {
   const { width, height } = page.viewportSize()!;
   await page.mouse.click(width * point.x, height * point.y);
@@ -94,6 +107,49 @@ test.describe('with a Case held', () => {
     await page.waitForTimeout(700);
     await expectActive(page, 0);
     expect(Math.abs(await scrolledInto(page))).toBeLessThanOrEqual(1);
+  });
+
+  test('a drag turns it and leaves the Active Case unchanged', async ({ page }) => {
+    expect(await turnOf(page)).toEqual([0, 0]);
+    // Right to left: in the Cascade, the drag that brings the next Case.
+    await drag(page, { x: 0.8, y: OUTSIDE.y }, { x: 0.3, y: OUTSIDE.y });
+    const [yaw] = await turnOf(page);
+    expect(yaw).toBeLessThan(0);
+    // A move to the next Case would be a smooth scroll of a step.
+    await page.waitForTimeout(700);
+    await expectCase(page, 'held');
+    await expectActive(page, 0);
+    expect(Math.abs(await scrolledInto(page))).toBeLessThanOrEqual(1);
+    // It stays where it was left.
+    expect((await turnOf(page))[0]).toBe(yaw);
+  });
+
+  test('it turns all the way round, to show its Back cover', async ({ page }) => {
+    for (let i = 0; i < 4; i++) await drag(page, { x: 0.1, y: OUTSIDE.y }, { x: 0.9, y: OUTSIDE.y });
+    expect((await turnOf(page))[0]).toBeGreaterThanOrEqual(180);
+  });
+
+  test('its tilt is limited', async ({ page }) => {
+    await drag(page, { x: 0.5, y: 0.1 }, { x: 0.5, y: 0.9 });
+    const [, tilt] = await turnOf(page);
+    expect(tilt).toBe(35);
+  });
+
+  test('a drag that ends where it began is still a drag, and does not put it back', async ({ page }) => {
+    const { width, height } = page.viewportSize()!;
+    await page.mouse.move(width * 0.3, height * OUTSIDE.y);
+    await page.mouse.down();
+    await page.mouse.move(width * 0.7, height * OUTSIDE.y, { steps: 4 });
+    await page.mouse.move(width * 0.3, height * OUTSIDE.y, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    await expectCase(page, 'held');
+  });
+
+  test('a press that moves less than the drag distance outside it is a click, and puts it back', async ({ page }) => {
+    const { width } = page.viewportSize()!;
+    await drag(page, OUTSIDE, { x: OUTSIDE.x + 20 / width, y: OUTSIDE.y });
+    await expectCase(page, 'cascade');
   });
 
   test('scrolling puts it back, and the page scrolls', async ({ page }) => {
