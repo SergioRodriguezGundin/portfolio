@@ -5,9 +5,9 @@ const names = ['Fanship', 'Celonis', 'Dixper', 'La Liga Fantasy', 'Bankinter', '
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
 const activeEntry = (page: Page) => journeyOf(page).locator('article[aria-current="true"]');
-/** The 3D scene's canvas, which says where the Active Case is: in the Cascade or held. */
+/** The 3D scene's canvas, which says where the Active Case is: in the Cascade, held or open. */
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
-const expectCase = (page: Page, state: 'cascade' | 'held') =>
+const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
   expect(sceneCanvas(page)).toHaveAttribute('data-case', state);
 const expectActive = (page: Page, index: number) =>
   expect(activeEntry(page).getByRole('heading')).toHaveText(names[index]);
@@ -30,6 +30,8 @@ const scrolledInto = (page: Page) =>
 const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 });
 /** On a Case behind the first one, and which Case it is. */
 const onBehind = (isMobile: boolean) => (isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 });
+/** On the open Case's lid, which lies to the left of the stage's centre. */
+const onOpenLid = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.33, y: 0.5 });
 /** Clear paper above the Cascade, away from the details card and from the Held Case. */
 const OUTSIDE = { x: 0.5, y: 0.03 };
 
@@ -89,10 +91,66 @@ test.describe('with a Case held', () => {
     await expectActive(page, 0);
   });
 
-  test('a click on it does not put it back', async ({ page, isMobile }) => {
+  test('a click on it opens it', async ({ page, isMobile }) => {
     await click(page, onActive(isMobile));
-    await page.waitForTimeout(300);
+    await expectCase(page, 'open');
+    await expectActive(page, 0);
+  });
+
+  test('left turned, it comes to the front and then opens', async ({ page, isMobile }) => {
+    const { width } = page.viewportSize()!;
+    await drag(page, { x: 0.3, y: OUTSIDE.y }, { x: 0.3 + 90 / width, y: OUTSIDE.y + 0.05 });
+    expect(await turnOf(page)).not.toEqual([0, 0]);
+    await click(page, onActive(isMobile));
+    await expectCase(page, 'open');
+    expect(await turnOf(page)).toEqual([0, 0]);
+  });
+
+  test('a second click during the opening is kept: it closes when the opening ends', async ({ page, isMobile }) => {
+    await click(page, onActive(isMobile));
+    await click(page, onActive(isMobile));
+    await expectCase(page, 'open');
     await expectCase(page, 'held');
+  });
+
+  test.describe('and open', () => {
+    test.beforeEach(async ({ page, isMobile }) => {
+      await click(page, onActive(isMobile));
+      await expectCase(page, 'open');
+    });
+
+    test('a click on it closes it and leaves it held', async ({ page, isMobile }) => {
+      await click(page, onOpenLid(isMobile));
+      await expectCase(page, 'held');
+      // It stays held: it is not on its way back to the Cascade.
+      await page.waitForTimeout(500);
+      await expectCase(page, 'held');
+    });
+
+    test('Esc puts it back', async ({ page }) => {
+      await page.keyboard.press('Escape');
+      await expectCase(page, 'cascade');
+      await expectActive(page, 0);
+    });
+
+    test('a click outside it puts it back', async ({ page }) => {
+      await click(page, OUTSIDE);
+      await expectCase(page, 'cascade');
+    });
+
+    test('scrolling puts it back, and the page scrolls', async ({ page }) => {
+      await scrollToStep(page, 1);
+      await expectCase(page, 'cascade');
+      await expectActive(page, 1);
+    });
+
+    test('a drag does not turn it', async ({ page }) => {
+      await drag(page, { x: 0.8, y: OUTSIDE.y }, { x: 0.3, y: OUTSIDE.y });
+      await page.waitForTimeout(300);
+      expect(await turnOf(page)).toEqual([0, 0]);
+      await expectCase(page, 'open');
+      await expectActive(page, 0);
+    });
   });
 
   test('a click outside it puts it back', async ({ page }) => {
@@ -125,7 +183,7 @@ test.describe('with a Case held', () => {
   });
 
   test('it turns all the way round, to show its Back cover', async ({ page }) => {
-    for (let i = 0; i < 4; i++) await drag(page, { x: 0.1, y: OUTSIDE.y }, { x: 0.9, y: OUTSIDE.y });
+    for (let i = 0; i < 2; i++) await drag(page, { x: 0.1, y: OUTSIDE.y }, { x: 0.9, y: OUTSIDE.y });
     expect((await turnOf(page))[0]).toBeGreaterThanOrEqual(180);
   });
 

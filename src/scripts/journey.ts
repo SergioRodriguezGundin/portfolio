@@ -2,8 +2,8 @@
 // the visitor has not asked for reduced motion, upgrades the list to the pinned Cascade.
 // The page's scroll position alone decides the Active Case: the arrow keys, a drag and a
 // click all move through the Cascade by scrolling the page. A click on the Active Case picks
-// it up, as the Held Case; a drag then turns it, and Esc, a click outside it, scrolling or an
-// arrow key puts it back.
+// it up, as the Held Case; a drag then turns it, a click on it opens or closes it, and Esc, a
+// click outside it, scrolling or an arrow key puts it back.
 
 import { cascadeSettings } from './cascade-settings';
 import { composeCover } from './cover';
@@ -132,7 +132,7 @@ async function mount(section: HTMLElement) {
     // Keeps a mouse drag from selecting the card's text on its way.
     if (event.pointerType === 'mouse') event.preventDefault();
     const { pointerId: id, clientX: x, clientY: y } = event;
-    press = { id, x, y, turns: scene.holding ? { lastX: x, lastY: y, travel: 0 } : undefined };
+    press = { id, x, y, turns: scene.state !== 'cascade' ? { lastX: x, lastY: y, travel: 0 } : undefined };
   });
   // The Held Case turns with the press as it moves.
   window.addEventListener('pointermove', (event) => {
@@ -159,7 +159,7 @@ async function mount(section: HTMLElement) {
     if (turns) {
       // A drag has turned the Case already, and does not move the Cascade. A press that outlived
       // the Held Case, put back with a key or by scrolling, is no click either.
-      if (turns.travel > DRAG_DISTANCE || !scene.holding) return;
+      if (turns.travel > DRAG_DISTANCE || scene.state === 'cascade') return;
     } else {
       if (Math.abs(dx) > DRAG_DISTANCE) {
         // The Cascade runs off to the left, so pulling it right-to-left brings the next Case.
@@ -170,9 +170,15 @@ async function mount(section: HTMLElement) {
     }
     // The Case under where the press began, so one released over the details card still counts.
     const clicked = scene.caseAt(x, y);
-    if (scene.holding) {
+    const { state } = scene;
+    if (state === 'opening') {
+      // Any click during the opening is kept: mid-turn, the Case is too thin to aim at.
+      scene.close();
+    } else if (state !== 'cascade') {
       // A click outside the Held Case only puts it back, even on another Case.
       if (clicked !== active) scene.putBack();
+      else if (state === 'open') scene.close();
+      else scene.open();
     } else if (clicked === active) scene.pickUp();
     else if (clicked !== null) goTo(clicked);
   });
