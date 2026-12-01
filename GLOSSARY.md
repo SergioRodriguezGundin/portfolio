@@ -66,6 +66,18 @@ _Avoid_: card, slide, jewel case, box
 The Case at the front of the Cascade, whose project is the one being described in text beside it.
 _Avoid_: selected card, current slide
 
+**Held Case**:
+The Case the visitor has picked up out of the Cascade to turn and open. There is at most one, and it is always the Active Case.
+_Avoid_: selected Case, focused Case, zoomed Case
+
+**Details card**:
+The block of text that describes the Active Case's project: its name, employer, role, period and what was done there.
+_Avoid_: card (on its own), panel, experience card
+
+**Disc**:
+The disc that sits inside a Case and is seen when the Case is open.
+_Avoid_: CD, CD-ROM, record
+
 **Cover**:
 The printed image seen behind a Case's glass, laid out like a real game cover: the Cover illustration with the Cover logo and the Name band on top of it.
 _Avoid_: artwork, thumbnail, poster
