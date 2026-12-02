@@ -17,7 +17,7 @@ See the spec: `.scratch/held-case/spec.md`.
 - [x] The button is not rendered in the flat list (reduced motion, or no 3D).
 - [x] Presses on the card are still the card's own: its text can be selected and they do not put the Case back.
 - [x] Playwright covers the whole path with the keyboard only.
-- [ ] `pnpm check` passes.
+- [x] `pnpm check` passes.
 
 ## Comments
 
@@ -44,3 +44,5 @@ Not covered by a test: that the Details card's text can be selected; a press on 
 Review found, and this fixes: the button did nothing during the opening, and said "Put back" on a Case picked up again while it was closing on its way back.
 
 `pnpm check`, run once in full: 0 type errors, 161 Playwright tests pass, 2 fail, 3 skipped, in 13.4 minutes. The two that failed, on desktop, pass when run on their own, twice each: "the Details card stays where it is, and a press on it is its own" (new; its wait for the Details card's position is now 45 s, not 15 s) and "a second click during the opening is kept" (ticket 04's). The line above stays unticked until a full run passes.
+
+**2026-12-02, agent.** A full `pnpm check` passed on `held-case` with tickets 06 and 07 on top: 0 type errors, 180 Playwright tests pass, 8 skipped, in 16.7 minutes. The line above is ticked.
