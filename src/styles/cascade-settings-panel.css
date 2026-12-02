@@ -23,8 +23,11 @@
 .cascade-panel__body {
   width: 290px;
   max-width: calc(100vw - 32px);
-  max-height: calc(100svh - 80px);
+  /* Short of the bottom of the screen, where the dev server's toolbar is. */
+  max-height: calc(100svh - 150px);
   overflow: auto;
+  /* Scrolled to its end, it does not scroll the page, which would put a Held Case back. */
+  overscroll-behavior: contain;
   padding: 14px;
   background: #f7f6f1;
   border: 1px solid #111;
@@ -37,7 +40,7 @@
 }
 .cascade-panel fieldset {
   display: grid;
-  grid-template-columns: 52px 1fr 44px;
+  grid-template-columns: 76px 1fr 44px;
   align-items: center;
   gap: 4px 8px;
   margin-top: 12px;

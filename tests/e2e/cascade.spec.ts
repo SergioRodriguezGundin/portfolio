@@ -277,6 +277,7 @@ async function expectTheList(page: Page) {
   await expect(sceneCanvas(page)).toHaveCount(0);
   await expect(activeEntry(page)).toHaveCount(0);
   await expect(journey.getByText('01 / 06')).toBeHidden();
+  await expect(journey.getByRole('button')).toHaveCount(0);
   await expect(journey.getByRole('heading')).toHaveText(names);
   for (const i of names.keys()) {
     await expect(journey.getByRole('article').nth(i)).toHaveCSS('opacity', '1');

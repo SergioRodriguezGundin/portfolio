@@ -2,15 +2,32 @@
 // the visitor has not asked for reduced motion, upgrades the list to the pinned Cascade.
 // The page's scroll position alone decides the Active Case: the arrow keys, a drag and a
 // click all move through the Cascade by scrolling the page. A click on the Active Case picks
-// it up, as the Held Case; Esc, a click outside it, scrolling or an arrow key puts it back.
+// it up, as the Held Case; a drag then turns it, a click on it opens or closes it, and Esc, a
+// click outside it, scrolling or an arrow key puts it back. The Details card's button does the
+// same without a pointer, and while the Case lies open the Details card is over its lid.
 
 import { cascadeSettings } from './cascade-settings';
 import { composeCover } from './cover';
 
-/** A press that travels further sideways than this, in pixels, is a drag; a shorter one is a click. */
+/**
+ * A press that travels further than this, in pixels, is a drag; a shorter one is a click. On the
+ * Cascade it is how far sideways the press ends from where it began; with a Held Case, how far
+ * it has moved in all, so a turn that ends where it began is still a drag.
+ */
 const DRAG_DISTANCE = 50;
 /** How many Cases each arrow key moves by. */
 const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+type Scene = import('./cascade-scene').CascadeScene;
+/**
+ * The Details card's button in each state of the scene: what it says, and what a press does. It
+ * always says what the next press does, so it goes ahead of `data-case`: it says "Put back" from
+ * the start of the opening, when a press reverses it, and "Open" from the start of the closing.
+ */
+const PICK_UP = { label: 'Pick up', press: (scene: Scene) => scene.pickUp() };
+const OPEN = { label: 'Open', press: (scene: Scene) => scene.open() };
+const PUT_BACK = { label: 'Put back', press: (scene: Scene) => scene.putBack() };
+const BUTTON = { cascade: PICK_UP, held: OPEN, closing: OPEN, opening: PUT_BACK, open: PUT_BACK };
 
 function canDraw3D(): boolean {
   const gl = document.createElement('canvas').getContext('webgl2');
@@ -30,12 +47,13 @@ async function mount(section: HTMLElement) {
   const stage = section.querySelector<HTMLElement>('[data-stage]');
   const counter = section.querySelector<HTMLElement>('[data-counter]');
   const entries = [...section.querySelectorAll<HTMLElement>('article')];
-  if (!stage || !counter || entries.length < 2) return;
+  const button = section.querySelector<HTMLButtonElement>('[data-action]');
+  if (!stage || !counter || !button || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
   // The scene's code and the Case model are fetched only now that the section is going to upgrade.
   // Until both are here, and for good if either fails, the list stays.
-  let scene: import('./cascade-scene').CascadeScene;
+  let scene: Scene;
   try {
     const [{ createCascadeScene }, model, prints] = await Promise.all([
       import('./cascade-scene'),
@@ -54,7 +72,11 @@ async function mount(section: HTMLElement) {
     ]);
     // Pinned first, so the scene is built on a stage that already has its size and colour.
     section.dataset.cascade = '';
-    scene = createCascadeScene(stage, model, prints, cascadeSettings);
+    scene = createCascadeScene(stage, model, prints, cascadeSettings, (state) => {
+      button.textContent = BUTTON[state].label;
+      // The Details card is over the lid only while the Case lies open.
+      stage.toggleAttribute('data-open', state === 'open');
+    });
   } catch {
     delete section.dataset.cascade;
     return;
@@ -115,32 +137,70 @@ async function mount(section: HTMLElement) {
     if (event.repeat ? active + delta >= 0 && active + delta <= last : move(delta)) event.preventDefault();
   });
 
-  // A press on the Cascade, from where it began. Presses on the details card are the card's own.
-  let press: { id: number; x: number; y: number } | undefined;
+  // The button takes the Case through its states, so none of them needs a pointer.
+  button.textContent = BUTTON[scene.state].label;
+  button.hidden = false;
+  button.addEventListener('click', () => BUTTON[scene.state].press(scene));
+
+  // A press on the stage, from where it began. Presses on the details card are the card's own.
+  // One that began with a Case held turns that Case instead of moving the Cascade: for it, where
+  // the press was last seen and how far it has moved in all.
+  let press:
+    | { id: number; x: number; y: number; turns?: { lastX: number; lastY: number; travel: number } }
+    | undefined;
   stage.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest('[data-card]')) return;
     // Keeps a mouse drag from selecting the card's text on its way.
     if (event.pointerType === 'mouse') event.preventDefault();
-    press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    const { pointerId: id, clientX: x, clientY: y } = event;
+    press = { id, x, y, turns: scene.state !== 'cascade' ? { lastX: x, lastY: y, travel: 0 } : undefined };
+  });
+  // The Held Case turns with the press as it moves.
+  window.addEventListener('pointermove', (event) => {
+    if (!press?.turns || event.pointerId !== press.id) return;
+    // A press whose release was never heard of is over.
+    if (!(event.buttons & 1)) {
+      press = undefined;
+      return;
+    }
+    const { turns } = press;
+    const dx = event.clientX - turns.lastX;
+    const dy = event.clientY - turns.lastY;
+    scene.turn(dx, dy);
+    turns.lastX = event.clientX;
+    turns.lastY = event.clientY;
+    turns.travel += Math.hypot(dx, dy);
   });
   window.addEventListener('pointerup', (event) => {
     if (!press || event.pointerId !== press.id) return;
-    const { x, y } = press;
+    const { x, y, turns } = press;
     const dx = event.clientX - x;
     const dy = event.clientY - y;
     press = undefined;
-    if (Math.abs(dx) > DRAG_DISTANCE) {
-      // The Cascade runs off to the left, so pulling it right-to-left brings the next Case.
-      if (Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
-      return;
+    if (turns) {
+      // A drag has turned the Case already, and does not move the Cascade. A press that outlived
+      // the Held Case, put back with a key or by scrolling, is no click either.
+      if (turns.travel > DRAG_DISTANCE || scene.state === 'cascade') return;
+    } else {
+      if (Math.abs(dx) > DRAG_DISTANCE) {
+        // The Cascade runs off to the left, so pulling it right-to-left brings the next Case.
+        if (Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+        return;
+      }
+      if (Math.abs(dy) > DRAG_DISTANCE) return;
     }
-    if (Math.abs(dy) > DRAG_DISTANCE) return;
     // The Case under where the press began, so one released over the details card still counts.
     const clicked = scene.caseAt(x, y);
-    if (scene.holding) {
+    const { state } = scene;
+    if (state === 'opening') {
+      // Any click during the opening is kept: mid-turn, the Case is too thin to aim at.
+      scene.close();
+    } else if (state !== 'cascade') {
       // A click outside the Held Case only puts it back, even on another Case.
       if (clicked !== active) scene.putBack();
+      else if (state === 'open') scene.close();
+      else scene.open();
     } else if (clicked === active) scene.pickUp();
     else if (clicked !== null) goTo(clicked);
   });
