@@ -24,6 +24,8 @@ export interface CascadeScene {
   /**
    * Picks up the Case the Cascade was last asked to show at the front: it becomes the Held Case,
    * in the foreground with the other Cases behind a veil. The canvas's `data-case` says `held`.
+   * While a Case is out of the Cascade, `data-case-box` says where on the canvas it is drawn, lid
+   * and tray: the left, top, right and bottom of the box around it, in CSS pixels.
    */
   pickUp(): void;
   /**
@@ -92,10 +94,11 @@ const SMOOTH_FRAME = 25;
 const WORTH_FALLING_BACK = 0.8;
 // The Held Case faces the camera. Where it stands: sideways and upwards from the centre of the
 // stage and along Z, in scene units, and its size. On a wide screen it stands a little to the
-// left, clear of the details card; on a narrow one in the upper part, for the same reason.
+// left, clear of the details card; on a narrow one in the upper part, for the same reason, with
+// paper left above it and beside it to press on, which puts it back.
 const HELD_POSE = {
   desktop: { x: -0.2, y: 0, z: 0.9, size: 0.92 },
-  mobile: { x: 0, y: 0.85, z: 0.9, size: 0.83 },
+  mobile: { x: 0, y: 0.91, z: 0.9, size: 0.76 },
 };
 // How far a drag turns the Held Case, in radians per pixel, and how far it can tilt.
 const TURN_PER_PIXEL = 0.008;
@@ -421,6 +424,35 @@ export function createCascadeScene(
     settled = true;
   }
 
+  const corner = new THREE.Vector3();
+  /** Says in `data-case-box` where on the canvas a Case is about to be drawn, lid and tray. */
+  function sayBox(group: THREE.Group) {
+    camera.updateMatrixWorld();
+    cascade.updateMatrixWorld(true);
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    group.traverse((part) => {
+      if (!(part instanceof THREE.Mesh) || !part.visible) return;
+      if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
+      const { min, max } = part.geometry.boundingBox as THREE.Box3;
+      for (let i = 0; i < 8; i++) {
+        corner
+          .set(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z)
+          .applyMatrix4(part.matrixWorld)
+          .project(camera);
+        const x = ((corner.x + 1) / 2) * canvas.clientWidth;
+        const y = ((1 - corner.y) / 2) * canvas.clientHeight;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    });
+    canvas.dataset.caseBox = [left, top, right, bottom].map(Math.round).join(' ');
+  }
+
   function draw() {
     if (!visible) return;
     const viewport = mobile.matches ? 'mobile' : 'desktop';
@@ -482,7 +514,8 @@ export function createCascadeScene(
         .compose(position, facing, scale)
         .premultiply(intoCascade.copy(cascade.matrixWorld).invert())
         .decompose(group.position, group.quaternion, group.scale);
-    }
+      sayBox(group);
+    } else delete canvas.dataset.caseBox;
     renderer.render(scene, camera);
     if (lifted !== undefined) {
       // Over what is drawn already, and in front of all of it.

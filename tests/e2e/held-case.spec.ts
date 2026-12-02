@@ -30,6 +30,36 @@ async function clickCard(page: Page) {
   const box = (await detailsCard(page).boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
+/**
+ * Where the Case that is out of the Cascade is drawn, all of it, lid and tray: the edges of the
+ * box around it, in pixels of the viewport. The stage is pinned, so the canvas fills the viewport.
+ */
+async function caseBox(page: Page) {
+  const [left, top, right, bottom] = ((await sceneCanvas(page).getAttribute('data-case-box')) ?? '')
+    .split(' ')
+    .map(Number);
+  return { left, top, right, bottom };
+}
+/** The Case is whole on screen, above the Details card, and has stopped moving. */
+async function expectCaseWholeAboveCard(page: Page) {
+  const { width } = page.viewportSize()!;
+  const card = (await detailsCard(page).boundingBox())!;
+  let last = '';
+  await expect
+    .poll(
+      async () => {
+        const box = await caseBox(page);
+        const still = JSON.stringify(box) === last;
+        last = JSON.stringify(box);
+        if (!still) return 'moving';
+        if (!(box.left >= 0 && box.right <= width)) return `past the sides: ${last}`;
+        if (!(box.top >= 0)) return `past the top: ${last}`;
+        return box.bottom <= card.y ? 'whole' : `behind the card at ${card.y}: ${last}`;
+      },
+      { timeout: 45_000 },
+    )
+    .toBe('whole');
+}
 const expectActive = (page: Page, index: number) =>
   expect(activeEntry(page).getByRole('heading')).toHaveText(names[index]);
 
@@ -119,6 +149,11 @@ test.describe('with a Case held', () => {
     await expectCase(page, 'held');
   });
 
+  test('on a narrow screen it is whole on screen, above the Details card', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'on a wide screen the Details card is beside the Held Case');
+    await expectCaseWholeAboveCard(page);
+  });
+
   test('a click on it opens it', async ({ page, isMobile }) => {
     await click(page, onActive(isMobile));
     await expectCase(page, 'open');
@@ -164,6 +199,11 @@ test.describe('with a Case held', () => {
       const box = (await detailsCard(page).boundingBox())!;
       expect(box.y + box.height).toBeGreaterThan(height * 0.9);
       expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0);
+    });
+
+    test('on a narrow screen its lid and its tray are whole on screen, above the Details card', async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'on a wide screen the Details card is over the lid');
+      await expectCaseWholeAboveCard(page);
     });
 
     test('a press on the Details card is its own', async ({ page, isMobile }) => {
@@ -286,6 +326,58 @@ test.describe('with a Case held', () => {
     // Straight to the top of the page, where Journey is off screen.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expectCase(page, 'cascade');
+  });
+});
+
+test.describe('with a finger', () => {
+  test.skip(({ isMobile }) => !isMobile, 'a wide screen is worked with a mouse');
+
+  async function tap(page: Page, point: { x: number; y: number }) {
+    const { width, height } = page.viewportSize()!;
+    await page.touchscreen.tap(width * point.x, height * point.y);
+  }
+  /** Puts a finger down at one point of the stage, slides it to another and lifts it. */
+  async function swipe(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+    const { width, height } = page.viewportSize()!;
+    const cdp = await page.context().newCDPSession(page);
+    const steps = 8;
+    for (let i = 0; i <= steps; i++) {
+      const x = width * (from.x + ((to.x - from.x) * i) / steps);
+      const y = height * (from.y + ((to.y - from.y) * i) / steps);
+      await cdp.send('Input.dispatchTouchEvent', { type: i ? 'touchMove' : 'touchStart', touchPoints: [{ x, y }] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+
+  test('a tap picks it up, opens it and closes it, and a tap outside puts it back', async ({ page }) => {
+    await tap(page, onActive(true));
+    await expectCase(page, 'held');
+    await page.waitForTimeout(900);
+    await tap(page, onActive(true));
+    await expectCase(page, 'open');
+    await tap(page, onOpenCase(true));
+    await expectCase(page, 'held');
+    await tap(page, OUTSIDE);
+    await expectCase(page, 'cascade');
+    await expectActive(page, 0);
+  });
+
+  test('a sideways drag turns it', async ({ page }) => {
+    await tap(page, onActive(true));
+    await expectCase(page, 'held');
+    await swipe(page, { x: 0.8, y: 0.2 }, { x: 0.3, y: 0.2 });
+    expect((await turnOf(page))[0]).toBeLessThan(0);
+    await page.waitForTimeout(700);
+    await expectCase(page, 'held');
+    await expectActive(page, 0);
+  });
+
+  test('a vertical swipe scrolls the page and puts it back', async ({ page }) => {
+    await tap(page, onActive(true));
+    await expectCase(page, 'held');
+    await swipe(page, { x: 0.5, y: 0.3 }, { x: 0.5, y: 0.05 });
+    await expectCase(page, 'cascade');
+    expect(await scrolledInto(page)).toBeGreaterThan(1);
   });
 });
 
