@@ -13,6 +13,21 @@ const RANGES: { [Group in keyof SceneSettings]: Record<keyof SceneSettings[Group
   case: { yaw: [-80, 80, 1], roll: [-30, 30, 0.5], size: [0.3, 2, 0.01] },
   cascade: { right: [-2, 2, 0.01], rise: [-1.5, 1.5, 0.01], depth: [0, 3, 0.01] },
   parallax: { pushX: [0, 15, 0.1], pushY: [0, 15, 0.1], float: [0, 0.15, 0.005] },
+  held: {
+    x: [-2, 2, 0.01],
+    y: [-2, 2, 0.01],
+    // Short of the camera, wherever its dolly is.
+    z: [-1, 0.95, 0.01],
+    heldSize: [0.3, 2, 0.01],
+    openSize: [0.3, 2, 0.01],
+    openFill: [0.3, 1, 0.01],
+    openShift: [-2, 2, 0.01],
+    tiltLimit: [0, 90, 1],
+    // Never zero: a move takes some time.
+    pickUpTime: [0.1, 3, 0.05],
+    openTime: [0.1, 6, 0.05],
+    closeTime: [0.1, 6, 0.05],
+  },
 };
 
 type Viewport = keyof CascadeSettings;
@@ -122,8 +137,12 @@ export function mountSettingsPanel(stage: HTMLElement, settings: CascadeSettings
     toggle.setAttribute('aria-expanded', String(open));
   }
   toggle.addEventListener('click', () => setOpen(body.hidden));
-  // A press on the panel is the panel's own, never a drag or a click on the Cascade.
+  // A press on the panel is the panel's own, never a drag or a click on the Cascade. So is a key
+  // pressed in it, but for Esc, which puts the Held Case back from anywhere.
   panel.addEventListener('pointerdown', (event) => event.stopPropagation());
+  panel.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') event.stopPropagation();
+  });
   // Crossing the mobile width swaps the set being edited, as it swaps the one the scene uses.
   mobile.addEventListener('change', sync);
 

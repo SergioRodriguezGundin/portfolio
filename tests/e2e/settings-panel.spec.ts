@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // The tests run against the dev server, where the settings panel exists but only appears
 // when the address asks for it. A production build does not carry it at all.
@@ -10,6 +10,11 @@ const groups = {
   case: ['yaw', 'roll', 'size'],
   cascade: ['right', 'rise', 'depth'],
   parallax: ['pushX', 'pushY', 'float'],
+  // The Held Case: where it stands closed, how it lies open, how far it tilts, and its times.
+  held: [
+    'x', 'y', 'z', 'heldSize', 'openSize', 'openFill', 'openShift', 'tiltLimit',
+    'pickUpTime', 'openTime', 'closeTime',
+  ],
 };
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
@@ -42,7 +47,7 @@ test('the panel has a slider for every scene setting, in the spec\x27s groups', 
     await expect(sliders).toHaveCount(settings.length);
     for (const [i, setting] of settings.entries()) await expect(sliders.nth(i)).toHaveAccessibleName(setting);
   }
-  await expect(panelOf(page).getByRole('slider')).toHaveCount(13);
+  await expect(panelOf(page).getByRole('slider')).toHaveCount(Object.values(groups).flat().length);
 });
 
 test('the panel starts open on a wide screen and collapsed on a narrow one, and can be collapsed', async ({
@@ -73,10 +78,14 @@ const clipboard = async (page: Page) =>
 // So the tests read them off the panel, and only the shape they are copied in is written out here.
 /** The set the panel shows, written the way the scene settings are: one line per group. */
 async function shownAsCode(page: Page, viewport: string) {
+  // Read in one go: a page busy drawing takes its time over each question.
+  const values = await panelOf(page)
+    .locator('output')
+    .evaluateAll((outputs) => outputs.map((output) => output.textContent));
   const lines = [`  ${viewport}: {`];
+  let next = 0;
   for (const [group, settings] of Object.entries(groups)) {
-    const pairs = [];
-    for (const setting of settings) pairs.push(`${setting}: ${await shown(page, setting).textContent()}`);
+    const pairs = settings.map((setting) => `${setting}: ${values[next++]}`);
     lines.push(`    ${group}: { ${pairs.join(', ')} },`);
   }
   return [...lines, '  },'].join('\n');
@@ -131,6 +140,177 @@ test('moving a slider changes the Cascade at once', async ({ page, isMobile }) =
   await page.waitForTimeout(500);
   await page.mouse.click(width * behind.x, height * behind.y);
   await expect(heading).not.toHaveText('Fanship');
+});
+
+test.describe('with a Case held', () => {
+  // As the Held Case's own tests have them.
+  const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
+  const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
+    expect(sceneCanvas(page)).toHaveAttribute('data-case', state, { timeout: 30_000 });
+  /** A point on the Active Case, in the Cascade and held, as a fraction of the viewport. */
+  const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 });
+  async function clickCase(page: Page, isMobile: boolean) {
+    const { width, height } = page.viewportSize()!;
+    await page.mouse.click(width * onActive(isMobile).x, height * onActive(isMobile).y);
+  }
+  type Box = { left: number; top: number; right: number; bottom: number };
+  /**
+   * The box around the Case that is out of the Cascade, lid and tray, once it has stopped moving.
+   * After a change, `from` is the box it had before: the next frame may not be drawn yet.
+   */
+  async function restingBox(page: Page, from?: Box) {
+    const before = from ? Object.values(from).join(' ') : '';
+    let last = '';
+    let box: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+    await expect
+      .poll(
+        async () => {
+          const said = (await sceneCanvas(page).getAttribute('data-case-box')) ?? '';
+          const still = said !== '' && said !== before && said === last;
+          last = said;
+          const [left, top, right, bottom] = said.split(' ').map(Number);
+          box = { left, top, right, bottom };
+          return still;
+        },
+        { timeout: 45_000, intervals: [200] },
+      )
+      .toBe(true);
+    return box;
+  }
+  /**
+   * A press of the mouse in the middle of one of the panel's buttons. With a Case out of the
+   * Cascade the scene, drawn in software, keeps the page busy, and Playwright's own click waits
+   * many seconds for the button to hold still.
+   */
+  async function press(page: Page, button: Locator) {
+    // The panel scrolls, and the button may be past its fold.
+    await button.evaluate((node) => node.scrollIntoView({ block: 'nearest' }));
+    const box = (await button.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  }
+  /** Shows the panel's sliders, or puts them away: on a narrow screen, where they cover the Case. */
+  async function showSliders(page: Page, show: boolean) {
+    if (page.viewportSize()!.width >= 768) return;
+    if ((await toggleOf(page).getAttribute('aria-expanded')) !== String(show)) await press(page, toggleOf(page));
+    await expect(toggleOf(page)).toHaveAttribute('aria-expanded', String(show));
+  }
+
+  test.beforeEach(async ({ page, isMobile }) => {
+    await page.goto(ASKED_FOR);
+    await upgraded(page);
+    await expect(toggleOf(page)).toBeVisible({ timeout: 20_000 });
+    await page.evaluate(() => document.querySelector('#journey')!.scrollIntoView());
+    // The scene draws only what it has been seen to show.
+    await page.waitForTimeout(500);
+    await clickCase(page, !!isMobile);
+    await expectCase(page, 'held');
+    await page.waitForTimeout(900);
+  });
+
+  test('its size follows its slider at once, reset undoes it, and it stays held', async ({ page }) => {
+    const before = await restingBox(page);
+    await showSliders(page, true);
+    await slider(page, 'heldSize').fill('0.4');
+    const smaller = await restingBox(page, before);
+    expect(smaller.right - smaller.left).toBeLessThan((before.right - before.left) * 0.7);
+
+    await press(page, panelOf(page).getByRole('button', { name: 'reset' }));
+    expect(await restingBox(page, smaller)).toEqual(before);
+    await showSliders(page, false);
+    await expectCase(page, 'held');
+  });
+
+  test('where it stands follows its sliders at once, and it stays held', async ({ page }) => {
+    const before = await restingBox(page);
+    await showSliders(page, true);
+    await slider(page, 'x').fill('0.5');
+    await slider(page, 'y').fill('-0.3');
+    const moved = await restingBox(page, before);
+    expect(moved.left).toBeGreaterThan(before.left + 20);
+    expect(moved.top).toBeGreaterThan(before.top + 20);
+
+    // Further from the camera, it is drawn smaller.
+    await slider(page, 'z').fill('-0.5');
+    const further = await restingBox(page, moved);
+    expect(further.right - further.left).toBeLessThan((moved.right - moved.left) * 0.85);
+    await expectCase(page, 'held');
+  });
+
+  test('its tilt stops at the limit the panel sets, at once', async ({ page }) => {
+    const { width, height } = page.viewportSize()!;
+    const tilt = async () => Number(((await sceneCanvas(page).getAttribute('data-turn')) ?? '').split(' ')[1]);
+    await page.mouse.move(width * 0.5, height * 0.1);
+    await page.mouse.down();
+    await page.mouse.move(width * 0.5, height * 0.9, { steps: 8 });
+    await page.mouse.up();
+    const coded = await tilt();
+    expect(coded).toBeGreaterThan(12);
+
+    await showSliders(page, true);
+    await slider(page, 'tiltLimit').fill('12');
+    await expect.poll(tilt).toBe(12);
+    await expectCase(page, 'held');
+  });
+
+  test('the time to open follows its slider', async ({ page, isMobile }) => {
+    await showSliders(page, true);
+    // Longer than the opening takes with the values in the code, by seconds.
+    await slider(page, 'openTime').fill('6');
+    await showSliders(page, false);
+    // Timed in the page, from the click to the moment the canvas says `open`: a page busy
+    // drawing answers the test late.
+    await sceneCanvas(page).evaluate((canvas) => {
+      const times: number[] = [];
+      (window as unknown as { opening: number[] }).opening = times;
+      window.addEventListener('pointerup', () => times.push(performance.now()), { once: true });
+      new MutationObserver(() => {
+        if (canvas.dataset.case === 'open' && times.length === 1) times.push(performance.now());
+      }).observe(canvas, { attributes: true, attributeFilter: ['data-case'] });
+    });
+    await clickCase(page, !!isMobile);
+    await expectCase(page, 'open');
+    const [clicked, opened] = await page.evaluate(() => (window as unknown as { opening: number[] }).opening);
+    // The first frame after the click counts the time since the frame before it, and drawn in
+    // software a frame can last over a second. With the values in the code it is 2.3 s at most.
+    expect(opened - clicked).toBeGreaterThan(3500);
+  });
+
+  test.describe('and open', () => {
+    test.beforeEach(async ({ page, isMobile }) => {
+      await clickCase(page, !!isMobile);
+      await expectCase(page, 'open');
+    });
+
+    test('its sideways shift follows its slider at once, and it stays open', async ({ page }) => {
+      const before = await restingBox(page);
+      await showSliders(page, true);
+      await slider(page, 'openShift').fill('0.3');
+      const shifted = await restingBox(page, before);
+      expect(shifted.left).toBeGreaterThan(before.left + 10);
+      // Off the centre it is seen a little from the side, so its width on screen is not quite the same.
+      expect(Math.abs(shifted.right - shifted.left - (before.right - before.left))).toBeLessThan(40);
+
+      // A press on the panel is the panel's own.
+      await press(page, panelOf(page).getByRole('button', { name: 'reset' }));
+      expect(await restingBox(page, shifted)).toEqual(before);
+      await expectCase(page, 'open');
+    });
+
+    test('its size follows its sliders at once, and it stays open', async ({ page }) => {
+      const before = await restingBox(page);
+      await showSliders(page, true);
+      await slider(page, 'openSize').fill('0.4');
+      const smaller = await restingBox(page, before);
+      expect(smaller.right - smaller.left).toBeLessThan((before.right - before.left) * 0.9);
+
+      // No wider than its share of the stage, however large it is asked to be.
+      await slider(page, 'openFill').fill('0.4');
+      await slider(page, 'openSize').fill('2');
+      const filling = await restingBox(page, smaller);
+      expect(filling.right - filling.left).toBeLessThan(page.viewportSize()!.width * 0.5);
+      await expectCase(page, 'open');
+    });
+  });
 });
 
 /**
