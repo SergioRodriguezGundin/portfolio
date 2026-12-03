@@ -1,19 +1,19 @@
 ---
 // Intro: the Name heading, the Role word behind the portrait and the Role sticker
-// beside it. The Planet is in its markup, and stays there only without JavaScript or with reduced
-// motion (see `planet.ts`). The section has no paper of its own: the page's shows through.
-import Planet from '@components/Planet.astro';
+// beside it. The Grid is in its markup, and stays there only with reduced
+// motion (see `grid.ts`). The section has no paper of its own: the page's shows through.
+import Grid from '@components/Grid.astro';
 import Portrait from '@components/Portrait.astro';
 ---
 
 <section id='intro' aria-label='Intro' class='intro'>
-  <Planet />
+  <Grid />
 
   {/* Three layers, nearest first, so the heading comes first in reading order; z-index stacks them.
       In the Passage to Journey each grows towards the visitor and fades on its own, the nearest
       first and fastest (see `passage.css`). */}
   <div class='intro__layer' data-layer='near'>
-    <header class='intro__head' data-dots-clear>
+    <header class='intro__head'>
       <h1>Sergio<br />Rodríguez <br class='intro__break' />Gundín</h1>
       <p class='sr-only'>Software Engineer</p>
     </header>
@@ -46,8 +46,8 @@ import Portrait from '@components/Portrait.astro';
     color: var(--night);
   }
 
-  /* Back to front: the Planet (while it is in Intro), Role word, portrait, then the heading and the sticker. */
-  .intro :global(.sp-dots) { z-index: 0; }
+  /* Back to front: the Grid (while it is in Intro), Role word, portrait, then the heading and the sticker. */
+  .intro :global(.sp-grid) { z-index: 0; }
   .intro__layer[data-layer='far'] { z-index: 1; }
   .intro__layer[data-layer='mid'] { z-index: 2; }
   .intro__layer[data-layer='near'] { z-index: 3; }

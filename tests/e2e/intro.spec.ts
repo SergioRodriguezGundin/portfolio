@@ -1,35 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
-
-const PALETTE = { ultramarine: [9, 16, 236], tennisBall: [215, 237, 49] };
+import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
-
-/** Counts the Planet's pixels of each palette colour inside a box given in page coordinates. */
-async function dotsIn(page: Page, box?: { x: number; y: number; width: number; height: number }) {
-  return page.locator('canvas[data-dots]').evaluate(
-    (canvas: HTMLCanvasElement, { box, palette }) => {
-      const rect = canvas.getBoundingClientRect();
-      const scale = canvas.width / rect.width;
-      const area = box ?? { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-      const x = Math.max(0, Math.floor((area.x - rect.x) * scale));
-      const y = Math.max(0, Math.floor((area.y - rect.y) * scale));
-      const data = canvas
-        .getContext('2d')!
-        .getImageData(x, y, Math.ceil(area.width * scale), Math.ceil(area.height * scale)).data;
-      const count = { ultramarine: 0, tennisBall: 0 };
-      for (let i = 0; i < data.length; i += 4) {
-        if (data[i + 3] === 0) continue;
-        for (const [name, [r, g, b]] of Object.entries(palette)) {
-          if (data[i] === r && data[i + 1] === g && data[i + 2] === b) count[name as keyof typeof count]++;
-        }
-      }
-      return count;
-    },
-    { box, palette: PALETTE },
-  );
-}
 
 test('the Name heading is the page heading', async ({ page }) => {
   const heading = page.getByRole('heading', { level: 1 });
@@ -49,30 +22,6 @@ test('Intro reads "Software Engineer": the Role word and the Role sticker', asyn
   await expect(intro.getByText('Software Engineer', { exact: true })).toBeAttached();
   await expect(intro.locator('[data-role-word]')).toHaveAttribute('aria-hidden', 'true');
   await expect(intro.locator('[data-role-sticker]')).toHaveAttribute('aria-hidden', 'true');
-});
-
-test('the Planet has ultramarine and tennis-ball dots, starting top-right', async ({ page }) => {
-  const intro = page.getByRole('region', { name: 'Intro' });
-  await expect(page.locator('canvas[data-dots="ready"]')).toBeAttached();
-  const box = (await intro.boundingBox())!;
-
-  const all = await dotsIn(page);
-  expect(all.ultramarine).toBeGreaterThan(0);
-  expect(all.tennisBall).toBeGreaterThan(0);
-
-  const half = { ...box, width: box.width / 2, height: box.height / 2 };
-  const topRight = await dotsIn(page, { ...half, x: box.x + box.width / 2 });
-  const bottomLeft = await dotsIn(page, { ...half, y: box.y + box.height / 2 });
-  expect(topRight.ultramarine).toBeGreaterThan(0);
-  expect(bottomLeft.ultramarine + bottomLeft.tennisBall).toBe(0);
-});
-
-test('no dots run under the Name heading', async ({ page }) => {
-  const intro = page.getByRole('region', { name: 'Intro' });
-  await expect(page.locator('canvas[data-dots="ready"]')).toBeAttached();
-  const heading = (await intro.getByRole('heading', { level: 1 }).boundingBox())!;
-  const under = await dotsIn(page, heading);
-  expect(under.ultramarine + under.tennisBall).toBe(0);
 });
 
 test('the Connect bubble opens into LinkedIn and Email', async ({ page }) => {

@@ -149,7 +149,7 @@ export function createCascadeScene(
   /** Called with each new `state` of the scene, as it is entered. */
   onState: (state: CascadeScene['state']) => void,
 ): CascadeScene {
-  // Clear where nothing is drawn, so the Planet shows through behind the Cascade.
+  // Clear where nothing is drawn, so the Grid shows through behind the Cascade.
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
   // What shows through glass is read from a picture of the scene without its glass, and the read
