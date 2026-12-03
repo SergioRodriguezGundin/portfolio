@@ -1,0 +1,119 @@
+/* The Passage from Intro to Journey: the screen of scroll in which Intro grows towards the visitor
+   by layers and fades away, while Journey arrives from the back as one sheet.
+
+   `passage.ts` turns it on (`data-passage` on the root, only without a reduced-motion preference)
+   and writes how far through it the page is into `--passage-intro`: 0 at its start, 1 at its end.
+   Everything else is here. Without the attribute, none of it applies and the page is as it was. */
+
+/* The values, tuned by eye. Each part of the Passage runs over its own stretch of it, `from` and
+   `to` as fractions of the whole. Intro's layers end at `grow` times their size; Journey starts at
+   `scale` times its own. */
+:root {
+  --passage-near-from: 0;
+  --passage-near-to: 0.35;
+  --passage-near-grow: 2.6;
+
+  --passage-mid-from: 0.05;
+  --passage-mid-to: 0.5;
+  --passage-mid-grow: 1.9;
+
+  --passage-far-from: 0.1;
+  --passage-far-to: 0.6;
+  --passage-far-grow: 1.45;
+
+  /* Journey starts once Intro has nearly gone: only the Role word's last fade meets it. */
+  --passage-journey-from: 0.45;
+  --passage-journey-to: 1;
+  --passage-journey-scale: 0.55;
+}
+
+/* On a narrow screen, the same Passage with less scale. */
+@media (max-width: 767px) {
+  :root {
+    --passage-near-grow: 1.8;
+    --passage-mid-grow: 1.45;
+    --passage-far-grow: 1.25;
+    --passage-journey-scale: 0.7;
+  }
+}
+
+/* Intro stays where it is while Journey comes up behind it, and is drawn over Journey. Once
+   Journey has arrived its layers have faded away and it lets the pointer through (below); it stays
+   in the accessibility tree, as the page's heading. */
+html[data-passage] #intro {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Each part's own progress, `--t`, from 0 to 1 over its stretch of the Passage. */
+html[data-passage] #intro [data-layer],
+html[data-passage] #journey [data-stage] {
+  --t: clamp(0, (var(--passage-intro, 0) - var(--from)) / (var(--to) - var(--from)), 1);
+}
+
+/* Each Intro layer grows as it goes, faster towards the end, and fades. Scale, not transform, so
+   the Portrait keeps its own entrance. */
+html[data-passage] #intro [data-layer] {
+  scale: calc(1 + (var(--grow) - 1) * var(--t) * var(--t));
+  opacity: calc(1 - var(--t));
+}
+html[data-passage] #intro [data-layer='near'] {
+  --from: var(--passage-near-from);
+  --to: var(--passage-near-to);
+  --grow: var(--passage-near-grow);
+}
+html[data-passage] #intro [data-layer='mid'] {
+  --from: var(--passage-mid-from);
+  --to: var(--passage-mid-to);
+  --grow: var(--passage-mid-grow);
+}
+html[data-passage] #intro [data-layer='far'] {
+  --from: var(--passage-far-from);
+  --to: var(--passage-far-to);
+  --grow: var(--passage-far-grow);
+}
+
+/* Journey fades in as it comes. */
+html[data-passage] #journey [data-stage] {
+  --from: var(--passage-journey-from);
+  --to: var(--passage-journey-to);
+  opacity: calc(var(--t) * var(--t));
+}
+/* The Cascade's stage is also held at the top of the screen while the section comes up from below,
+   as if pinned already, and grows from the back towards its own size. At the end of the Passage
+   the shift is nothing and the stage is as it always is. The flat list only fades: it is long and
+   is read as it scrolls, so it comes up as it always has. */
+html[data-passage] #journey[data-cascade] [data-stage] {
+  translate: 0 calc((1 - var(--passage-intro, 0)) * -100svh);
+  scale: calc(var(--passage-journey-scale) + (1 - var(--passage-journey-scale)) * var(--t));
+}
+html[data-passage='journey'] #journey [data-stage] {
+  translate: none;
+  scale: none;
+  opacity: 1;
+}
+
+/* Journey takes the pointer only once it has arrived, and Intro only before the Passage. */
+html[data-passage]:not([data-passage='intro']) #intro,
+html[data-passage]:not([data-passage='intro']) #intro [data-layer] > *,
+html[data-passage]:not([data-passage='journey']) #journey {
+  pointer-events: none;
+}
+
+/* The Details card's parts wipe in the first time Journey has arrived, staggered, on their own
+   clock. Until then they are wiped out, so they do not come in with the sheet. Afterwards they are
+   simply there, and only the Passage plays. */
+html[data-passage] #journey[data-cascade]:not([data-wiped]) [data-wipe] {
+  clip-path: inset(0 100% 0 0);
+}
+html[data-passage] #journey[data-cascade][data-wiped] [data-wipe] {
+  animation: sp-wipe-in var(--sp-dur) var(--sp-ease) backwards;
+  animation-delay: calc(var(--i) * var(--sp-stagger));
+}
+/* On a narrow screen the stack and the milestones are kept for assistive technology only. */
+@media (max-width: 767px) {
+  html[data-passage] #journey[data-cascade] :is(.journey__stack, .journey__milestones)[data-wipe] {
+    animation: none;
+  }
+}

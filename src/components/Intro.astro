@@ -9,17 +9,27 @@ import Portrait from '@components/Portrait.astro';
 <section id='intro' aria-label='Intro' class='intro'>
   <Planet />
 
-  <header class='intro__head' data-dots-clear>
-    <h1>Sergio<br />Rodríguez <br class='intro__break' />Gundín</h1>
-    <p class='sr-only'>Software Engineer</p>
-  </header>
+  {/* Three layers, nearest first, so the heading comes first in reading order; z-index stacks them.
+      In the Passage to Journey each grows towards the visitor and fades on its own, the nearest
+      first and fastest (see `passage.css`). */}
+  <div class='intro__layer' data-layer='near'>
+    <header class='intro__head' data-dots-clear>
+      <h1>Sergio<br />Rodríguez <br class='intro__break' />Gundín</h1>
+      <p class='sr-only'>Software Engineer</p>
+    </header>
 
-  <div class='intro__role' data-role-word aria-hidden='true'>Software</div>
-  <div class='intro__sticker sp-wipe-in' style='--i: 6' data-role-sticker aria-hidden='true'>
-    <span>Engineer</span>
+    <div class='intro__sticker sp-wipe-in' style='--i: 6' data-role-sticker aria-hidden='true'>
+      <span>Engineer</span>
+    </div>
   </div>
 
-  <Portrait />
+  <div class='intro__layer intro__layer--portrait' data-layer='mid'>
+    <Portrait />
+  </div>
+
+  <div class='intro__layer' data-layer='far'>
+    <div class='intro__role' data-role-word aria-hidden='true'>Software</div>
+  </div>
 </section>
 
 <style>
@@ -31,19 +41,32 @@ import Portrait from '@components/Portrait.astro';
     --sticker-size: clamp(32px, 5.4vw, 80px);
 
     position: relative;
-    display: flex;
     min-height: 100svh;
-    align-items: flex-end;
-    justify-content: center;
     overflow: hidden;
     color: var(--night);
   }
 
   /* Back to front: the Planet (while it is in Intro), Role word, portrait, then the heading and the sticker. */
   .intro :global(.sp-dots) { z-index: 0; }
-  .intro__role { z-index: 1; }
-  .intro :global(.sp-portrait) { z-index: 2; }
-  .intro__head, .intro__sticker { z-index: 3; }
+  .intro__layer[data-layer='far'] { z-index: 1; }
+  .intro__layer[data-layer='mid'] { z-index: 2; }
+  .intro__layer[data-layer='near'] { z-index: 3; }
+
+  /* Each layer is the whole section, so it grows from the centre of the screen. Only what is
+     drawn on it takes the pointer: a layer in front does not cover the ones behind. */
+  .intro__layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* `:global`, or the scoping would leave out the Portrait, whose root belongs to its own component. */
+  .intro__layer > :global(*) { pointer-events: auto; }
+  /* The portrait rests on the bottom edge, centred. */
+  .intro__layer--portrait {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
 
   .intro__head {
     position: absolute;
