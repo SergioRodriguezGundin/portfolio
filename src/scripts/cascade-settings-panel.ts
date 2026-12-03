@@ -1,28 +1,23 @@
 // Settings panel: a development tool over Journey for tuning the scene settings by eye.
-// It edits the settings object the Shelf scene reads on every frame, so a slider changes
-// the Shelf at once. Only a development build loads this module, and only when asked.
+// It edits the settings object the Cascade scene reads on every frame, so a slider changes
+// the Cascade at once. Only a development build loads this module, and only when asked.
 
-import '../styles/shelf-settings-panel.css';
-import { MOBILE_QUERY, type ShelfSettings, type SceneSettings } from './shelf-settings';
+import '../styles/cascade-settings-panel.css';
+import { MOBILE_QUERY, type CascadeSettings, type SceneSettings } from './cascade-settings';
 
 type Range = [min: number, max: number, step: number];
 
 // How far each slider reaches. The groups and names are the scene settings' own.
 const RANGES: { [Group in keyof SceneSettings]: Record<keyof SceneSettings[Group], Range> } = {
   camera: { posX: [-4, 4, 0.01], posY: [-3, 3, 0.01], dolly: [1, 16, 0.05], fov: [8, 90, 1] },
-  case: { size: [0.3, 2, 0.01] },
-  shelf: {
-    spacing: [0, 1, 0.01],
-    gap: [0, 1, 0.01],
-    fill: [0.3, 1, 0.01],
-    // Never zero: a move takes some time.
-    turnTime: [0.05, 3, 0.05],
-  },
+  case: { yaw: [-80, 80, 1], roll: [-30, 30, 0.5], size: [0.3, 2, 0.01] },
+  cascade: { right: [-2, 2, 0.01], rise: [-1.5, 1.5, 0.01], depth: [0, 3, 0.01] },
+  parallax: { pushX: [0, 15, 0.1], pushY: [0, 15, 0.1], float: [0, 0.15, 0.005] },
   held: {
     x: [-2, 2, 0.01],
     y: [-2, 2, 0.01],
     // Short of the camera, wherever its dolly is.
-    z: [-4, 0.95, 0.01],
+    z: [-1, 0.95, 0.01],
     heldSize: [0.3, 2, 0.01],
     openSize: [0.3, 2, 0.01],
     openFill: [0.3, 1, 0.01],
@@ -35,7 +30,7 @@ const RANGES: { [Group in keyof SceneSettings]: Record<keyof SceneSettings[Group
   },
 };
 
-type Viewport = keyof ShelfSettings;
+type Viewport = keyof CascadeSettings;
 /** One group of a set, by setting name. */
 type Values = Record<string, number>;
 
@@ -55,21 +50,21 @@ function asCode(viewport: Viewport, set: SceneSettings): string {
   return [`  ${viewport}: {`, ...groups, '  },'].join('\n');
 }
 
-/** Mounts the panel on the Shelf's stage. `settings` is edited in place. */
-export function mountSettingsPanel(stage: HTMLElement, settings: ShelfSettings): void {
+/** Mounts the panel on the Cascade's stage. `settings` is edited in place. */
+export function mountSettingsPanel(stage: HTMLElement, settings: CascadeSettings): void {
   // The values in the code, for the reset.
   const coded = structuredClone(settings);
   const mobile = matchMedia(MOBILE_QUERY);
   const viewport = (): Viewport => (mobile.matches ? 'mobile' : 'desktop');
 
-  const panel = el('aside', 'shelf-panel');
-  panel.setAttribute('aria-label', 'Shelf settings');
+  const panel = el('aside', 'cascade-panel');
+  panel.setAttribute('aria-label', 'Cascade settings');
   const toggle = el('button', '', 'settings');
   toggle.type = 'button';
-  const body = el('div', 'shelf-panel__body');
-  body.id = 'shelf-panel-body';
+  const body = el('div', 'cascade-panel__body');
+  body.id = 'cascade-panel-body';
   toggle.setAttribute('aria-controls', body.id);
-  const editing = el('p', 'shelf-panel__editing');
+  const editing = el('p', 'cascade-panel__editing');
   body.append(editing);
 
   // Each slider, with how to read and write its setting in the set being edited.
@@ -83,7 +78,7 @@ export function mountSettingsPanel(stage: HTMLElement, settings: ShelfSettings):
       const label = el('label', '', name);
       const input = el('input');
       input.type = 'range';
-      input.id = label.htmlFor = `shelf-panel-${group}-${name}`;
+      input.id = label.htmlFor = `cascade-panel-${group}-${name}`;
       input.min = String(min);
       input.max = String(max);
       input.step = String(step);
@@ -99,8 +94,8 @@ export function mountSettingsPanel(stage: HTMLElement, settings: ShelfSettings):
     body.append(fieldset);
   }
 
-  const readout = el('pre', 'shelf-panel__readout');
-  const actions = el('div', 'shelf-panel__actions');
+  const readout = el('pre', 'cascade-panel__readout');
+  const actions = el('div', 'cascade-panel__actions');
   const reset = el('button', '', 'reset');
   const copy = el('button', '', 'copy values');
   reset.type = copy.type = 'button';
@@ -142,7 +137,7 @@ export function mountSettingsPanel(stage: HTMLElement, settings: ShelfSettings):
     toggle.setAttribute('aria-expanded', String(open));
   }
   toggle.addEventListener('click', () => setOpen(body.hidden));
-  // A press on the panel is the panel's own, never a drag or a click on the Shelf. So is a key
+  // A press on the panel is the panel's own, never a drag or a click on the Cascade. So is a key
   // pressed in it, but for Esc, which puts the Held Case back from anywhere.
   panel.addEventListener('pointerdown', (event) => event.stopPropagation());
   panel.addEventListener('keydown', (event) => {
