@@ -1,5 +1,6 @@
 ---
-// Journey: the six projects as a list, most recent first, on a paper field.
+// Journey: the six projects as a list, most recent first. The section has no paper of its own,
+// so the Planet shows through it; only the Details card is paper.
 // Each entry shows its Cover flat beside the project's text. This is what ships to every
 // visitor; where 3D can be drawn and motion is welcome, the script upgrades it to the
 // pinned Cascade, with the entries as the details card (`data-cascade` on the section).
@@ -90,7 +91,6 @@ const projects = (await getCollection('projects'))
   .journey {
     min-height: 100svh;
     padding: var(--space-12);
-    background: var(--paper);
     color: var(--night);
   }
   .journey__counter { display: none; }
@@ -163,7 +163,6 @@ const projects = (await getCollection('projects'))
     top: 0;
     height: 100svh;
     overflow: hidden;
-    background: var(--paper);
     /* A vertical swipe scrolls the page; a sideways one is left to the Cascade. */
     touch-action: pan-y pinch-zoom;
   }

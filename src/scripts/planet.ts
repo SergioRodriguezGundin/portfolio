@@ -1,6 +1,10 @@
-// The dot field: a planet of 8px dots cut by the top-right corner of its section,
-// with tennis-ball craters and a halo that thins out like a gradient.
-// Elements marked [data-dots-clear] inside the section are kept free of dots.
+// The Planet: 8px dots cut by the top-right corner of the screen, with tennis-ball craters
+// and a halo that thins out like a gradient. Elements marked [data-dots-clear] in Intro are kept
+// free of dots.
+//
+// It is drawn once for the screen and never moves. Unless the visitor has asked for reduced
+// motion, it leaves Intro and is fixed to the screen behind every section; otherwise it stays
+// in Intro and scrolls away with it, as it does without JavaScript.
 
 const CELL = 8; // the design system's pixel pitch
 const CLEAR_MARGIN = CELL;
@@ -59,9 +63,17 @@ function cellColour(cx: number, cy: number, cols: number, rows: number): Colour 
 }
 
 function mount(canvas: HTMLCanvasElement) {
+  // Intro: the clear boxes are measured against it, as they lie when the page is at its top.
   const host = canvas.parentElement;
   const ctx = canvas.getContext('2d');
   if (!host || !ctx) return;
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Out of Intro, so nothing done to the sections ever moves it.
+    document.body.prepend(canvas);
+    canvas.dataset.planet = 'fixed';
+    document.documentElement.dataset.planet = 'fixed';
+  }
 
   const css = getComputedStyle(document.documentElement);
   const colours = {
@@ -71,8 +83,8 @@ function mount(canvas: HTMLCanvasElement) {
 
   const draw = () => {
     const dpr = window.devicePixelRatio || 1;
-    const width = host.clientWidth;
-    const height = host.clientHeight;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -107,7 +119,9 @@ function mount(canvas: HTMLCanvasElement) {
     canvas.dataset.dots = 'ready';
   };
 
-  new ResizeObserver(draw).observe(host);
+  const observer = new ResizeObserver(draw);
+  observer.observe(canvas);
+  observer.observe(host);
   // The clear boxes depend on the fonts: redraw once they have loaded.
   void document.fonts.ready.then(draw);
 }

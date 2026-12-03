@@ -149,7 +149,8 @@ export function createCascadeScene(
   /** Called with each new `state` of the scene, as it is entered. */
   onState: (state: CascadeScene['state']) => void,
 ): CascadeScene {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  // Clear where nothing is drawn, so the Planet shows through behind the Cascade.
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
   // What shows through glass is read from a picture of the scene without its glass, and the read
   // softens it by about a pixel of that picture. So the picture is always taken at the highest
@@ -159,10 +160,9 @@ export function createCascadeScene(
   canvas.setAttribute('aria-hidden', 'true');
 
   const scene = new THREE.Scene();
-  // The stage's own colour field, so the canvas has no visible edge.
-  const field = new THREE.Color(getComputedStyle(stage).backgroundColor);
-  scene.background = field;
-  renderer.setClearColor(field);
+  // The page's paper: the colour of the veil.
+  const pagePaper = new THREE.Color(getComputedStyle(stage).getPropertyValue('--surface').trim());
+  renderer.setClearColor(pagePaper, 0);
   scene.environment = studioEnvironment(renderer);
   const key = new THREE.DirectionalLight(0xffffff, 1.2);
   key.position.set(-2, 3, 4);
@@ -270,10 +270,10 @@ export function createCascadeScene(
   }
   const spread = 2 * (reach.max.x - model.hinge.x);
 
-  // The veil: a sheet of the stage's colour over the whole Cascade, whatever stands in front of it.
+  // The veil: a sheet of the page's paper over the whole Cascade, whatever stands in front of it.
   const veil = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
-    new THREE.MeshBasicMaterial({ color: field, transparent: true, depthTest: false, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: pagePaper, transparent: true, depthTest: false, depthWrite: false }),
   );
   veil.renderOrder = 1;
   veil.frustumCulled = false;
@@ -511,12 +511,10 @@ export function createCascadeScene(
     if (lifted !== undefined) {
       // Over what is drawn already, and in front of all of it.
       camera.layers.set(HELD_LAYER);
-      scene.background = null;
       renderer.autoClear = false;
       renderer.clearDepth();
       renderer.render(scene, camera);
       renderer.autoClear = true;
-      scene.background = field;
       camera.layers.set(0);
     }
   }
