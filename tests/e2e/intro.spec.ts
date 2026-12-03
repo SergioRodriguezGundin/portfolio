@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const PALETTE = { ultramarine: [9, 16, 236], tennisBall: [215, 237, 49] };
 
@@ -6,9 +6,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
-/** Counts the dot field's pixels of each palette colour inside a box given in page coordinates. */
-async function dotsIn(page: Page, intro: Locator, box?: { x: number; y: number; width: number; height: number }) {
-  return intro.locator('canvas[data-dots]').evaluate(
+/** Counts the Planet's pixels of each palette colour inside a box given in page coordinates. */
+async function dotsIn(page: Page, box?: { x: number; y: number; width: number; height: number }) {
+  return page.locator('canvas[data-dots]').evaluate(
     (canvas: HTMLCanvasElement, { box, palette }) => {
       const rect = canvas.getBoundingClientRect();
       const scale = canvas.width / rect.width;
@@ -51,27 +51,27 @@ test('Intro reads "Software Engineer": the Role word and the Role sticker', asyn
   await expect(intro.locator('[data-role-sticker]')).toHaveAttribute('aria-hidden', 'true');
 });
 
-test('the dot field has ultramarine and tennis-ball dots, starting top-right', async ({ page }) => {
+test('the Planet has ultramarine and tennis-ball dots, starting top-right', async ({ page }) => {
   const intro = page.getByRole('region', { name: 'Intro' });
-  await expect(intro.locator('canvas[data-dots="ready"]')).toBeAttached();
+  await expect(page.locator('canvas[data-dots="ready"]')).toBeAttached();
   const box = (await intro.boundingBox())!;
 
-  const all = await dotsIn(page, intro);
+  const all = await dotsIn(page);
   expect(all.ultramarine).toBeGreaterThan(0);
   expect(all.tennisBall).toBeGreaterThan(0);
 
   const half = { ...box, width: box.width / 2, height: box.height / 2 };
-  const topRight = await dotsIn(page, intro, { ...half, x: box.x + box.width / 2 });
-  const bottomLeft = await dotsIn(page, intro, { ...half, y: box.y + box.height / 2 });
+  const topRight = await dotsIn(page, { ...half, x: box.x + box.width / 2 });
+  const bottomLeft = await dotsIn(page, { ...half, y: box.y + box.height / 2 });
   expect(topRight.ultramarine).toBeGreaterThan(0);
   expect(bottomLeft.ultramarine + bottomLeft.tennisBall).toBe(0);
 });
 
 test('no dots run under the Name heading', async ({ page }) => {
   const intro = page.getByRole('region', { name: 'Intro' });
-  await expect(intro.locator('canvas[data-dots="ready"]')).toBeAttached();
+  await expect(page.locator('canvas[data-dots="ready"]')).toBeAttached();
   const heading = (await intro.getByRole('heading', { level: 1 }).boundingBox())!;
-  const under = await dotsIn(page, intro, heading);
+  const under = await dotsIn(page, heading);
   expect(under.ultramarine + under.tennisBall).toBe(0);
 });
 

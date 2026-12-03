@@ -22,6 +22,14 @@ _Avoid_: project brand colour, company colour, theme colour
 A full-screen part of the page that shows one part of the portfolio (who he is, what he has done) and comes into view as the visitor scrolls.
 _Avoid_: block, panel, slide, bento
 
+**Passage**:
+The stretch of scroll between two sections, in which the one being left grows towards the visitor and fades away while the next one arrives from the back.
+_Avoid_: transition, parallax, zoom
+
+**Planet**:
+The planet drawn in dots of palette colours, cut by the top-right corner of the screen, with its halo. It stays still behind every section while the sections pass.
+_Avoid_: world, globe, dot field, background
+
 **Intro**:
 The first section: who he is.
 

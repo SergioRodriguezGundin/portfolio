@@ -1,12 +1,13 @@
 ---
 // Intro: the Name heading, the Role word behind the portrait and the Role sticker
-// beside it, on a paper field with the dot field in the top-right corner.
-import DotField from '@components/DotField.astro';
+// beside it. The Planet is in its markup, and stays there only without JavaScript or with reduced
+// motion (see `planet.ts`). The section has no paper of its own: the page's shows through.
+import Planet from '@components/Planet.astro';
 import Portrait from '@components/Portrait.astro';
 ---
 
 <section id='intro' aria-label='Intro' class='intro'>
-  <DotField />
+  <Planet />
 
   <header class='intro__head' data-dots-clear>
     <h1>Sergio<br />Rodríguez <br class='intro__break' />Gundín</h1>
@@ -35,11 +36,10 @@ import Portrait from '@components/Portrait.astro';
     align-items: flex-end;
     justify-content: center;
     overflow: hidden;
-    background: var(--paper);
     color: var(--night);
   }
 
-  /* Back to front: dots, Role word, portrait, then the heading and the sticker. */
+  /* Back to front: the Planet (while it is in Intro), Role word, portrait, then the heading and the sticker. */
   .intro :global(.sp-dots) { z-index: 0; }
   .intro__role { z-index: 1; }
   .intro :global(.sp-portrait) { z-index: 2; }
