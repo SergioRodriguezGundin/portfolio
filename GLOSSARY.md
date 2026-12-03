@@ -9,7 +9,7 @@ The source of truth for the portfolio's look and voice (palette, type, spacing, 
 _Avoid_: theme, style guide, UI kit
 
 **Palette colour**:
-One of the four design system colours (paper, night, tennis-ball, ultramarine) or their two tints. Only the Grid also shows the colours in between night, ultramarine and tennis-ball.
+One of the four design system colours (paper, night, tennis-ball, ultramarine) or their two tints.
 _Avoid_: base colour, primary/secondary (as colour names)
 
 **Third-party brand colour**:
@@ -31,7 +31,7 @@ The fixed grid of squares that covers the whole screen behind every section and 
 _Avoid_: dot field, background, pattern, mesh
 
 **Ribbon**:
-The band that waves through the Grid on the diagonal, from the bottom-left corner of the screen to the top-right. It narrows, widens and at times splits in two. Across its width it runs from night at its edges, where the squares shrink away, through ultramarine to tennis-ball at its core.
+The band that waves through the Grid on the diagonal, from the bottom-left corner of the screen to the top-right. It is widest towards those two corners; it narrows, widens and at times splits in two. Across its width it runs from night at its edges, where the squares shrink away, through ultramarine to tennis-ball at its core.
 _Avoid_: Planet, wave, background
 
 **Pointer halo**:

@@ -1,6 +1,6 @@
 // The Grid: a fixed grid of squares over the whole screen. The squares never move; each only
 // changes size and colour, for the Ribbon waving through it inside the Ribbon silhouette and for
-// the Pointer halo. Size carries the intensity: nothing here is transparent.
+// the Pointer halo. Only palette colours are drawn, at full strength or less.
 //
 // Unless the visitor has asked for reduced motion, it leaves Intro and is fixed to the screen
 // behind every section. Otherwise it stays in Intro, scrolls away with it, and shows the Ribbon
@@ -27,11 +27,6 @@ const smoothstep = (a: number, b: number, n: number) => {
   const t = clamp((n - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const mix = (a: RGB, b: RGB, t: number): RGB => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
-  a[2] + (b[2] - a[2]) * t,
-];
 const css = ([r, g, b]: RGB) => `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
 
 function parse(hex: string): RGB {
@@ -47,9 +42,11 @@ function ribbonColumn(u: number, t: number) {
   const gap = splitting * Math.max(0, 1 - ((u - splitAt) / 0.16) ** 2);
 
   // Sums of waves whose periods share no beat, so no loop can be recognised.
+  // It is widest towards the two corners of the screen it runs between.
+  const corner = Math.abs(2 * u - 1) ** 1.5;
   const width = Math.min(
-    REACH - 0.05,
-    (0.58 + 0.14 * Math.sin(TAU * (u * 0.9 - t / 13)) + 0.05 * Math.sin(TAU * (u * 2.1 + t / 7.3))) *
+    REACH - 0.04,
+    (0.64 + 0.2 * corner + 0.12 * Math.sin(TAU * (u * 0.9 - t / 13)) + 0.05 * Math.sin(TAU * (u * 2.1 + t / 7.3))) *
       (1 + 0.3 * gap),
   );
   const sway = 0.62 * Math.sin(TAU * (u * 1.15 - t / 14)) + 0.38 * Math.sin(TAU * (u * 2.6 + t / 9.1) + 1.7);
@@ -95,27 +92,27 @@ function mount(canvas: HTMLCanvasElement) {
   const tennisBall = parse(tokens.getPropertyValue('--tennis-ball'));
   const paperTint = css(parse(tokens.getPropertyValue('--paper-tint')));
 
-  // From ultramarine to tennis-ball round the colour wheel, where the browser can: a straight
-  // mix of the two passes through grey.
-  const STEPS = 48;
-  const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-  const bright = Array.from({ length: STEPS + 1 }, (_, i): RGB => {
-    const share = i / STEPS;
-    probe.fillStyle = css(mix(ultramarine, tennisBall, share));
-    probe.fillStyle = `color-mix(in oklch, ${css(tennisBall)} ${share * 100}%, ${css(ultramarine)})`;
-    probe.fillRect(0, 0, 1, 1);
-    const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-    return [r, g, b];
-  });
-  const brighten = (share: number) => bright[Math.round(clamp(share) * STEPS)];
+  // Only palette colours, each at some strength. One colour gives way to the next as a square of
+  // the next growing inside it, never as a mix of the two.
+  type Paint = { size: number; colour: RGB; alpha: number; inner?: RGB; share: number };
 
   /** Night at the Ribbon's edge, ultramarine through its body, tennis-ball at its core. */
-  const ribbonColour = (intensity: number) =>
-    intensity < 0.6
-      ? mix(night, ultramarine, smoothstep(0.22, 0.5, intensity))
-      : brighten(smoothstep(0.76, 0.96, intensity));
+  const ribbonPaint = (intensity: number): Paint => {
+    const size = MAX * intensity ** 0.3;
+    if (intensity < 0.5) {
+      const share = smoothstep(0.22, 0.5, intensity);
+      return { size, colour: night, alpha: 0.35 + 0.65 * smoothstep(0, 0.2, intensity), inner: ultramarine, share };
+    }
+    return { size, colour: ultramarine, alpha: 1, inner: tennisBall, share: smoothstep(0.76, 0.96, intensity) };
+  };
   /** Ultramarine at the halo's rim, tennis-ball at its centre. */
-  const haloColour = (nearness: number) => brighten(smoothstep(0.45, 0.95, nearness));
+  const haloPaint = (nearness: number): Paint => ({
+    size: REST + (HALO_MAX - REST) * nearness,
+    colour: ultramarine,
+    alpha: 0.35 + 0.65 * smoothstep(0, 0.4, nearness),
+    inner: tennisBall,
+    share: smoothstep(0.45, 0.95, nearness),
+  });
 
   // Every square at rest, drawn once for the screen's size and copied under each frame.
   const rest = document.createElement('canvas');
@@ -146,12 +143,20 @@ function mount(canvas: HTMLCanvasElement) {
 
   const halo = { x: 0, y: 0, targetX: 0, targetY: 0, present: false, strength: 0 };
 
-  const square = (x: number, y: number, size: number, colour: RGB) => {
-    ctx.clearRect(x * CELL, y * CELL, CELL, CELL);
-    if (size < 0.5) return;
+  const fill = (x: number, y: number, size: number, colour: RGB) => {
     const inset = (CELL - size) / 2;
     ctx.fillStyle = css(colour);
     ctx.fillRect(x * CELL + inset, y * CELL + inset, size, size);
+  };
+  const square = (x: number, y: number, { size, colour, alpha, inner, share }: Paint) => {
+    ctx.clearRect(x * CELL, y * CELL, CELL, CELL);
+    if (size < 0.5) return;
+    if (share < 1 || !inner) {
+      ctx.globalAlpha = alpha;
+      fill(x, y, size, colour);
+      ctx.globalAlpha = 1;
+    }
+    if (inner && share * size >= 0.5) fill(x, y, share * size, inner);
   };
 
   /** How near the halo's centre the cell is, 0 to 1. */
@@ -180,14 +185,10 @@ function mount(canvas: HTMLCanvasElement) {
         if (intensity <= 0) continue;
         // Over the Ribbon the halo adds to it.
         const near = nearness(x, y);
-        const swollen = Math.min(1, intensity + 0.5 * near);
-        const colour = ribbonColour(swollen);
-        square(
-          x,
-          y,
-          Math.max(MAX * swollen ** 0.3, near > 0 ? REST + (HALO_MAX - REST) * near : 0),
-          near > 0 ? mix(haloColour(near), colour, smoothstep(0, 0.25, intensity)) : colour,
-        );
+        const paint = ribbonPaint(Math.min(1, intensity + 0.5 * near));
+        // At the Ribbon's faint edge the halo can be the larger of the two.
+        const over = near > 0 ? haloPaint(near) : null;
+        square(x, y, over && over.size > paint.size ? over : paint);
       }
     }
 
@@ -204,7 +205,7 @@ function mount(canvas: HTMLCanvasElement) {
           const { top, bottom } = silhouetteAt(u, width, height);
           const s = ((y + 0.5) * CELL - (top + bottom) / 2) / ((bottom - top) / 2);
           if (Math.abs(s) < 1 && ribbonAt(ribbonColumn(u, t), s) > 0) continue; // drawn with the Ribbon
-          square(x, y, REST + (HALO_MAX - REST) * near, haloColour(near));
+          square(x, y, haloPaint(near));
         }
       }
     }

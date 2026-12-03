@@ -43,7 +43,7 @@ function sample(values: number[], u: number) {
 
 // The least the silhouette measures across the Ribbon's own direction, so the neck of the tracing
 // still leaves room for a band of squares, on a narrow screen too.
-const NECK = 112;
+const NECK = 136;
 
 /**
  * The silhouette's top and bottom at `u`, in pixels of a screen `width` by `height`. Where the

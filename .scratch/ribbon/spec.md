@@ -18,7 +18,7 @@ The Planet is removed. In its place is the **Grid**, with the **Ribbon** waving 
 - The squares never move. Each one only changes size and colour.
 - At rest, away from the Ribbon and the pointer, a square is 2px and paper-tint.
 - No square is ever larger than 6px, so 2px of paper always shows between neighbours.
-- Size carries the intensity. There is no transparency.
+- Only palette colours are drawn, at full strength or less. No colour in between two of them is ever shown: one gives way to the next as a square of the next colour growing inside it.
 - Nothing is kept clear of it: the Name heading's clear box is gone. Every element of the page is drawn over the Grid.
 
 ### The Ribbon
@@ -26,7 +26,8 @@ The Planet is removed. In its place is the **Grid**, with the **Ribbon** waving 
 - It runs on the diagonal from the bottom-left corner of the screen to the top-right.
 - It never leaves the **Ribbon silhouette**: wide at the bottom-left, a narrow neck at the centre of the screen, wide at the top-right (see `silhouette.png`). The silhouette stretches to each screen's proportions; mobile uses the same one.
 - Inside the silhouette it waves, narrows and widens. Most of the time it is one band. Now and then a gap opens in its core, or a thin second arm leaves it and joins it again.
-- Across its width the colour runs continuously from night at the edges, through ultramarine, to tennis-ball at the core. At the edges the squares shrink away to nothing.
+- Across its width the colour runs from night at the edges, through ultramarine, to tennis-ball at the core. At the edges the squares shrink and fade away to nothing.
+- It is widest towards the two corners it runs between.
 - It is slow: one full wave takes 12 to 16 seconds, and it has no loop the visitor can recognise.
 - It stops while the tab is hidden.
 
@@ -52,8 +53,7 @@ With reduced motion the Grid is inside Intro and scrolls away with it, as the Pl
 
 - Canvas 2D, at about 30 frames a second. If Journey drops below that with the Cascade running, move the Grid to WebGL.
 - The silhouette is a centre line and a width profile traced from `silhouette.png`, not the image as a mask.
-- Where the tracing is narrower than 112px across the Ribbon's own direction (its neck, and most of it on a narrow screen), the silhouette is widened about its centre line to that. Agreed with Sergio after seeing the neck draw the Ribbon as a thread.
-- Between ultramarine and tennis-ball the colour goes round the colour wheel (`color-mix(in oklch)`): a straight mix of the two passes through grey.
+- Where the tracing is narrower than 136px across the Ribbon's own direction (its neck, and most of it on a narrow screen), the silhouette is widened about its centre line to that. Agreed with Sergio after seeing the neck draw the Ribbon as a thread.
 - The Planet's names go with it: `Planet.astro`, `planet.ts`, `data-dots`, `data-planet`, `data-dots-clear`, `planet.spec.ts`.
 
 ## Testing
