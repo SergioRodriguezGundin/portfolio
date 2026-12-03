@@ -100,7 +100,7 @@ test('the Connect bubble opens from the keyboard', async ({ page }) => {
 
 test('the Connect bubble stays on screen in every section', async ({ page }) => {
   const toggle = page.getByRole('button', { name: "Let's connect" });
-  for (const name of ['Intro', 'About', 'Journey']) {
+  for (const name of ['Intro', 'Journey', 'About']) {
     await page.getByRole('region', { name }).scrollIntoViewIfNeeded();
     await expect(toggle).toBeInViewport();
   }

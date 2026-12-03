@@ -33,7 +33,7 @@ Four colours and their tints, nothing else. Palette logic: complementary, two op
 - Ultramarine on Paper, 8.0:1
 - Ultramarine on Tennis ball, 7.0:1
 
-**Colour fields.** Pages are built from full-bleed sections, not cards floating on a neutral page. Lead with a Tennis ball field (night text, ultramarine accents), follow with Paper, and use an Ultramarine field (paper text, tennis-ball accents) once per page for the loudest moment; a Night field closes the page (paper text, tennis-ball accents). Over a page Paper still carries about half the area. Use `sp-field--primary|blue|ink|paper`; inside a field, `.sp-accent` picks its approved accent colour.
+**Colour fields.** Pages are built from full-bleed sections, not cards floating on a neutral page. Every section is a Paper field (night text, ultramarine accents), so the page reads as one continuous sheet; colour lives inside the sections, in their key shapes, stickers, dots and pictures, not in their backgrounds. Use `sp-field--paper`; inside a field, `.sp-accent` picks its approved accent colour.
 
 Every other pairing (for example Ultramarine with Night, or Tennis ball with Paper) is decorative only: never put text on it. Tints (`paper-tint`, `tennis-ball-tint`) are for quiet backgrounds and carry night text only. Focus is a 2px ultramarine outline.
 

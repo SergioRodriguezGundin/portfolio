@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 const sections = [
   { id: 'intro', name: 'Intro' },
-  { id: 'about', name: 'About' },
   { id: 'journey', name: 'Journey' },
+  { id: 'about', name: 'About' },
 ];
 
 test.beforeEach(async ({ page }) => {
