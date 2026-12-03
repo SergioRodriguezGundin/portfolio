@@ -61,7 +61,7 @@ _Avoid_: CTA, floating button, contact button
 The last section: more about him.
 
 **Journey**:
-The section after Intro, with where he has worked and what he has built there, roles and projects together. It shows one Case per project, standing on the Shelf under the Marquee.
+The section after Intro, with where he has worked and what he has built there, roles and projects together. It shows one Case per project, arranged in the Cascade.
 _Avoid_: work, career, projects (as the section's name)
 
 ## Journey
@@ -71,19 +71,19 @@ A 3D game case, black plastic on the left and clear glass over the front, that s
 _Avoid_: card, slide, jewel case, box
 
 **Active Case**:
-The one Case on the Shelf that is turned to face the visitor, whose project is the one lit in the Marquee. There is always exactly one; when Journey arrives it is the most recent project's.
+The Case at the front of the Cascade, whose project is the one being described in text beside it.
 _Avoid_: selected card, current slide
 
 **Held Case**:
-The Case the visitor has picked up off the Shelf to turn and open. There is at most one, and it is always the Active Case; while it is held, the Active Case does not change.
+The Case the visitor has picked up out of the Cascade to turn and open. There is at most one, and it is always the Active Case.
 _Avoid_: selected Case, focused Case, zoomed Case
 
 **Veil**:
-The paper-coloured sheet drawn inside the scene between the Shelf and the Held Case, so the Held Case stands out and the other Cases stay faintly in view.
+The paper-coloured sheet drawn inside the scene between the Cascade and the Held Case, so the Held Case stands out and the other Cases stay faintly in view.
 _Avoid_: overlay, backdrop, blur, scrim
 
 **Details card**:
-The block of text that describes the Held Case's project: its name, employer, role, period and what was done there. It is on screen only while a Case is held.
+The block of text that describes the Active Case's project: its name, employer, role, period and what was done there.
 _Avoid_: card (on its own), panel, experience card
 
 **Disc**:
@@ -114,10 +114,6 @@ _Avoid_: back artwork, inlay, rear insert
 The narrow printed strip on each side edge of a Case, carrying the project's name. A Case has two, and they belong to the same printed sheet as its Back cover.
 _Avoid_: side label, lomo, edge
 
-**Shelf**:
-The row of Cases standing spine-on, most recent project on the left, in which the Active Case is turned to face the visitor and its neighbours move aside to make room.
-_Avoid_: Cascade, slider, carousel, gallery, bookshelf
-
-**Marquee**:
-The strip above the Shelf with every project's period and, under it, its name in large type. It slides to centre the Active Case's project, and the others are dimmed.
-_Avoid_: heading, title strip, ticker, Name band
+**Cascade**:
+The row of Cases receding into depth, most recent project at the front, that the visitor moves through one Case at a time.
+_Avoid_: slider, carousel, gallery

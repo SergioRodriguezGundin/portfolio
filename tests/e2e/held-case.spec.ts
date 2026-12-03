@@ -5,9 +5,9 @@ const names = ['Fanship', 'Celonis', 'Dixper', 'La Liga Fantasy', 'Bankinter', '
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
 const activeEntry = (page: Page) => journeyOf(page).locator('article[aria-current="true"]');
-/** The 3D scene's canvas, which says where the Active Case is: on the Shelf, held or open. */
+/** The 3D scene's canvas, which says where the Active Case is: in the Cascade, held or open. */
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
-const expectCase = (page: Page, state: 'shelf' | 'held' | 'open') =>
+const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
   expect(sceneCanvas(page)).toHaveAttribute('data-case', state);
 const detailsCard = (page: Page) => journeyOf(page).locator('[data-card]');
 /** Which half of the stage the Details card is in, once it has stopped moving. */
@@ -31,8 +31,8 @@ async function clickCard(page: Page) {
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 /**
- * Where the Case that is off the Shelf is drawn, all of it, lid and tray: the edges of the box
- * around it, in pixels of the viewport. Journey fills the screen, so the canvas fills the viewport.
+ * Where the Case that is out of the Cascade is drawn, all of it, lid and tray: the edges of the
+ * box around it, in pixels of the viewport. The stage is pinned, so the canvas fills the viewport.
  */
 async function caseBox(page: Page) {
   const [left, top, right, bottom] = ((await sceneCanvas(page).getAttribute('data-case-box')) ?? '')
@@ -63,34 +63,27 @@ async function expectCaseWholeAboveCard(page: Page) {
 const expectActive = (page: Page, index: number) =>
   expect(activeEntry(page).getByRole('heading')).toHaveText(names[index]);
 
-/** Scrolls the page by this many pixels, down from where it is. */
-async function scrollBy(page: Page, pixels: number) {
-  await page.evaluate((pixels) => window.scrollBy({ top: pixels, behavior: 'instant' }), pixels);
+/** Scrolls the page to a scroll step of Journey: 0 is its top, and a step is 70% of the viewport height. */
+async function scrollToStep(page: Page, step: number) {
+  await page.evaluate((step) => {
+    const top = document.querySelector('#journey')!.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, top + step * window.innerHeight * 0.7);
+  }, step);
 }
 
 /** How far the page has scrolled into Journey, in pixels. */
 const scrolledInto = (page: Page) =>
   page.evaluate(() => -document.querySelector('#journey')!.getBoundingClientRect().top);
 
-type Point = { x: number; y: number };
-/** The middle of a box the scene gives, as fractions of the viewport. */
-function middleOf(page: Page, said: string): Point {
-  const { width, height } = page.viewportSize()!;
-  const [left, top, right, bottom] = said.trim().split(' ').map(Number);
-  return { x: (left + right) / 2 / width, y: (top + bottom) / 2 / height };
-}
-/** The middle of a Case on the Shelf, as the scene last drew it. */
-async function onShelf(page: Page, index: number): Promise<Point> {
-  const boxes = (await sceneCanvas(page).getAttribute('data-shelf-boxes'))!.split(',');
-  return middleOf(page, boxes[index]);
-}
-/** The middle of the Held Case, as the scene last drew it. */
-async function onHeld(page: Page): Promise<Point> {
-  return middleOf(page, (await sceneCanvas(page).getAttribute('data-case-box'))!);
-}
+// Points of the stage with the first Case active, as fractions of the viewport. Read off the
+// scene's framing on each screen size.
+/** On the Active Case, in the Cascade and held. */
+const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 });
+/** On a Case behind the first one, and which Case it is. */
+const onBehind = (isMobile: boolean) => (isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 });
 /** On the open Case: its lid on a narrow screen, and on a wide one its tray, clear of the Details card. */
 const onOpenCase = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.62, y: 0.5 });
-/** Clear paper above the Shelf, away from the Details card and from the Held Case. */
+/** Clear paper above the Cascade, away from the Details card and from the Held Case. */
 const OUTSIDE = { x: 0.5, y: 0.03 };
 
 /** Which way the Held Case is turned: degrees about the vertical axis, then degrees of tilt. */
@@ -106,7 +99,7 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
   await page.mouse.up();
 }
 
-async function click(page: Page, point: Point) {
+async function click(page: Page, point: { x: number; y: number }) {
   const { width, height } = page.viewportSize()!;
   await page.mouse.click(width * point.x, height * point.y);
 }
@@ -115,29 +108,29 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   // The scene's code is fetched late, so allow it time.
   await expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
-  await page.evaluate(() => document.querySelector('#journey')!.scrollIntoView({ behavior: 'instant' }));
+  await scrollToStep(page, 0);
   await expectActive(page, 0);
   // The scene draws only what it has been seen to show.
   await page.waitForTimeout(500);
 });
 
-test('a click on the Active Case picks it up', async ({ page }) => {
-  await expectCase(page, 'shelf');
-  await click(page, await onShelf(page, 0));
+test('a click on the Active Case picks it up', async ({ page, isMobile }) => {
+  await expectCase(page, 'cascade');
+  await click(page, onActive(isMobile));
   await expectCase(page, 'held');
   await expectActive(page, 0);
 });
 
-test('one click on any Case picks it up: the pointer has made it active on its way', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'a finger has no pointer to hover with');
-  await click(page, await onShelf(page, 3));
-  await expectCase(page, 'held');
-  await expectActive(page, 3);
+test('a click on a Case that is not active only moves the Cascade to it', async ({ page, isMobile }) => {
+  const behind = onBehind(isMobile);
+  await click(page, behind);
+  await expectActive(page, behind.index);
+  await expectCase(page, 'cascade');
 });
 
 test.describe('with a Case held', () => {
-  test.beforeEach(async ({ page }) => {
-    await click(page, await onShelf(page, 0));
+  test.beforeEach(async ({ page, isMobile }) => {
+    await click(page, onActive(isMobile));
     await expectCase(page, 'held');
     // Until the Case has reached its held pose, in the foreground.
     await page.waitForTimeout(900);
@@ -145,7 +138,7 @@ test.describe('with a Case held', () => {
 
   test('Esc puts it back', async ({ page }) => {
     await page.keyboard.press('Escape');
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
     await expectActive(page, 0);
   });
 
@@ -162,7 +155,7 @@ test.describe('with a Case held', () => {
   });
 
   test('a click on it opens it', async ({ page, isMobile }) => {
-    await click(page, await onHeld(page));
+    await click(page, onActive(isMobile));
     await expectCase(page, 'open');
     await expectActive(page, 0);
   });
@@ -171,21 +164,21 @@ test.describe('with a Case held', () => {
     const { width } = page.viewportSize()!;
     await drag(page, { x: 0.3, y: OUTSIDE.y }, { x: 0.3 + 90 / width, y: OUTSIDE.y + 0.05 });
     expect(await turnOf(page)).not.toEqual([0, 0]);
-    await click(page, await onHeld(page));
+    await click(page, onActive(isMobile));
     await expectCase(page, 'open');
     expect(await turnOf(page)).toEqual([0, 0]);
   });
 
   test('a second click during the opening is kept: it closes when the opening ends', async ({ page, isMobile }) => {
-    await click(page, await onHeld(page));
-    await click(page, await onHeld(page));
+    await click(page, onActive(isMobile));
+    await click(page, onActive(isMobile));
     await expectCase(page, 'open');
     await expectCase(page, 'held');
   });
 
   test.describe('and open', () => {
     test.beforeEach(async ({ page, isMobile }) => {
-      await click(page, await onHeld(page));
+      await click(page, onActive(isMobile));
       await expectCase(page, 'open');
     });
 
@@ -223,26 +216,26 @@ test.describe('with a Case held', () => {
     test('a click on it closes it and leaves it held', async ({ page, isMobile }) => {
       await click(page, onOpenCase(isMobile));
       await expectCase(page, 'held');
-      // It stays held: it is not on its way back to the Shelf.
+      // It stays held: it is not on its way back to the Cascade.
       await page.waitForTimeout(500);
       await expectCase(page, 'held');
     });
 
     test('Esc puts it back', async ({ page }) => {
       await page.keyboard.press('Escape');
-      await expectCase(page, 'shelf');
+      await expectCase(page, 'cascade');
       await expectActive(page, 0);
     });
 
     test('a click outside it puts it back', async ({ page }) => {
       await click(page, OUTSIDE);
-      await expectCase(page, 'shelf');
+      await expectCase(page, 'cascade');
     });
 
     test('scrolling puts it back, and the page scrolls', async ({ page }) => {
-      await scrollBy(page, 100);
-      await expectCase(page, 'shelf');
-      await expectActive(page, 0);
+      await scrollToStep(page, 1);
+      await expectCase(page, 'cascade');
+      await expectActive(page, 1);
     });
 
     test('a drag does not turn it', async ({ page }) => {
@@ -256,41 +249,25 @@ test.describe('with a Case held', () => {
 
   test('a click outside it puts it back', async ({ page }) => {
     await click(page, OUTSIDE);
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
   });
 
-  test('the pointer over other Cases does not change the Active Case', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'a finger has no pointer to hover with');
-    const { width, height } = page.viewportSize()!;
-    for (const index of [1, 3, 5]) {
-      const point = await onShelf(page, index);
-      await page.mouse.move(width * point.x, height * point.y, { steps: 4 });
-    }
-    await page.waitForTimeout(500);
-    await expectCase(page, 'held');
+  test('a click on another Case puts it back and does not move the Cascade', async ({ page, isMobile }) => {
+    await click(page, onBehind(isMobile));
+    await expectCase(page, 'cascade');
+    // A move to that Case would be a smooth scroll of a step or more.
+    await page.waitForTimeout(700);
     await expectActive(page, 0);
-  });
-
-  test('a click on another Case puts it back and leaves the Active Case unchanged', async ({ page }) => {
-    // Dreamfit held, at the other end of the Shelf from Fanship, which the Held Case stands clear of.
-    await page.keyboard.press('Escape');
-    await expectCase(page, 'shelf');
-    await click(page, await onShelf(page, names.length - 1));
-    await expectCase(page, 'held');
-    await expectActive(page, names.length - 1);
-    await page.waitForTimeout(900);
-
-    await click(page, await onShelf(page, 0));
-    await expectCase(page, 'shelf');
-    await page.waitForTimeout(500);
-    await expectActive(page, names.length - 1);
+    expect(Math.abs(await scrolledInto(page))).toBeLessThanOrEqual(1);
   });
 
   test('a drag turns it and leaves the Active Case unchanged', async ({ page }) => {
     expect(await turnOf(page)).toEqual([0, 0]);
+    // Right to left: in the Cascade, the drag that brings the next Case.
     await drag(page, { x: 0.8, y: OUTSIDE.y }, { x: 0.3, y: OUTSIDE.y });
     const [yaw] = await turnOf(page);
     expect(yaw).toBeLessThan(0);
+    // A move to the next Case would be a smooth scroll of a step.
     await page.waitForTimeout(700);
     await expectCase(page, 'held');
     await expectActive(page, 0);
@@ -324,32 +301,31 @@ test.describe('with a Case held', () => {
   test('a press that moves less than the drag distance outside it is a click, and puts it back', async ({ page }) => {
     const { width } = page.viewportSize()!;
     await drag(page, OUTSIDE, { x: OUTSIDE.x + 20 / width, y: OUTSIDE.y });
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
   });
 
   test('scrolling puts it back, and the page scrolls', async ({ page }) => {
-    await scrollBy(page, 100);
-    await expectCase(page, 'shelf');
-    await expectActive(page, 0);
-    expect(await scrolledInto(page)).toBeGreaterThan(1);
+    await scrollToStep(page, 1);
+    await expectCase(page, 'cascade');
+    await expectActive(page, 1);
   });
 
-  test('an arrow key puts it back and moves the Active Case', async ({ page }) => {
+  test('an arrow key puts it back and moves the Cascade', async ({ page }) => {
     await page.keyboard.press('ArrowRight');
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
     await expectActive(page, 1);
   });
 
   test('crossing the mobile width puts it back', async ({ page, isMobile }) => {
     const { height } = page.viewportSize()!;
     await page.setViewportSize({ width: isMobile ? 1280 : 375, height });
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
   });
 
   test('leaving the section puts it back', async ({ page }) => {
     // Straight to the top of the page, where Journey is off screen.
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
   });
 });
 
@@ -374,20 +350,20 @@ test.describe('with a finger', () => {
   }
 
   test('a tap picks it up, opens it and closes it, and a tap outside puts it back', async ({ page }) => {
-    await tap(page, await onShelf(page, 0));
+    await tap(page, onActive(true));
     await expectCase(page, 'held');
     await page.waitForTimeout(900);
-    await tap(page, await onHeld(page));
+    await tap(page, onActive(true));
     await expectCase(page, 'open');
     await tap(page, onOpenCase(true));
     await expectCase(page, 'held');
     await tap(page, OUTSIDE);
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
     await expectActive(page, 0);
   });
 
   test('a sideways drag turns it', async ({ page }) => {
-    await tap(page, await onShelf(page, 0));
+    await tap(page, onActive(true));
     await expectCase(page, 'held');
     await swipe(page, { x: 0.8, y: 0.2 }, { x: 0.3, y: 0.2 });
     expect((await turnOf(page))[0]).toBeLessThan(0);
@@ -397,10 +373,10 @@ test.describe('with a finger', () => {
   });
 
   test('a vertical swipe scrolls the page and puts it back', async ({ page }) => {
-    await tap(page, await onShelf(page, 0));
+    await tap(page, onActive(true));
     await expectCase(page, 'held');
     await swipe(page, { x: 0.5, y: 0.3 }, { x: 0.5, y: 0.05 });
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
     expect(await scrolledInto(page)).toBeGreaterThan(1);
   });
 });
@@ -431,7 +407,7 @@ test.describe('with the keyboard only', () => {
     await expect(cardButton(page)).toBeFocused();
 
     await page.keyboard.press('Enter');
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
     await expect(cardButton(page)).toHaveAccessibleName('Pick up');
     await expect(cardButton(page)).toBeFocused();
     await expectActive(page, 0);
@@ -442,16 +418,16 @@ test.describe('with the keyboard only', () => {
     await page.keyboard.press('Enter');
     await expectCase(page, 'open');
     await page.keyboard.press('Escape');
-    await expectCase(page, 'shelf');
+    await expectCase(page, 'cascade');
     await expect(cardButton(page)).toHaveAccessibleName('Pick up');
   });
 });
 
-test('over the Active Case the cursor is a hand, and off the Shelf it is not', async ({ page, isMobile }) => {
+test('over the Active Case the cursor is a hand, and nowhere else on the stage', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a finger has no cursor');
   const { width, height } = page.viewportSize()!;
   const stage = journeyOf(page).locator('[data-stage]');
-  const active = await onShelf(page, 0);
+  const active = onActive(isMobile);
 
   await page.mouse.move(width * active.x, height * active.y);
   await expect(stage).toHaveCSS('cursor', 'pointer');
