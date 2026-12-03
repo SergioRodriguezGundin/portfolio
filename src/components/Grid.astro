@@ -1,17 +1,17 @@
 ---
-// The Planet. Decorative: drawn on a canvas by the script. In the markup it sits in Intro,
-// which is where it stays without JavaScript or with reduced motion; otherwise the script
-// fixes it to the screen, behind every section.
+// The Grid, with the Ribbon and the Pointer halo. Decorative: drawn on a canvas by the script.
+// In the markup it sits in Intro, which is where it stays with reduced motion; otherwise the
+// script fixes it to the screen, behind every section. Without JavaScript it is empty.
 ---
 
-<canvas class='sp-dots' data-dots aria-hidden='true'></canvas>
+<canvas class='sp-grid' data-grid aria-hidden='true'></canvas>
 
 <script>
-  import '../scripts/planet';
+  import '../scripts/grid';
 </script>
 
 <style>
-  .sp-dots {
+  .sp-grid {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -19,14 +19,14 @@
     pointer-events: none;
   }
   /* Fixed to the screen, the size of one screen, and behind everything on the page. */
-  .sp-dots[data-planet='fixed'] {
+  .sp-grid[data-fixed] {
     position: fixed;
     inset: 0 0 auto 0;
     height: 100svh;
     z-index: -1;
   }
   /* The body's own paper would cover it: the page's paper is the root's, painted beneath it. */
-  :global(html[data-planet='fixed'] body) {
+  :global(html[data-grid='fixed'] body) {
     background: transparent;
   }
 </style>

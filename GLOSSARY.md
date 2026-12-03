@@ -9,7 +9,7 @@ The source of truth for the portfolio's look and voice (palette, type, spacing, 
 _Avoid_: theme, style guide, UI kit
 
 **Palette colour**:
-One of the four design system colours (paper, night, tennis-ball, ultramarine) or their two tints.
+One of the four design system colours (paper, night, tennis-ball, ultramarine) or their two tints. Only the Grid also shows the colours in between night, ultramarine and tennis-ball.
 _Avoid_: base colour, primary/secondary (as colour names)
 
 **Third-party brand colour**:
@@ -26,9 +26,21 @@ _Avoid_: block, panel, slide, bento
 The stretch of scroll between two sections, in which the one being left grows towards the visitor and fades away while the next one arrives from the back.
 _Avoid_: transition, parallax, zoom
 
-**Planet**:
-The planet drawn in dots of palette colours, cut by the top-right corner of the screen, with its halo. It stays still behind every section while the sections pass.
-_Avoid_: world, globe, dot field, background
+**Grid**:
+The fixed grid of squares that covers the whole screen behind every section and stays in place while the sections pass. Its squares never move: they only change size and colour, for the Ribbon passing through them and for the pointer near them.
+_Avoid_: dot field, background, pattern, mesh
+
+**Ribbon**:
+The band that waves through the Grid on the diagonal, from the bottom-left corner of the screen to the top-right. It narrows, widens and at times splits in two. Across its width it runs from night at its edges, where the squares shrink away, through ultramarine to tennis-ball at its core.
+_Avoid_: Planet, wave, background
+
+**Pointer halo**:
+The soft patch of larger squares, in ultramarine and tennis-ball, that follows the pointer across the Grid on every section and dies away behind it. Over the Ribbon it adds to it. There is none on screens without a pointer.
+_Avoid_: cursor effect, hover effect, glow, trail
+
+**Ribbon silhouette**:
+The shape on the screen that the Ribbon never leaves, however it moves. It stretches to the proportions of each screen.
+_Avoid_: mask, bounds, path
 
 **Intro**:
 The first section: who he is.
