@@ -3,6 +3,7 @@ import ConnectBubble from '@components/ConnectBubble.astro';
 import Intro from '@components/Intro.astro';
 import Journey from '@components/Journey.astro';
 import Layout from '@layouts/Layout.astro';
+import '@styles/passage.css';
 ---
 
 <Layout
@@ -16,3 +17,7 @@ import Layout from '@layouts/Layout.astro';
   </main>
   <ConnectBubble />
 </Layout>
+
+<script>
+  import '../scripts/passage';
+</script>

@@ -15,7 +15,7 @@ const projects = (await getCollection('projects'))
 <section id='journey' aria-label='Journey' class='journey' style={`--cases: ${projects.length}`}>
   <div class='journey__stage' data-stage>
     <div class='journey__card' data-card>
-      <p class='journey__counter label'>journey · <span data-counter></span></p>
+      <p class='journey__counter label' data-wipe style='--i: 0'>journey · <span data-counter></span></p>
       <ol class='journey__list'>
         {
           projects.map((project) => (
@@ -38,8 +38,8 @@ const projects = (await getCollection('projects'))
                   })}
                 />
                 <div class='journey__text'>
-                  <h2 class='h2'>{project.title}</h2>
-                  <dl class='journey__meta label'>
+                  <h2 class='h2' data-wipe style='--i: 1'>{project.title}</h2>
+                  <dl class='journey__meta label' data-wipe style='--i: 2'>
                     <dt class='sr-only'>Employer</dt>
                     <dd>{project.employer}</dd>
                     <dt class='sr-only'>Role</dt>
@@ -47,16 +47,16 @@ const projects = (await getCollection('projects'))
                     <dt class='sr-only'>Period</dt>
                     <dd>{project.period}</dd>
                   </dl>
-                  <p>{project.description}</p>
+                  <p data-wipe style='--i: 3'>{project.description}</p>
                   {project.stack.length > 0 && (
-                    <ul class='journey__stack' aria-label='Stack'>
+                    <ul class='journey__stack' aria-label='Stack' data-wipe style='--i: 4'>
                       {project.stack.map((tech) => (
                         <li class='sp-tag'>{tech.name}</li>
                       ))}
                     </ul>
                   )}
                   {project.milestones.length > 0 && (
-                    <ul class='journey__milestones' aria-label='Milestones'>
+                    <ul class='journey__milestones' aria-label='Milestones' data-wipe style='--i: 5'>
                       {project.milestones.map((milestone) => (
                         <li>
                           <span class='body-bold'>{milestone.title}</span>
@@ -77,8 +77,17 @@ const projects = (await getCollection('projects'))
           ))
         }
       </ol>
-      {/* Takes the Case through its states. Only the Cascade has it: the script labels and shows it. */}
-      <button type='button' class='journey__action sp-btn sp-btn--primary' data-action hidden></button>
+      {/* Takes the Case through its states. Only the Cascade has it: the script labels and shows it.
+          The Details card's parts marked `data-wipe` wipe in, in `--i` order, the first time
+          Journey arrives after the Passage (`passage.css`). */}
+      <button
+        type='button'
+        class='journey__action sp-btn sp-btn--primary'
+        data-action
+        data-wipe
+        style='--i: 6'
+        hidden
+      ></button>
     </div>
   </div>
 </section>

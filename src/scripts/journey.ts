@@ -29,6 +29,15 @@ const OPEN = { label: 'Open', press: (scene: Scene) => scene.open() };
 const PUT_BACK = { label: 'Put back', press: (scene: Scene) => scene.putBack() };
 const BUTTON = { cascade: PICK_UP, held: OPEN, closing: OPEN, opening: PUT_BACK, open: PUT_BACK };
 
+/**
+ * Whether Journey has arrived: always, unless the Passage into it is on (`passage.ts`) and the
+ * page is before its end. Until then the section answers neither the pointer nor the keyboard.
+ */
+function arrived(): boolean {
+  const { passage } = document.documentElement.dataset;
+  return passage === undefined || passage === 'journey';
+}
+
 function canDraw3D(): boolean {
   const gl = document.createElement('canvas').getContext('webgl2');
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
@@ -129,7 +138,7 @@ async function mount(section: HTMLElement) {
     // In a form field or editable text the arrows move the caret.
     const focused = event.target instanceof HTMLElement ? event.target : null;
     if (focused?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if (!pinned()) return;
+    if (!pinned() || !arrived()) return;
     // Where the key is left to the browser, the page may not scroll at all.
     scene.putBack();
     // A held key moves one Case: restarting the smooth scroll on every repeat would stall it.
@@ -140,7 +149,9 @@ async function mount(section: HTMLElement) {
   // The button takes the Case through its states, so none of them needs a pointer.
   button.textContent = BUTTON[scene.state].label;
   button.hidden = false;
-  button.addEventListener('click', () => BUTTON[scene.state].press(scene));
+  button.addEventListener('click', () => {
+    if (arrived()) BUTTON[scene.state].press(scene);
+  });
 
   // A press on the stage, from where it began. Presses on the details card are the card's own.
   // One that began with a Case held turns that Case instead of moving the Cascade: for it, where
