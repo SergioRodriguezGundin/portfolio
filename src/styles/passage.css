@@ -10,18 +10,19 @@
    `scale` times its own. */
 :root {
   --passage-near-from: 0;
-  --passage-near-to: 0.55;
+  --passage-near-to: 0.35;
   --passage-near-grow: 2.6;
 
-  --passage-mid-from: 0.08;
-  --passage-mid-to: 0.75;
+  --passage-mid-from: 0.05;
+  --passage-mid-to: 0.5;
   --passage-mid-grow: 1.9;
 
-  --passage-far-from: 0.18;
-  --passage-far-to: 0.95;
+  --passage-far-from: 0.1;
+  --passage-far-to: 0.6;
   --passage-far-grow: 1.45;
 
-  --passage-journey-from: 0.05;
+  /* Journey starts once Intro has nearly gone: only the Role word's last fade meets it. */
+  --passage-journey-from: 0.45;
   --passage-journey-to: 1;
   --passage-journey-scale: 0.55;
 }
