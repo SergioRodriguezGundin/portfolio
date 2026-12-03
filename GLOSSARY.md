@@ -50,10 +50,10 @@ The floating circle, "Let's connect", that stays on screen over every section an
 _Avoid_: CTA, floating button, contact button
 
 **About**:
-The section after Intro: more about him.
+The last section: more about him.
 
 **Journey**:
-The section with where he has worked and what he has built there, roles and projects together. It shows one Case per project, arranged in the Cascade.
+The section after Intro, with where he has worked and what he has built there, roles and projects together. It shows one Case per project, arranged in the Cascade.
 _Avoid_: work, career, projects (as the section's name)
 
 ## Journey
