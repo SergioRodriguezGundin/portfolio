@@ -59,7 +59,8 @@ import Portrait from '@components/Portrait.astro';
     inset: 0;
     pointer-events: none;
   }
-  .intro__layer > * { pointer-events: auto; }
+  /* `:global`, or the scoping would leave out the Portrait, whose root belongs to its own component. */
+  .intro__layer > :global(*) { pointer-events: auto; }
   /* The portrait rests on the bottom edge, centred. */
   .intro__layer--portrait {
     display: flex;
