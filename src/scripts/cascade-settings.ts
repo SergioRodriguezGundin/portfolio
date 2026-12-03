@@ -42,8 +42,8 @@ export const MOBILE_QUERY = '(max-width: 767px)';
 export const cascadeSettings: CascadeSettings = {
   desktop: {
     camera: { posX: 0.45, posY: 0.1, dolly: 3.25, fov: 50 },
-    case: { yaw: 37, roll: 1, size: 1.1 },
-    cascade: { right: -0.86, rise: 0.06, depth: 1.03 },
+    case: { yaw: 37, roll: 1, size: 1.3 },
+    cascade: { right: -0.86, rise: 0.06, depth: 0.6 },
     parallax: { pushX: 6.9, pushY: 4, float: 0.01 },
     // A little to the left, clear of the Details card.
     held: { x: -0.2, y: 0, z: 0.9, heldSize: 0.92, openSize: 0.92, openFill: 0.82, openShift: 0, tiltLimit: 35, pickUpTime: 0.6, openTime: 2.3, closeTime: 1.95 },
