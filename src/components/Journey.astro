@@ -3,7 +3,7 @@
 // so the Planet shows through it; only the Details card is paper.
 // Each entry shows its Cover flat beside the project's text. This is what ships to every
 // visitor; where 3D can be drawn and motion is welcome, the script upgrades it to the
-// pinned Cascade, with the entries as the details card (`data-cascade` on the section).
+// Shelf, one screen tall, with the entries as the Details card (`data-shelf` on the section).
 import { getCollection } from 'astro:content';
 import { COVER_HEIGHT, COVER_WIDTH } from '../scripts/cover';
 
@@ -12,7 +12,7 @@ const projects = (await getCollection('projects'))
   .sort((a, b) => a.sortOrder - b.sortOrder);
 ---
 
-<section id='journey' aria-label='Journey' class='journey' style={`--cases: ${projects.length}`}>
+<section id='journey' aria-label='Journey' class='journey'>
   <div class='journey__stage' data-stage>
     <div class='journey__card' data-card>
       <p class='journey__counter label' data-wipe style='--i: 0'>journey · <span data-counter></span></p>
@@ -77,7 +77,7 @@ const projects = (await getCollection('projects'))
           ))
         }
       </ol>
-      {/* Takes the Case through its states. Only the Cascade has it: the script labels and shows it.
+      {/* Takes the Case through its states. Only the Shelf has it: the script labels and shows it.
           The Details card's parts marked `data-wipe` wipe in, in `--i` order, the first time
           Journey arrives after the Passage (`passage.css`). */}
       <button
@@ -161,18 +161,16 @@ const projects = (await getCollection('projects'))
     .journey__cover { max-width: 280px; }
   }
 
-  /* The Cascade. The section is one screen tall plus one scroll step per further Case,
-     and its stage stays pinned while the page scrolls through the steps. */
-  .journey[data-cascade] {
-    height: calc(100svh + (var(--cases) - 1) * 70svh);
+  /* The Shelf. The section is one screen tall, all of it the stage. */
+  .journey[data-shelf] {
+    height: 100svh;
     padding: 0;
   }
-  .journey[data-cascade] .journey__stage {
-    position: sticky;
-    top: 0;
+  .journey[data-shelf] .journey__stage {
+    position: relative;
     height: 100svh;
     overflow: hidden;
-    /* A vertical swipe scrolls the page; a sideways one is left to the Cascade. */
+    /* A vertical swipe scrolls the page; a sideways one is left to the Shelf. */
     touch-action: pan-y pinch-zoom;
   }
   .journey__stage > :global(canvas[aria-hidden]) {
@@ -182,9 +180,9 @@ const projects = (await getCollection('projects'))
     width: 100%;
     height: 100%;
   }
-  /* The Details card: on the right, the Cascade running off to the left. It is placed from the
+  /* The Details card: on the right, the Shelf to its left. It is placed from the
      left edge, so it can slide to its column on the left. */
-  .journey[data-cascade] .journey__card {
+  .journey[data-shelf] .journey__card {
     --card-width: min(24rem, 34vw);
     position: absolute;
     left: calc(100% - var(--space-12) - var(--card-width));
@@ -200,57 +198,57 @@ const projects = (await getCollection('projects'))
     color: var(--night);
     box-shadow: var(--shadow-hard);
   }
-  .journey[data-cascade] .journey__counter {
+  .journey[data-shelf] .journey__counter {
     display: block;
     color: var(--ultramarine);
   }
   /* Every entry stays in the accessibility tree; only the Active Case's is shown. */
-  .journey[data-cascade] .journey__list {
+  .journey[data-shelf] .journey__list {
     display: grid;
     max-width: none;
     margin: 0;
   }
-  .journey[data-cascade] .journey__list > li { grid-area: 1 / 1; }
-  .journey[data-cascade] .journey__entry {
+  .journey[data-shelf] .journey__list > li { grid-area: 1 / 1; }
+  .journey[data-shelf] .journey__entry {
     display: block;
     opacity: 0;
     pointer-events: none;
   }
-  .journey[data-cascade] .journey__entry[aria-current] {
+  .journey[data-shelf] .journey__entry[aria-current] {
     opacity: 1;
     pointer-events: auto;
   }
-  .journey[data-cascade] .journey__cover { display: none; }
-  .journey[data-cascade] .journey__entry h2 { font-size: 51px; }
-  .journey[data-cascade] .journey__meta { color: var(--ultramarine); }
+  .journey[data-shelf] .journey__cover { display: none; }
+  .journey[data-shelf] .journey__entry h2 { font-size: 51px; }
+  .journey[data-shelf] .journey__meta { color: var(--ultramarine); }
 
   /* While the Case lies open, the Details card is in a fixed column on the left, over the lid: the
      scene's open pose has the hinge at the centre of the stage and the lid to its left, so the
      column ends just short of the centre. Nothing here measures the scene. */
   @media (min-width: 768px) {
-    .journey[data-cascade] .journey__stage[data-open] .journey__card {
+    .journey[data-shelf] .journey__stage[data-open] .journey__card {
       left: calc(50% - var(--card-width) - var(--space-6));
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .journey[data-cascade] .journey__card { transition: none; }
+    .journey[data-shelf] .journey__card { transition: none; }
   }
 
   /* Below 768px, the same width at which the scene takes its mobile settings. */
   @media (max-width: 767px) {
     /* The card sits at the bottom of the screen, in a compact form. */
-    .journey[data-cascade] .journey__card {
+    .journey[data-shelf] .journey__card {
       inset: auto var(--space-4) var(--space-12) var(--space-4);
       transform: none;
       gap: var(--space-2);
       width: auto;
       padding: var(--space-4);
     }
-    .journey[data-cascade] .journey__text { gap: var(--space-2); }
-    .journey[data-cascade] .journey__entry h2 { font-size: 38px; }
+    .journey[data-shelf] .journey__text { gap: var(--space-2); }
+    .journey[data-shelf] .journey__entry h2 { font-size: 38px; }
     /* Stack and milestones do not fit one screen: they stay for assistive technology only. */
-    .journey[data-cascade] .journey__stack,
-    .journey[data-cascade] .journey__milestones {
+    .journey[data-shelf] .journey__stack,
+    .journey[data-shelf] .journey__milestones {
       position: absolute;
       width: 1px;
       height: 1px;

@@ -22,3 +22,5 @@ Blocked by: 02
 - [ ] `pnpm check` passes.
 
 ## Comments
+
+**2026-12-03, agent:** `.scratch/journey-shelf/spec.md` replaces the Cascade with the Shelf and the Marquee, and Journey loses its scroll steps. If this ticket is built after that one, read "the last Case's step" as the end of Journey's one screen, "the Details card, then the Cascade" as the Marquee and the button, then the Shelf, and "the last Case active" as the Active Case unchanged.

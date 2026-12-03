@@ -1,4 +1,4 @@
-// Case model: the Case modelled in Blender, loaded from its GLB. It gives the Cascade scene
+// Case model: the Case modelled in Blender, loaded from its GLB. It gives the Shelf scene
 // the Case's parts, each a geometry already in its place in the closed Case, the name of the
 // material it is made of, where it is drawn and whether it turns with the lid. The materials
 // themselves are the scene's.
@@ -22,9 +22,9 @@ export interface CasePart {
   material: CaseMaterial;
   /**
    * Which Cases draw the part. The interior (the detailed tray, the hub and the Disc) is only
-   * the Held Case's; a Case in the Cascade draws a plain tray in its place.
+   * the Held Case's; a Case on the Shelf draws a plain tray in its place.
    */
-  drawnIn: 'every' | 'cascade' | 'held';
+  drawnIn: 'every' | 'shelf' | 'held';
   /** Whether the part turns about the hinge with the lid. */
   hinged: boolean;
 }
@@ -60,7 +60,7 @@ export async function loadCaseModel(): Promise<CaseModel> {
     parts.push({
       geometry: object.geometry.clone().applyMatrix4(object.matrixWorld),
       material: object.material.name,
-      drawnIn: under(INTERIOR) ? 'held' : under([PLAIN_TRAY]) ? 'cascade' : 'every',
+      drawnIn: under(INTERIOR) ? 'held' : under([PLAIN_TRAY]) ? 'shelf' : 'every',
       hinged: under([HINGE]),
     });
   });

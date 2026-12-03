@@ -80,11 +80,11 @@ html[data-passage] #journey [data-stage] {
   --to: var(--passage-journey-to);
   opacity: calc(var(--t) * var(--t));
 }
-/* The Cascade's stage is also held at the top of the screen while the section comes up from below,
-   as if pinned already, and grows from the back towards its own size. At the end of the Passage
+/* The Shelf's stage is also held at the top of the screen while the section comes up from below,
+   as if in place already, and grows from the back towards its own size. At the end of the Passage
    the shift is nothing and the stage is as it always is. The flat list only fades: it is long and
    is read as it scrolls, so it comes up as it always has. */
-html[data-passage] #journey[data-cascade] [data-stage] {
+html[data-passage] #journey[data-shelf] [data-stage] {
   translate: 0 calc((1 - var(--passage-intro, 0)) * -100svh);
   scale: calc(var(--passage-journey-scale) + (1 - var(--passage-journey-scale)) * var(--t));
 }
@@ -104,16 +104,16 @@ html[data-passage]:not([data-passage='journey']) #journey {
 /* The Details card's parts wipe in the first time Journey has arrived, staggered, on their own
    clock. Until then they are wiped out, so they do not come in with the sheet. Afterwards they are
    simply there, and only the Passage plays. */
-html[data-passage] #journey[data-cascade]:not([data-wiped]) [data-wipe] {
+html[data-passage] #journey[data-shelf]:not([data-wiped]) [data-wipe] {
   clip-path: inset(0 100% 0 0);
 }
-html[data-passage] #journey[data-cascade][data-wiped] [data-wipe] {
+html[data-passage] #journey[data-shelf][data-wiped] [data-wipe] {
   animation: sp-wipe-in var(--sp-dur) var(--sp-ease) backwards;
   animation-delay: calc(var(--i) * var(--sp-stagger));
 }
 /* On a narrow screen the stack and the milestones are kept for assistive technology only. */
 @media (max-width: 767px) {
-  html[data-passage] #journey[data-cascade] :is(.journey__stack, .journey__milestones)[data-wipe] {
+  html[data-passage] #journey[data-shelf] :is(.journey__stack, .journey__milestones)[data-wipe] {
     animation: none;
   }
 }

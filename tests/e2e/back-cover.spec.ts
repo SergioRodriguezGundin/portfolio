@@ -12,7 +12,7 @@ const NIGHT = [1, 3, 0];
 const PAPER = [238, 241, 233];
 const FANSHIP = [56, 91, 143];
 
-/** Composes a project's sheet in the page, as Journey does for the Cascade, and keeps it for the reads below. */
+/** Composes a project's sheet in the page, as Journey does for the Shelf, and keeps it for the reads below. */
 async function compose(page: Page, name: string, colour: string) {
   await page.goto('/');
   await page.evaluate(

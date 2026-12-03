@@ -6,7 +6,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 const introOf = (page: Page) => page.getByRole('region', { name: 'Intro' });
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
 const nameHeading = (page: Page) => page.getByRole('heading', { level: 1 });
-/** The 3D scene's canvas: the Cascade has upgraded once it is there. */
+/** The 3D scene's canvas: the Shelf has upgraded once it is there. */
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
 
 /** Scrolls to a point of the Passage, 0 its start and 1 its end, and lets a frame pass. */
@@ -97,11 +97,11 @@ test.describe('with no reduced-motion preference', () => {
     // The Details card's button does nothing either.
     await journeyOf(page).locator('[data-action]').evaluate((el: HTMLElement) => el.focus({ preventScroll: true }));
     await page.keyboard.press('Enter');
-    // And the arrow keys do not move the Cascade.
+    // And the arrow keys do not move the Active Case.
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(700);
 
-    await expect(scene).toHaveAttribute('data-case', 'cascade');
+    await expect(scene).toHaveAttribute('data-case', 'shelf');
     expect(await page.evaluate(() => scrollY)).toBe(before);
     await expect(journeyOf(page).locator('article[aria-current="true"]').getByRole('heading')).toHaveText('Fanship');
   });

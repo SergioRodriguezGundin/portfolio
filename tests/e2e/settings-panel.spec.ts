@@ -7,9 +7,8 @@ const ASKED_FOR = '/?settings';
 // The groups and their settings, as the spec's scene settings list them.
 const groups = {
   camera: ['posX', 'posY', 'dolly', 'fov'],
-  case: ['yaw', 'roll', 'size'],
-  cascade: ['right', 'rise', 'depth'],
-  parallax: ['pushX', 'pushY', 'float'],
+  case: ['size'],
+  shelf: ['spacing', 'gap', 'fill', 'turnTime'],
   // The Held Case: where it stands closed, how it lies open, how far it tilts, and its times.
   held: [
     'x', 'y', 'z', 'heldSize', 'openSize', 'openFill', 'openShift', 'tiltLimit',
@@ -18,15 +17,19 @@ const groups = {
 };
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
-const panelOf = (page: Page) => page.getByRole('complementary', { name: 'Cascade settings' });
+const panelOf = (page: Page) => page.getByRole('complementary', { name: 'Shelf settings' });
 const toggleOf = (page: Page) => panelOf(page).getByRole('button', { name: 'settings' });
 const upgraded = (page: Page) =>
   expect(journeyOf(page).locator('canvas[aria-hidden="true"]')).toBeAttached({ timeout: 20_000 });
+/** Brings Journey's top to the top of the screen, past its Passage, where the panel takes the pointer. */
+const toJourney = (page: Page) =>
+  page.evaluate(() => document.querySelector('#journey')!.scrollIntoView({ behavior: 'instant' }));
 
 /** Opens the page with the panel asked for, and the panel itself where it starts collapsed. */
 async function openPanel(page: Page) {
   await page.goto(ASKED_FOR);
   await upgraded(page);
+  await toJourney(page);
   await expect(toggleOf(page)).toBeVisible({ timeout: 20_000 });
   if ((await toggleOf(page).getAttribute('aria-expanded')) === 'false') await toggleOf(page).click();
 }
@@ -56,6 +59,7 @@ test('the panel starts open on a wide screen and collapsed on a narrow one, and 
 }) => {
   await page.goto(ASKED_FOR);
   await upgraded(page);
+  await toJourney(page);
   const sliders = panelOf(page).getByRole('slider');
   await expect(toggleOf(page)).toHaveAttribute('aria-expanded', String(!isMobile), { timeout: 20_000 });
   await expect(sliders.first()).toBeVisible({ visible: !isMobile });
@@ -102,60 +106,55 @@ test('the panel says which viewport\x27s set it is editing and shows each curren
 
 test('moving a slider changes its value, and reset returns the set to the values in the code', async ({ page }) => {
   await openPanel(page);
-  const coded = { fov: await shown(page, 'fov').textContent(), rise: await shown(page, 'rise').textContent() };
+  const coded = { fov: await shown(page, 'fov').textContent(), gap: await shown(page, 'gap').textContent() };
   // Neither is a starting value on either viewport.
   await slider(page, 'fov').fill('70');
-  await slider(page, 'rise').fill('0.5');
+  await slider(page, 'gap').fill('0.5');
   await expect(shown(page, 'fov')).toHaveText('70');
-  await expect(shown(page, 'rise')).toHaveText('0.5');
+  await expect(shown(page, 'gap')).toHaveText('0.5');
 
   await panelOf(page).getByRole('button', { name: 'reset' }).click();
   await expect(shown(page, 'fov')).toHaveText(coded.fov!);
-  await expect(shown(page, 'rise')).toHaveText(coded.rise!);
+  await expect(shown(page, 'gap')).toHaveText(coded.gap!);
   await expect(slider(page, 'fov')).toHaveValue(coded.fov!);
 });
 
-test('moving a slider changes the Cascade at once', async ({ page, isMobile }) => {
-  // A point where a Case behind the first one shows, as in the Cascade's own click test.
-  const behind = isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 };
-  const { width, height } = page.viewportSize()!;
-  const heading = journeyOf(page).locator('article[aria-current="true"]').getByRole('heading');
+test('moving a slider changes the Shelf at once', async ({ page }) => {
+  const canvas = journeyOf(page).locator('canvas[aria-hidden="true"]');
+  /** Where the Cases stand, once the scene has drawn them after `before`. */
+  const boxesAfter = async (before: string) => {
+    await expect(canvas).not.toHaveAttribute('data-shelf-boxes', before);
+    return (await canvas.getAttribute('data-shelf-boxes'))!;
+  };
   await openPanel(page);
-  // The stage pinned at the top of the screen, so the point is where the Cascade's test read it.
-  await page.evaluate(() => document.querySelector('#journey')!.scrollIntoView());
-  await expect(heading).toHaveText('Fanship');
+  await expect(canvas).toHaveAttribute('data-shelf-boxes', /\d/);
+  const coded = (await canvas.getAttribute('data-shelf-boxes'))!;
 
-  // With the Cascade running off to the right, no Case is left under that point: a click there moves nothing.
-  await slider(page, 'right').fill('2');
-  await toggleOf(page).click();
-  await page.waitForTimeout(500);
-  await page.mouse.click(width * behind.x, height * behind.y);
-  await page.waitForTimeout(700);
-  await expect(heading).toHaveText('Fanship');
-
-  // Back at the values in the code, the same click brings that Case to the front.
-  await toggleOf(page).click();
+  // A smaller share of the stage draws the row smaller, and reset brings it back.
+  await slider(page, 'fill').fill('0.3');
+  await boxesAfter(coded);
   await panelOf(page).getByRole('button', { name: 'reset' }).click();
-  await toggleOf(page).click();
-  await page.waitForTimeout(500);
-  await page.mouse.click(width * behind.x, height * behind.y);
-  await expect(heading).not.toHaveText('Fanship');
+  await expect(canvas).toHaveAttribute('data-shelf-boxes', coded);
 });
 
 test.describe('with a Case held', () => {
   // As the Held Case's own tests have them.
   const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
-  const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
+  const expectCase = (page: Page, state: 'shelf' | 'held' | 'open') =>
     expect(sceneCanvas(page)).toHaveAttribute('data-case', state, { timeout: 30_000 });
-  /** A point on the Active Case, in the Cascade and held, as a fraction of the viewport. */
-  const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 });
-  async function clickCase(page: Page, isMobile: boolean) {
-    const { width, height } = page.viewportSize()!;
-    await page.mouse.click(width * onActive(isMobile).x, height * onActive(isMobile).y);
+  /**
+   * A click in the middle of the Held Case, or with none, of the last Case on the Shelf, clear of
+   * the panel: the pointer makes it active on its way, and the click picks it up.
+   */
+  async function clickCase(page: Page) {
+    const canvas = sceneCanvas(page);
+    const said = (await canvas.getAttribute('data-case-box')) ?? (await canvas.getAttribute('data-shelf-boxes'))!.split(',').at(-1)!;
+    const [left, top, right, bottom] = said.trim().split(' ').map(Number);
+    await page.mouse.click((left + right) / 2, (top + bottom) / 2);
   }
   type Box = { left: number; top: number; right: number; bottom: number };
   /**
-   * The box around the Case that is out of the Cascade, lid and tray, once it has stopped moving.
+   * The box around the Case that is off the Shelf, lid and tray, once it has stopped moving.
    * After a change, `from` is the box it had before: the next frame may not be drawn yet.
    */
   async function restingBox(page: Page, from?: Box) {
@@ -178,8 +177,8 @@ test.describe('with a Case held', () => {
     return box;
   }
   /**
-   * A press of the mouse in the middle of one of the panel's buttons. With a Case out of the
-   * Cascade the scene, drawn in software, keeps the page busy, and Playwright's own click waits
+   * A press of the mouse in the middle of one of the panel's buttons. With a Case off the
+   * Shelf the scene, drawn in software, keeps the page busy, and Playwright's own click waits
    * many seconds for the button to hold still.
    */
   async function press(page: Page, button: Locator) {
@@ -195,14 +194,14 @@ test.describe('with a Case held', () => {
     await expect(toggleOf(page)).toHaveAttribute('aria-expanded', String(show));
   }
 
-  test.beforeEach(async ({ page, isMobile }) => {
+  test.beforeEach(async ({ page }) => {
     await page.goto(ASKED_FOR);
     await upgraded(page);
     await expect(toggleOf(page)).toBeVisible({ timeout: 20_000 });
-    await page.evaluate(() => document.querySelector('#journey')!.scrollIntoView());
+    await toJourney(page);
     // The scene draws only what it has been seen to show.
     await page.waitForTimeout(500);
-    await clickCase(page, !!isMobile);
+    await clickCase(page);
     await expectCase(page, 'held');
     await page.waitForTimeout(900);
   });
@@ -230,7 +229,7 @@ test.describe('with a Case held', () => {
     expect(moved.top).toBeGreaterThan(before.top + 20);
 
     // Further from the camera, it is drawn smaller.
-    await slider(page, 'z').fill('-0.5');
+    await slider(page, 'z').fill('-3');
     const further = await restingBox(page, moved);
     expect(further.right - further.left).toBeLessThan((moved.right - moved.left) * 0.85);
     await expectCase(page, 'held');
@@ -252,7 +251,7 @@ test.describe('with a Case held', () => {
     await expectCase(page, 'held');
   });
 
-  test('the time to open follows its slider', async ({ page, isMobile }) => {
+  test('the time to open follows its slider', async ({ page }) => {
     await showSliders(page, true);
     // Longer than the opening takes with the values in the code, by seconds.
     await slider(page, 'openTime').fill('6');
@@ -267,7 +266,7 @@ test.describe('with a Case held', () => {
         if (canvas.dataset.case === 'open' && times.length === 1) times.push(performance.now());
       }).observe(canvas, { attributes: true, attributeFilter: ['data-case'] });
     });
-    await clickCase(page, !!isMobile);
+    await clickCase(page);
     await expectCase(page, 'open');
     const [clicked, opened] = await page.evaluate(() => (window as unknown as { opening: number[] }).opening);
     // The first frame after the click counts the time since the frame before it, and drawn in
@@ -276,8 +275,8 @@ test.describe('with a Case held', () => {
   });
 
   test.describe('and open', () => {
-    test.beforeEach(async ({ page, isMobile }) => {
-      await clickCase(page, !!isMobile);
+    test.beforeEach(async ({ page }) => {
+      await clickCase(page);
       await expectCase(page, 'open');
     });
 
