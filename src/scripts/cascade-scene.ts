@@ -107,8 +107,8 @@ const AT_THE_FRONT = 0.02;
 // How much of the Cascade the veil hides.
 const VEIL_OPACITY = 0.82;
 // The Cascade and the veil are drawn first, and the Case that is out of the Cascade over them,
-// from this layer. Glass shows only what is drawn with it, so that Case's glass shows paper
-// where it would show the Cascade without its veil.
+// from this layer. Glass shows only what is drawn with it and is clear over the rest, so
+// through that Case's glass the Cascade is seen as it was drawn, under its veil.
 const HELD_LAYER = 1;
 
 /** A studio to reflect: dark walls with thin slanted light bars, so flat glass shows bars that move as the Case moves. */
@@ -138,6 +138,48 @@ function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
   pmrem.dispose();
   studio.dispose();
   return environment;
+}
+
+/**
+ * Has physical glass show the page where nothing of the scene is behind it, with its
+ * reflections over it. Left alone, three.js fills that part of the picture the glass reads from
+ * with half-clear white, and the glass, drawn solid, comes out white: a white edge round every
+ * Case. Here the white is taken back out of what the glass reads, and the glass is as clear
+ * there as the picture is empty.
+ */
+function seeThroughToThePage(glass: THREE.MeshPhysicalMaterial) {
+  glass.onBeforeCompile = (shader) => {
+    const within = (chunk: string, from: string, to: string) => {
+      if (!chunk.includes(from)) throw new Error('Cascade scene: three.js draws transmission another way now');
+      return chunk.replace(from, to);
+    };
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <transmission_pars_fragment>',
+        // The picture is cleared to white at half alpha, premultiplied: an empty texel reads
+        // 0.5 in every channel, a solid one has alpha 1, and in between `1 - alpha` is the white.
+        within(
+          THREE.ShaderChunk.transmission_pars_fragment,
+          'vec3 attenuatedColor = transmittance * transmittedLight.rgb;',
+          'vec3 attenuatedColor = transmittance * max( transmittedLight.rgb - ( 1.0 - transmittedLight.a ), 0.0 );',
+        ),
+      )
+      .replace(
+        '#include <transmission_fragment>',
+        within(
+          THREE.ShaderChunk.transmission_fragment,
+          'material.transmissionAlpha = mix( material.transmissionAlpha, transmitted.a, material.transmission );',
+          'material.transmissionAlpha = mix( material.transmissionAlpha, saturate( 2.0 * transmitted.a - 1.0 ), material.transmission );',
+        ),
+      )
+      // What shows through is already weighted by how solid it is, and the reflections are to
+      // stay whole over the page, so the colour is not multiplied by the alpha again. A
+      // reflection brighter than the alpha raises it, so the pixel stays a colour the page can take.
+      .replace(
+        '#include <premultiplied_alpha_fragment>',
+        'gl_FragColor.a = min( 1.0, max( gl_FragColor.a, max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) ) ) );',
+      );
+  };
 }
 
 /** Throws if the browser cannot draw 3D. */
@@ -188,7 +230,11 @@ export function createCascadeScene(
     // The brightness only applies to an environment the material is given itself.
     envMap: scene.environment,
     envMapIntensity: GLASS_STUDIO_BRIGHTNESS,
+    // Clear where there is nothing behind it: see `seeThroughToThePage`.
+    transparent: true,
+    premultipliedAlpha: true,
   });
+  seeThroughToThePage(glass);
   // The fallback where the Cascade is not smooth with physical glass: glass that draws only
   // its reflections, added on top of what is behind it. It costs no second pass.
   const reflections = new THREE.MeshPhysicalMaterial({

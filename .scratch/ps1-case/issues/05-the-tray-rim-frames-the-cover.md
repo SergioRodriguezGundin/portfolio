@@ -41,3 +41,15 @@ Screenshots at 1280 x 800, physical glass, in `.scratch/ps1-case/screenshots/`: 
 What is still white: the lid's own walls, 1.2 mm of glass seen edge on around the black frame, and the frame's four notches. Nothing black can go under the walls, since they are the outside of the Case and turn with the lid. They are drawn pure white rather than as clear glass over the page because the physical glass has nothing opaque to show there; that is the scene's glass, not the model, and was so before this ticket.
 
 `pnpm check` not run here; CI runs it on the PR.
+
+**2026-12-04, agent, later.** The white edge is gone; Sergio asked for it in the same PR.
+
+Why it was white: with a see-through canvas, three.js r187 clears the picture that physical glass reads from to white at half alpha, and the glass was drawn solid. So wherever a Case's glass had nothing of the scene behind it (the lid's walls, the back shell's walls, the rim's notches) it came out white.
+
+The glass material in `cascade-scene.ts` now takes that white back out of what it reads and is as clear there as the picture is empty, so the page shows through it with the reflections over it (`seeThroughToThePage`). It patches two of three.js's shader chunks and throws if the lines it replaces are gone, so an upgrade of three.js that changes them fails loudly instead of bringing the white back. The fallback glass is untouched.
+
+It also changes what the Held Case's glass shows where none of that Case is behind it: the Cascade under its Veil, as drawn, instead of white.
+
+Screenshots replaced with the corrected glass: `12-tray-rim-cascade-after.png`, `13-tray-rim-open-after.png`, `14-tray-rim-held-turned-after.png`. The bright strip still seen down the left edge of a Case is the back shell's wall reflecting one of the studio's light bars.
+
+No console errors on the page. `pnpm check` again left to CI.
