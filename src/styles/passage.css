@@ -2,8 +2,8 @@
    by layers and fades away, while Journey arrives from the back as one sheet.
 
    `passage.ts` turns it on (`data-passage` on the root, only without a reduced-motion preference)
-   and writes how far through it the page is into `--passage-intro`: 0 at its start, 1 at its end.
-   Everything else is here. Without the attribute, none of it applies and the page is as it was. */
+   and says there where the page is. Everything else is here. Without the attribute, none of it
+   applies and the page is as it was. */
 
 /* The values, tuned by eye. Each part of the Passage runs over its own stretch of it, `from` and
    `to` as fractions of the whole. Intro's layers end at `grow` times their size; Journey starts at
@@ -25,6 +25,11 @@
   --passage-journey-from: 0.45;
   --passage-journey-to: 1;
   --passage-journey-scale: 0.55;
+
+  /* How much scroll the Passage takes: Intro's height. */
+  --passage-length: 100svh;
+  /* The easing whose output is its input squared: slow at first, faster towards the end. */
+  --passage-squared: cubic-bezier(0.3333, 0, 0.6667, 0.3333);
 }
 
 /* On a narrow screen, the same Passage with less scale. */
@@ -46,18 +51,19 @@ html[data-passage] #intro {
   z-index: 1;
 }
 
-/* Each part's own progress, `--t`, from 0 to 1 over its stretch of the Passage. */
-html[data-passage] #intro [data-layer],
-html[data-passage] #journey [data-stage] {
-  --t: clamp(0, (var(--passage-intro, 0) - var(--from)) / (var(--to) - var(--from)), 1);
+/* Journey's stage is pinned from the start of the Passage, not only once the section has come up:
+   it starts one Passage above its section, under Intro, and the browser holds it at the top of the
+   screen from there on. So nothing has to hold it in place as the page scrolls. The section itself
+   stays where it is, and so does a link to it. `flow-root` keeps the stage's margin its own. The
+   flat list is long and is read as it scrolls, so it comes up as it always has. */
+html[data-passage] #journey[data-cascade] {
+  display: flow-root;
+}
+html[data-passage] #journey[data-cascade] [data-stage] {
+  margin-top: calc(-1 * var(--passage-length));
 }
 
-/* Each Intro layer grows as it goes, faster towards the end, and fades. Scale, not transform, so
-   the Portrait keeps its own entrance. */
-html[data-passage] #intro [data-layer] {
-  scale: calc(1 + (var(--grow) - 1) * var(--t) * var(--t));
-  opacity: calc(1 - var(--t));
-}
+/* Each part's stretch of the Passage. */
 html[data-passage] #intro [data-layer='near'] {
   --from: var(--passage-near-from);
   --to: var(--passage-near-to);
@@ -73,25 +79,71 @@ html[data-passage] #intro [data-layer='far'] {
   --to: var(--passage-far-to);
   --grow: var(--passage-far-grow);
 }
-
-/* Journey fades in as it comes. */
 html[data-passage] #journey [data-stage] {
   --from: var(--passage-journey-from);
   --to: var(--passage-journey-to);
-  opacity: calc(var(--t) * var(--t));
 }
-/* The Cascade's stage is also held at the top of the screen while the section comes up from below,
-   as if pinned already, and grows from the back towards its own size. At the end of the Passage
-   the shift is nothing and the stage is as it always is. The flat list only fades: it is long and
-   is read as it scrolls, so it comes up as it always has. */
-html[data-passage] #journey[data-cascade] [data-stage] {
-  translate: 0 calc((1 - var(--passage-intro, 0)) * -100svh);
-  scale: calc(var(--passage-journey-scale) + (1 - var(--passage-journey-scale)) * var(--t));
+
+/* Each Intro layer grows as it goes, faster towards the end, and fades. Journey fades in as it
+   comes, and the Cascade's stage grows from the back towards its own size.
+
+   Where the browser can, the page's scroll position drives all of it by itself, as animations on
+   the scroll's own timeline: every frame shows exactly where the scroll is, however busy the
+   scripts are. Each part's animations run over its stretch, and hold their ends outside it. */
+@keyframes passage-grow {
+  to { scale: var(--grow); }
 }
-html[data-passage='journey'] #journey [data-stage] {
-  translate: none;
-  scale: none;
-  opacity: 1;
+@keyframes passage-leave {
+  to { opacity: 0; }
+}
+@keyframes passage-appear {
+  from { opacity: 0; }
+}
+@keyframes passage-approach {
+  from { scale: var(--passage-journey-scale); }
+}
+@supports (animation-timeline: scroll()) {
+  /* Scale, not transform, so the Portrait keeps its own entrance. */
+  html[data-passage] #intro [data-layer] {
+    animation: passage-grow var(--passage-squared) both, passage-leave linear both;
+  }
+  html[data-passage] #journey [data-stage] {
+    animation: passage-appear var(--passage-squared) both;
+  }
+  html[data-passage] #journey[data-cascade] [data-stage] {
+    animation: passage-appear var(--passage-squared) both, passage-approach linear both;
+  }
+  /* After each `animation`, and as specific, or it would reset them. */
+  html[data-passage] #intro [data-layer],
+  html[data-passage] #journey [data-stage],
+  html[data-passage] #journey[data-cascade] [data-stage] {
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--from) * var(--passage-length)) calc(var(--to) * var(--passage-length));
+  }
+}
+
+/* Elsewhere `passage.ts` writes how far through the Passage the page is into `--passage-intro`, 0
+   at its start and 1 at its end, on every scroll, and the same values are worked out from it:
+   `--t` is each part's own progress, from 0 to 1 over its stretch. */
+@supports not (animation-timeline: scroll()) {
+  html[data-passage] #intro [data-layer],
+  html[data-passage] #journey [data-stage] {
+    --t: clamp(0, (var(--passage-intro, 0) - var(--from)) / (var(--to) - var(--from)), 1);
+  }
+  html[data-passage] #intro [data-layer] {
+    scale: calc(1 + (var(--grow) - 1) * var(--t) * var(--t));
+    opacity: calc(1 - var(--t));
+  }
+  html[data-passage] #journey [data-stage] {
+    opacity: calc(var(--t) * var(--t));
+  }
+  html[data-passage] #journey[data-cascade] [data-stage] {
+    scale: calc(var(--passage-journey-scale) + (1 - var(--passage-journey-scale)) * var(--t));
+  }
+  html[data-passage='journey'] #journey [data-stage] {
+    scale: none;
+    opacity: 1;
+  }
 }
 
 /* Journey takes the pointer only once it has arrived, and Intro only before the Passage. */
