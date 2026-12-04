@@ -2,6 +2,8 @@
 // palette colours, dense at the centre and sparse at the edge, and the dots thin out again as
 // the trail cools. The plain <img> stays underneath as the fallback and for a11y.
 
+import { settle } from './loading';
+
 const DOT = 4; // dot size in CSS px: half a step of the design system's 8px pixel pitch
 const FIELD_CELL = 8; // resolution of the heat field in CSS px; the shader reads it smoothed
 const RADIUS = 0.1; // radius of one stamp of heat, as a share of the portrait's width
@@ -195,10 +197,14 @@ async function mount(root: HTMLElement) {
   root.dataset.portrait = 'ready'; // the canvas now stands in for the <img>
 }
 
-// With reduced motion there is no trail: the <img> stays.
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.querySelectorAll<HTMLElement>('[data-portrait]').forEach((root) => void mount(root));
-}
+// With reduced motion there is no trail: the <img> stays. Either way the Loading screen waits
+// until the Portrait can be shown, or cannot be.
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const here = () => settle('portrait');
+document.querySelectorAll<HTMLElement>('[data-portrait]').forEach((root) => {
+  const shown = still ? Promise.resolve(root.querySelector('img')?.decode()) : mount(root);
+  void shown.then(here, here);
+});
 
 // A module, so its names stay out of the other scripts' scope.
 export {};

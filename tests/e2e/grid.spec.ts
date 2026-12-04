@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './opened';
 import { silhouetteAt } from '../../src/scripts/ribbon-silhouette';
 
 const CELL = 8;

@@ -6,6 +6,7 @@
 // behind every section. Otherwise it stays in Intro, scrolls away with it, and shows the Ribbon
 // as one still frame with no Pointer halo.
 
+import { settle } from './loading';
 import { silhouetteAt } from './ribbon-silhouette';
 
 const CELL = 8; // the design system's pixel pitch
@@ -76,7 +77,7 @@ function ribbonAt(column: ReturnType<typeof ribbonColumn>, s: number) {
 
 function mount(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return settle('grid'); // it will not be drawn: the Loading screen does not wait for it
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!still) {
@@ -210,6 +211,7 @@ function mount(canvas: HTMLCanvasElement) {
       }
     }
     canvas.dataset.grid = 'ready';
+    settle('grid');
   };
 
   if (still) {

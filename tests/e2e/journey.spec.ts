@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator } from './opened';
 
 // Most recent first. The literals are what Sergio confirmed, not read from the content.
 // `colour` is the project's third-party brand colour, as the Cover's fill is read back.

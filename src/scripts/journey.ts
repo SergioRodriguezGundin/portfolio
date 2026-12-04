@@ -8,6 +8,7 @@
 
 import { cascadeSettings } from './cascade-settings';
 import { composeCover } from './cover';
+import { settle } from './loading';
 
 /**
  * A press that travels further than this, in pixels, is a drag; a shorter one is a click. On the
@@ -52,6 +53,8 @@ async function mount(section: HTMLElement) {
       canvas.dataset.cover = 'ready';
     }),
   );
+  const covered = () => settle('covers');
+  void composed.then(covered, covered);
 
   const stage = section.querySelector<HTMLElement>('[data-stage]');
   const counter = section.querySelector<HTMLElement>('[data-counter]');
@@ -66,7 +69,12 @@ async function mount(section: HTMLElement) {
   try {
     const [{ createCascadeScene }, model, prints] = await Promise.all([
       import('./cascade-scene'),
-      import('./case-model').then(({ loadCaseModel }) => loadCaseModel()),
+      import('./case-model')
+        .then(({ loadCaseModel }) => loadCaseModel())
+        .then((model) => {
+          settle('case model');
+          return model;
+        }),
       // The sheet at the back of each Case is composed only here: the list never shows it.
       import('./back-cover').then(({ composeBackCover }) =>
         Promise.all(
@@ -242,5 +250,8 @@ async function mount(section: HTMLElement) {
   }
 }
 
+// Once the section has upgraded, or has settled for the list, the Loading screen stops waiting for the Cascade.
+const done = () => settle('case model', 'cascade');
 const journey = document.querySelector<HTMLElement>('#journey');
-if (journey) void mount(journey);
+if (journey) void mount(journey).finally(done);
+else settle('covers', 'case model', 'cascade');

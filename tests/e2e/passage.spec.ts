@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './opened';
 
 // The Passage from Intro to Journey: the screen of scroll that ends with Journey's top at the top
 // of the screen. No test here fixes a scale or an opacity: those are tuned by eye.

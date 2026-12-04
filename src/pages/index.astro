@@ -3,13 +3,18 @@ import ConnectBubble from '@components/ConnectBubble.astro';
 import Intro from '@components/Intro.astro';
 import Journey from '@components/Journey.astro';
 import Layout from '@layouts/Layout.astro';
+import LoadingScreen from '@components/LoadingScreen.astro';
 import '@styles/passage.css';
+// The display typeface is asked for first: the Loading screen's percentage is set in it.
+import displayType from '@fontsource/audiowide/files/audiowide-latin-400-normal.woff2?url';
 ---
 
 <Layout
   title="Hi! I'm Sergio. I'm a software developer from Spain."
   description='This is the mockup of the home page of my portfolio.'
 >
+  <link slot='head' rel='preload' as='font' type='font/woff2' href={displayType} crossorigin />
+  <LoadingScreen />
   <main>
     <Intro />
     <Journey />

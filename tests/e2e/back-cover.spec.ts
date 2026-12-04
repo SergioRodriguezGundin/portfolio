@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './opened';
 
 // The printed sheet at the back of a Case: the right Spine, the Back cover and the left Spine,
 // side by side as they are seen from behind. Each Spine is 13 mm of the sheet's 165.6.
