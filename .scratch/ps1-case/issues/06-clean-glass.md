@@ -44,3 +44,9 @@ Not as the reference: the sheen reaches about the middle of the Cover with the c
 Screenshots at 1280 x 800 in `.scratch/ps1-case/screenshots/`, 2x unless named: `15-clean-glass-cascade-rest.png`, `-rest-1x.png` and `-tilted.png`, `16-clean-glass-held-turned.png` and `-open.png`, `17-clean-glass-fallback-tilted.png`. Before: `12-tray-rim-cascade-after.png` and `14-tray-rim-held-turned-after.png`.
 
 Checked in desktop Chrome only, with no errors on the page. The 15 % and the eighth of the width were judged by eye, not measured. `pnpm check` left to CI.
+
+**2026-12-04, agent, later still.** Sergio saw the cost of the bright wall: with the Cascade tilted to show a left Spine, the side wall of Glass turned white and read as a sheet standing off the black plastic, with the Spine lost behind it. In the model that wall's outer face is 1.8 mm outside the black plastic's (by the pieces' bounding boxes), so a wall gone opaque is seen apart from it.
+
+The bright wall is gone from `glassStudio`: the half behind the Cases is dark like the rest, and the three strips stay. The Spine is read through the wall again and the wall is not seen apart from the black. The model was not touched; thinning that wall was the next thing to try and was not needed.
+
+`18-spine-wall-before.png`, `-after.png` and `-after-1x.png`: the Cascade tilted with the cursor at the right edge. Screenshots 15 to 17 were taken with the bright wall and were not taken again; what changes in them is only walls of Glass seen edge on. The fallback glass and the Held Case turned to its Spine were not looked at again after this change.

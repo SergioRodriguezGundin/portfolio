@@ -161,17 +161,13 @@ function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
  * The studio the glass reflects, laid out by where a Case looks. The half behind the camera is
  * what a face turned to the camera reflects: dark, with a few narrow strips of dim light, so a
  * Cover is clean and one sheen comes over it as its Case moves. The half behind the Cases is
- * what a wall of glass seen edge on reflects: a bright wall, so the glass is read by its edges.
+ * what a wall of glass seen edge on reflects, and it is dark all over: a bright wall there
+ * turns that wall of glass white, which hides the Spine behind it and parts it from the Case.
  */
 function glassStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
   return environmentFrom(renderer, (ctx, width, height) => {
     ctx.fillStyle = STUDIO_DARK;
     ctx.fillRect(0, 0, width, height);
-    // Behind the Cases, short of either side: the tilt can turn a Cover's far edge that way.
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0.02 * width, 0, 0.42 * width, height);
-    ctx.fillStyle = STUDIO_DARK;
-    for (const [at, wide] of [[90, 36], [250, 70], [430, 24], [560, 50], [730, 30]]) ctx.fillRect(at, 0, wide, height);
     // The strips, soft at their edges and a little off the vertical.
     const grey = Math.round(255 * SHEEN_LIGHT ** (1 / 2.2));
     const wide = SHEEN_WIDTH * width;
