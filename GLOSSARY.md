@@ -42,6 +42,10 @@ _Avoid_: cursor effect, hover effect, glow, trail
 The shape on the screen that the Ribbon never leaves, however it moves. It stretches to the proportions of each screen.
 _Avoid_: mask, bounds, path
 
+**Loading screen**:
+The screen that covers the whole page from the moment it opens until everything the page needs has arrived, showing how much of it has, as a percentage. A stream of the Grid's squares crosses it from left to right with the percentage riding its head, and it leaves wiped away in the same direction. It is not a section: once it leaves, Intro makes its entrance and the loading screen does not come back.
+_Avoid_: loader, splash, preloader
+
 **Intro**:
 The first section: who he is.
 

@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from './opened';
 
 // The tests run against the dev server, where the settings panel exists but only appears
 // when the address asks for it. A production build does not carry it at all.
