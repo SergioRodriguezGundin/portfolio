@@ -80,9 +80,18 @@ const FLOAT_OFFSET = 1.3;
 // The Case's clear plastic: polystyrene, 1.2 mm thick, in scene units.
 const GLASS_IOR = 1.58;
 const GLASS_THICKNESS = 0.012;
-// The studio's light bars are brighter than paper, as a real softbox is. The environment
-// image tops out at white, so the glass reflects it this many times brighter.
+// The studio's lights are brighter than paper, as a real softbox is. The picture of the studio
+// tops out at white, so the glass reflects it this many times brighter.
 const GLASS_STUDIO_BRIGHTNESS = 2.5;
+const STUDIO_DARK = '#0b0c0d';
+// The strips of light that make the sheen on a Cover: where each is across the picture of the
+// glass's studio, how wide, and how bright against white. The Active Case's Cover reflects
+// 0.53 to 0.60 of the way across at rest in the Cascade, and the cursor's tilt moves that by
+// 0.035 either way: the first two strips stand just outside it, one on each side. The Held
+// Case's reflects 0.72 to 0.80 at rest, and turned it sweeps past all three.
+const SHEENS = [0.515, 0.625, 0.86];
+const SHEEN_WIDTH = 0.01;
+const SHEEN_LIGHT = 0.4;
 // Whether the Cascade is smooth with physical glass is judged on the device, while the Cascade
 // moves, by the median time of this many frames in a row. Longer than this many milliseconds
 // is not smooth: on a 60 Hz screen, half the frames or more are missing their turn.
@@ -107,37 +116,123 @@ const AT_THE_FRONT = 0.02;
 // How much of the Cascade the veil hides.
 const VEIL_OPACITY = 0.82;
 // The Cascade and the veil are drawn first, and the Case that is out of the Cascade over them,
-// from this layer. Glass shows only what is drawn with it, so that Case's glass shows paper
-// where it would show the Cascade without its veil.
+// from this layer. Glass shows only what is drawn with it and is clear over the rest, so
+// through that Case's glass the Cascade is seen as it was drawn, under its veil.
 const HELD_LAYER = 1;
 
-/** A studio to reflect: dark walls with thin slanted light bars, so flat glass shows bars that move as the Case moves. */
-function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
+/** Makes an environment to reflect of a picture of all that is around the scene, painted by `paint`: the way the camera looks is a quarter of the way across it, and behind the camera three quarters. */
+function environmentFrom(
+  renderer: THREE.WebGLRenderer,
+  paint: (ctx: CanvasRenderingContext2D, width: number, height: number) => void,
+): THREE.Texture {
   const canvas = document.createElement('canvas');
   canvas.width = 2048;
   canvas.height = 1024;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#0b0c0d';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#fff';
-  // Thin and close together: one Case only spans a few degrees of the reflection.
-  const widths = [46, 8, 20, 6, 60, 12, 28, 6, 36, 10, 16, 6];
-  const bars = 36;
-  for (let i = 0; i < bars; i++) {
-    ctx.save();
-    ctx.translate((i / bars) * canvas.width + 10, canvas.height / 2);
-    ctx.rotate(i % 3 ? 0.3 : -0.2);
-    ctx.fillRect(0, -360, widths[i % widths.length], 700);
-    ctx.restore();
-  }
-  const studio = new THREE.CanvasTexture(canvas);
-  studio.colorSpace = THREE.SRGBColorSpace;
-  studio.mapping = THREE.EquirectangularReflectionMapping;
+  paint(canvas.getContext('2d')!, canvas.width, canvas.height);
+  const picture = new THREE.CanvasTexture(canvas);
+  picture.colorSpace = THREE.SRGBColorSpace;
+  picture.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromEquirectangular(studio).texture;
+  const environment = pmrem.fromEquirectangular(picture).texture;
   pmrem.dispose();
-  studio.dispose();
+  picture.dispose();
   return environment;
+}
+
+/** The studio the Disc and the black plastic reflect: dark walls with thin slanted light bars all round. */
+function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
+  return environmentFrom(renderer, (ctx, width, height) => {
+    ctx.fillStyle = STUDIO_DARK;
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = '#fff';
+    const widths = [46, 8, 20, 6, 60, 12, 28, 6, 36, 10, 16, 6];
+    const bars = 36;
+    for (let i = 0; i < bars; i++) {
+      ctx.save();
+      ctx.translate((i / bars) * width + 10, height / 2);
+      ctx.rotate(i % 3 ? 0.3 : -0.2);
+      ctx.fillRect(0, -360, widths[i % widths.length], 700);
+      ctx.restore();
+    }
+  });
+}
+
+/**
+ * The studio the glass reflects, laid out by where a Case looks. The half behind the camera is
+ * what a face turned to the camera reflects: dark, with a few narrow strips of dim light, so a
+ * Cover is clean and one sheen comes over it as its Case moves. The half behind the Cases is
+ * what a wall of glass seen edge on reflects, and it is dark all over: a bright wall there
+ * turns that wall of glass white, which hides the Spine behind it and parts it from the Case.
+ */
+function glassStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
+  return environmentFrom(renderer, (ctx, width, height) => {
+    ctx.fillStyle = STUDIO_DARK;
+    ctx.fillRect(0, 0, width, height);
+    // The strips, soft at their edges and a little off the vertical.
+    const grey = Math.round(255 * SHEEN_LIGHT ** (1 / 2.2));
+    const wide = SHEEN_WIDTH * width;
+    const strip = ctx.createLinearGradient(-wide / 2, 0, wide / 2, 0);
+    strip.addColorStop(0, `rgba(${grey}, ${grey}, ${grey}, 0)`);
+    strip.addColorStop(0.35, `rgb(${grey}, ${grey}, ${grey})`);
+    strip.addColorStop(0.65, `rgb(${grey}, ${grey}, ${grey})`);
+    strip.addColorStop(1, `rgba(${grey}, ${grey}, ${grey}, 0)`);
+    ctx.fillStyle = strip;
+    for (const at of SHEENS) {
+      ctx.save();
+      ctx.translate(at * width, height / 2);
+      ctx.rotate(0.15);
+      ctx.fillRect(-wide / 2, -height / 2, wide, height);
+      ctx.restore();
+    }
+  });
+}
+
+/**
+ * Has physical glass show the page where nothing of the scene is behind it, with its
+ * reflections over it. Left alone, three.js fills that part of the picture the glass reads from
+ * with half-clear white, and the glass, drawn solid, comes out white: a white edge round every
+ * Case. Here the white is taken back out of what the glass reads, and the glass is as clear
+ * there as the picture is empty.
+ */
+function seeThroughToThePage(glass: THREE.MeshPhysicalMaterial) {
+  glass.onBeforeCompile = (shader) => {
+    const within = (chunk: string, from: string, to: string) => {
+      if (!chunk.includes(from)) throw new Error('Cascade scene: three.js draws transmission another way now');
+      return chunk.replace(from, to);
+    };
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <transmission_pars_fragment>',
+        // The picture is cleared to white at half alpha, premultiplied: an empty texel reads
+        // 0.5 in every channel, a solid one has alpha 1, and in between `1 - alpha` is the white.
+        within(
+          // three.js reads the picture through a filter that smooths it, for rough glass. This
+          // glass is not rough, and read plainly a Cover behind it is as sharp as it is drawn.
+          within(
+            THREE.ShaderChunk.transmission_pars_fragment,
+            'return textureBicubic( transmissionSamplerMap, fragCoord.xy, lod );',
+            'return textureLod( transmissionSamplerMap, fragCoord.xy, lod );',
+          ),
+          'vec3 attenuatedColor = transmittance * transmittedLight.rgb;',
+          'vec3 attenuatedColor = transmittance * max( transmittedLight.rgb - ( 1.0 - transmittedLight.a ), 0.0 );',
+        ),
+      )
+      .replace(
+        '#include <transmission_fragment>',
+        within(
+          THREE.ShaderChunk.transmission_fragment,
+          'material.transmissionAlpha = mix( material.transmissionAlpha, transmitted.a, material.transmission );',
+          'material.transmissionAlpha = mix( material.transmissionAlpha, saturate( 2.0 * transmitted.a - 1.0 ), material.transmission );',
+        ),
+      )
+      // What shows through is already weighted by how solid it is, and the reflections are to
+      // stay whole over the page, so the colour is not multiplied by the alpha again. A
+      // reflection brighter than the alpha raises it, so the pixel stays a colour the page can take.
+      .replace(
+        '#include <premultiplied_alpha_fragment>',
+        'gl_FragColor.a = min( 1.0, max( gl_FragColor.a, max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) ) ) );',
+      );
+  };
 }
 
 /** Throws if the browser cannot draw 3D. */
@@ -177,6 +272,7 @@ export function createCascadeScene(
   const paper = new THREE.MeshStandardMaterial({ color: 0xe6e4dc, roughness: 0.9 });
   // The Disc: plain silver on both faces, with no label.
   const silver = new THREE.MeshStandardMaterial({ color: 0xd8dadc, metalness: 1, roughness: 0.25 });
+  const glassEnvironment = glassStudio(renderer);
   // Physical glass: it transmits and refracts what is behind it, and it is colourless, so a
   // Cover is not tinted. Drawing it costs a second pass over everything that is not glass.
   const glass = new THREE.MeshPhysicalMaterial({
@@ -185,17 +281,22 @@ export function createCascadeScene(
     transmission: 1,
     ior: GLASS_IOR,
     thickness: GLASS_THICKNESS,
-    // The brightness only applies to an environment the material is given itself.
-    envMap: scene.environment,
+    envMap: glassEnvironment,
     envMapIntensity: GLASS_STUDIO_BRIGHTNESS,
+    // Clear where there is nothing behind it: see `seeThroughToThePage`.
+    transparent: true,
+    premultipliedAlpha: true,
   });
+  seeThroughToThePage(glass);
   // The fallback where the Cascade is not smooth with physical glass: glass that draws only
   // its reflections, added on top of what is behind it. It costs no second pass.
   const reflections = new THREE.MeshPhysicalMaterial({
     color: 0x000000,
     roughness: 0.02,
-    ior: 2.1,
-    envMapIntensity: 2.5,
+    ior: GLASS_IOR,
+    envMap: glassEnvironment,
+    // Where one pane is seen through another their reflections add up, so each has half.
+    envMapIntensity: GLASS_STUDIO_BRIGHTNESS / 2,
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
@@ -207,7 +308,7 @@ export function createCascadeScene(
     cd_etiqueta: silver,
     cd_cara_lectura: silver,
   };
-  const disposables: { dispose(): void }[] = [plastic, paper, silver, glass, reflections, scene.environment];
+  const disposables: { dispose(): void }[] = [plastic, paper, silver, glass, reflections, scene.environment, glassEnvironment];
   for (const part of model.parts) disposables.push(part.geometry);
   // A Case in the Cascade is closed: it has a plain tray and none of the interior.
   const closed = model.parts.filter((part) => part.drawnIn !== 'held');

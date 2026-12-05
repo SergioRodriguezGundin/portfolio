@@ -83,8 +83,16 @@ _Avoid_: work, career, projects (as the section's name)
 ## Journey
 
 **Case**:
-A 3D game case, black plastic on the left and clear glass over the front, that stands for one project in Journey.
+A 3D game case that stands for one project in Journey: clear glass over the front, with black plastic down its left and, behind the glass, the rim of its Tray framing the Cover.
 _Avoid_: card, slide, jewel case, box
+
+**Glass**:
+The clear plastic of a Case: its lid, over the Cover, and its back shell, over the Back cover and the Spines. It has no colour of its own, and what is printed behind it is seen as sharp as it is printed.
+_Avoid_: carcasa transparente, crystal, clear case
+
+**Tray**:
+The black plastic piece inside a Case that holds the Disc. Its rim reaches the glass and is seen through it as a black frame around the Cover.
+_Avoid_: carcasa, shell, frame, insert
 
 **Active Case**:
 The Case at the front of the Cascade, whose project is the one being described in text beside it.
