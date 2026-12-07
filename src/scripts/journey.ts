@@ -4,9 +4,9 @@
 // click all move through the Cascade by scrolling the page. A click on the Active Case picks
 // it up, as the Held Case; a drag then turns it, a click on it opens or closes it, and Esc, a
 // click outside it, scrolling or an arrow key puts it back. The Details card's button does the
-// same without a pointer, and while the Case lies open the Details card is over its lid.
+// same without a pointer. The Details card stays where it is, and the open Case lies beside it.
 
-import { cascadeSettings } from './cascade-settings';
+import { cascadeSettings, MOBILE_QUERY } from './cascade-settings';
 import { composeCover } from './cover';
 import { settle } from './loading';
 
@@ -60,7 +60,8 @@ async function mount(section: HTMLElement) {
   const counter = section.querySelector<HTMLElement>('[data-counter]');
   const entries = [...section.querySelectorAll<HTMLElement>('article')];
   const button = section.querySelector<HTMLButtonElement>('[data-action]');
-  if (!stage || !counter || !button || entries.length < 2) return;
+  const card = section.querySelector<HTMLElement>('[data-card]');
+  if (!stage || !counter || !button || !card || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
   // The scene's code and the Case model are fetched only now that the section is going to upgrade.
@@ -91,13 +92,22 @@ async function mount(section: HTMLElement) {
     section.dataset.cascade = '';
     scene = createCascadeScene(stage, model, prints, cascadeSettings, (state) => {
       button.textContent = BUTTON[state].label;
-      // The Details card is over the lid only while the Case lies open.
-      stage.toggleAttribute('data-open', state === 'open');
     });
   } catch {
     delete section.dataset.cascade;
     return;
   }
+
+  // On a wide screen the open Case lies beside the Details card: the scene keeps clear of the
+  // stage from the card's left edge to the stage's right one. On a narrow screen the card is at
+  // the bottom, and the whole width is the Case's.
+  const narrow = matchMedia(MOBILE_QUERY);
+  function keepCardClear() {
+    const { right, width } = stage!.getBoundingClientRect();
+    scene.keepClear(narrow.matches || !width ? 0 : (right - card!.getBoundingClientRect().left) / width);
+  }
+  new ResizeObserver(keepCardClear).observe(stage);
+  keepCardClear();
 
   const last = entries.length - 1;
   const pad = (n: number) => String(n).padStart(2, '0');

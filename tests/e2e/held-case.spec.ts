@@ -81,8 +81,8 @@ const scrolledInto = (page: Page) =>
 const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 });
 /** On a Case behind the first one, and which Case it is. */
 const onBehind = (isMobile: boolean) => (isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 });
-/** On the open Case: its lid on a narrow screen, and on a wide one its tray, clear of the Details card. */
-const onOpenCase = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.62, y: 0.5 });
+/** On the open Case: its lid on a narrow screen, and on a wide one its tray, left of the Details card. */
+const onOpenCase = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.45, y: 0.5 });
 /** Clear paper above the Cascade, away from the Details card and from the Held Case. */
 const OUTSIDE = { x: 0.5, y: 0.03 };
 
@@ -182,18 +182,30 @@ test.describe('with a Case held', () => {
       await expectCase(page, 'open');
     });
 
-    test('the Details card is in a column on the left, with its size, and goes back as the Case closes', async ({ page, isMobile }) => {
+    test('the Details card stays on the right, and the Case lies whole to its left', async ({ page, isMobile }) => {
       test.skip(isMobile, 'on a narrow screen the Details card stays at the bottom');
-      await expectCardOn(page, 'left');
-      const { width, height } = (await detailsCard(page).boundingBox())!;
-      await click(page, onOpenCase(isMobile));
       await expectCardOn(page, 'right');
-      const back = (await detailsCard(page).boundingBox())!;
-      expect([back.width, back.height]).toEqual([width, height]);
+      const card = (await detailsCard(page).boundingBox())!;
+      let last = '';
+      await expect
+        .poll(
+          async () => {
+            const box = await caseBox(page);
+            const still = JSON.stringify(box) === last;
+            last = JSON.stringify(box);
+            if (!still) return 'moving';
+            return box.left >= 0 && box.right <= card.x ? 'beside' : `not beside the card at ${card.x}: ${last}`;
+          },
+          { timeout: 45_000 },
+        )
+        .toBe('beside');
+      await click(page, onOpenCase(isMobile));
+      await expectCase(page, 'held');
+      expect(await detailsCard(page).boundingBox()).toEqual(card);
     });
 
     test('on a narrow screen the Details card stays at the bottom', async ({ page, isMobile }) => {
-      test.skip(!isMobile, 'on a wide screen the Details card moves to the left');
+      test.skip(!isMobile, 'on a wide screen the Details card is on the right');
       const { width, height } = page.viewportSize()!;
       await page.waitForTimeout(1000);
       const box = (await detailsCard(page).boundingBox())!;
@@ -202,12 +214,12 @@ test.describe('with a Case held', () => {
     });
 
     test('on a narrow screen its lid and its tray are whole on screen, above the Details card', async ({ page, isMobile }) => {
-      test.skip(!isMobile, 'on a wide screen the Details card is over the lid');
+      test.skip(!isMobile, 'on a wide screen the Details card is beside the open Case');
       await expectCaseWholeAboveCard(page);
     });
 
     test('a press on the Details card is its own', async ({ page, isMobile }) => {
-      if (!isMobile) await expectCardOn(page, 'left');
+      if (!isMobile) await expectCardOn(page, 'right');
       await clickCard(page);
       await page.waitForTimeout(300);
       await expectCase(page, 'open');
