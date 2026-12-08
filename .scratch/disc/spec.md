@@ -19,7 +19,7 @@ The Disc is the same in every **Case** and carries nothing of the project.
 ### Sheen
 
 - Three or four soft wedges of light that fan out from the centre of the Disc face to its edge, in green, violet and blue only. No warm tones, and no full rainbow.
-- The wedges are faint. Most of the Disc face stays graphite.
+- The wedges are bright and soft-edged, at a strength of 0.62. The Disc face stays graphite between them.
 - The **Sheen** stops at the **Clear ring**.
 - It changes with the angle the Disc is seen from, so it moves while the Case makes its turn to open.
 - While the Case is open, it follows the pointer: the wedges turn about the Disc's centre as the pointer moves sideways, about 30 degrees from one side of the scene to the other, and shift between green, violet and blue as it moves up and down. It reads as tilting a disc in the hand, not as spinning it.

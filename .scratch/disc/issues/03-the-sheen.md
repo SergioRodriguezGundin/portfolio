@@ -1,6 +1,6 @@
 # 03: The Sheen, changing with the angle
 
-**What to build:** Faint wedges of green, violet and blue light on the Disc face, which move as the Case makes its turn to open and are still once it is open.
+**What to build:** Bright wedges of green, violet and blue light on the Disc face, which move as the Case makes its turn to open and are still once it is open.
 
 See the spec: `.scratch/disc/spec.md`.
 
@@ -10,7 +10,7 @@ See the spec: `.scratch/disc/spec.md`.
 
 - [x] Three or four soft wedges fan out from the centre of the Disc face to its edge.
 - [x] The wedges are green, violet and blue only: no warm tones and no full rainbow.
-- [x] The wedges are faint. Most of the Disc face stays graphite.
+- [x] The wedges are bright and soft-edged, at a strength of 0.62. The Disc face stays graphite between them.
 - [x] The Sheen stops at the Clear ring and at the silver rim.
 - [x] The Sheen changes with the angle the Disc is seen from: it moves during the opening and the closing.
 - [x] With the Case open and nothing moving, the Sheen is still.
@@ -38,3 +38,5 @@ The glass studio's constants were called `SHEENS`, `SHEEN_WIDTH` and `SHEEN_LIGH
 Screenshots, in `.scratch/disc/screenshots/`: `03-opening-1.png`, `03-opening-2.png`, `03-opening-3.png` (the opening at 0.7, 0.8 and 0.9 of its way) and `03-open.png`.
 
 `astro check`: 0 errors. `held-case.spec.ts` and `cascade.spec.ts`: 96 passed, 8 skipped. The rest of `pnpm check` is left to CI on the PR.
+
+**2026-12-08, agent.** Sergio raised the Sheen's strength from 0.12 to 0.62, the `sheen.strength` setting that ticket 04 added. The spec and this ticket said the wedges were faint and that most of the Disc face stayed graphite; both now say they are bright. The comment above and the `03-*` screenshots are of the Sheen at 0.12. The Sheen at 0.62 was not looked at in the browser here.
