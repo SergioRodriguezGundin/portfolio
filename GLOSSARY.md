@@ -119,7 +119,7 @@ The side of the Disc that faces the visitor when the Case is open: glossy graphi
 _Avoid_: label, label side, top
 
 **Sheen**:
-The faint wedges of green, violet and blue light that fan out from the centre of the Disc face and shift as the Disc is seen from another angle or as the pointer moves over the open Case. It is reflected light, not print.
+The soft-edged wedges of green, violet and blue light that fan out from the centre of the Disc face and shift as the Disc is seen from another angle or as the pointer moves over the open Case. It is reflected light, not print.
 _Avoid_: rainbow, hologram, gradient, glow
 
 **Clear ring**:

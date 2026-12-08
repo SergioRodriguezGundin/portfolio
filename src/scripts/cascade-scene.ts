@@ -248,7 +248,7 @@ function seeThroughToThePage(glass: THREE.MeshPhysicalMaterial) {
 }
 
 /**
- * Draws the Sheen on the Disc face: faint wedges of green, violet and blue light that fan out
+ * Draws the Sheen on the Disc face: soft wedges of green, violet and blue light that fan out
  * from its centre. It is light the Disc reflects, so it is added to what the material sends
  * back, and it turns about the centre with the angle the Disc is seen from. `tilt` says the
  * rest: how much further the wedges are turned, in radians, how far their colours are shifted,
