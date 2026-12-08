@@ -49,7 +49,7 @@ const projects = (await getCollection('projects'))
                   </dl>
                   <p data-wipe style='--i: 3'>{project.description}</p>
                   {/* The same words as the Disc stickers on this Case's Disc, as text for every visitor. */}
-                  <ul class='journey__ideas' aria-label='Key ideas' data-wipe style='--i: 4'>
+                  <ul class='journey__ideas' aria-label='Key ideas' data-key-ideas data-wipe style='--i: 4'>
                     {project.discStickers.map((idea) => (
                       <li class='sp-tag sp-tag--blue'>{idea}</li>
                     ))}

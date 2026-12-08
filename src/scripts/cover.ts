@@ -28,11 +28,11 @@ export const DISPLAY_TRACKING = -0.031;
 // Display type sits a little high of its middle line; this fraction of its strip's height sets it back.
 export const OPTICAL_DROP = 0.03;
 
-/** What a Case's print is drawn with: the design system's night, paper and display typeface. */
-export function printInks(): { night: string; paper: string; display: string } {
+/** What a Case's print is drawn with: the design system's night, paper, display typeface and sans. */
+export function printInks(): { night: string; paper: string; display: string; sans: string } {
   const css = getComputedStyle(document.documentElement);
   const read = (name: string) => css.getPropertyValue(name).trim();
-  return { night: read('--night'), paper: read('--paper'), display: read('--font-display') };
+  return { night: read('--night'), paper: read('--paper'), display: read('--font-display'), sans: read('--font-sans') };
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
