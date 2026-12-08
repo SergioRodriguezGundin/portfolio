@@ -25,11 +25,18 @@ const toggleOf = (page: Page) => panelOf(page).getByRole('button', { name: 'sett
 const upgraded = (page: Page) =>
   expect(journeyOf(page).locator('canvas[aria-hidden="true"]')).toBeAttached({ timeout: 20_000 });
 
-/** Opens the page with the panel asked for, and the panel itself where it starts collapsed. */
+/**
+ * Scrolls Journey's stage to the top of the screen. Until the page has passed the Passage into
+ * Journey, Intro is drawn over the stage and takes its clicks, the panel's included.
+ */
+const toJourney = (page: Page) => page.evaluate(() => document.querySelector('#journey')!.scrollIntoView());
+
+/** Opens the page at Journey with the panel asked for, and the panel itself where it starts collapsed. */
 async function openPanel(page: Page) {
   await page.goto(ASKED_FOR);
   await upgraded(page);
   await expect(toggleOf(page)).toBeVisible({ timeout: 20_000 });
+  await toJourney(page);
   if ((await toggleOf(page).getAttribute('aria-expanded')) === 'false') await toggleOf(page).click();
 }
 
@@ -58,6 +65,7 @@ test('the panel starts open on a wide screen and collapsed on a narrow one, and 
 }) => {
   await page.goto(ASKED_FOR);
   await upgraded(page);
+  await toJourney(page);
   const sliders = panelOf(page).getByRole('slider');
   await expect(toggleOf(page)).toHaveAttribute('aria-expanded', String(!isMobile), { timeout: 20_000 });
   await expect(sliders.first()).toBeVisible({ visible: !isMobile });
@@ -122,9 +130,9 @@ test('moving a slider changes the Cascade at once', async ({ page, isMobile }) =
   const behind = isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 };
   const { width, height } = page.viewportSize()!;
   const heading = journeyOf(page).locator('article[aria-current="true"]').getByRole('heading');
+  // The panel opens with the stage at the top of the screen, so the point is where the Cascade's
+  // test read it.
   await openPanel(page);
-  // The stage pinned at the top of the screen, so the point is where the Cascade's test read it.
-  await page.evaluate(() => document.querySelector('#journey')!.scrollIntoView());
   await expect(heading).toHaveText('Fanship');
 
   // With the Cascade running off to the right, no Case is left under that point: a click there moves nothing.
@@ -201,7 +209,7 @@ test.describe('with a Case held', () => {
     await page.goto(ASKED_FOR);
     await upgraded(page);
     await expect(toggleOf(page)).toBeVisible({ timeout: 20_000 });
-    await page.evaluate(() => document.querySelector('#journey')!.scrollIntoView());
+    await toJourney(page);
     // The scene draws only what it has been seen to show.
     await page.waitForTimeout(500);
     await clickCase(page, !!isMobile);
