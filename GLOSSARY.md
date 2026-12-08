@@ -13,7 +13,7 @@ One of the four design system colours (paper, night, tennis-ball, ultramarine) o
 _Avoid_: base colour, primary/secondary (as colour names)
 
 **Third-party brand colour**:
-A colour that belongs to someone else's identity: a client or employer (Celonis, Dixper, Fanship, LaLiga, Bankinter, Dreamfit…) or a technology (Angular, React, AWS…). It appears only inside that party's own logo or icon, or on the print of that party's own Case (its Cover, Back cover and Spines), and is not a palette colour.
+A colour that belongs to someone else's identity: a client or employer (Celonis, Dixper, Fanship, LaLiga, Bankinter, Dreamfit…) or a technology (Angular, React, AWS…). It appears only inside that party's own logo or icon, or on the print of that party's own Case (its Cover, Back cover and Spines) and on that Case's Disc stickers, and is not a palette colour.
 _Avoid_: project brand colour, company colour, theme colour
 
 ## Page structure
@@ -111,12 +111,16 @@ The block of text that describes the Active Case's project: its name, employer, 
 _Avoid_: card (on its own), panel, experience card
 
 **Disc**:
-The thin graphite disc with a silver edge that sits inside a Case and is seen when the Case is open. It is the same in every Case and carries nothing of the project.
+The thin graphite disc with a silver edge that sits inside a Case and is seen when the Case is open. The Disc itself is the same in every Case; what differs from one Case to the next is the Disc stickers on its Disc face.
 _Avoid_: CD, CD-ROM, record
 
 **Disc face**:
-The side of the Disc that faces the visitor when the Case is open: glossy graphite, with the Sheen over it and the Clear ring at its centre.
+The side of the Disc that faces the visitor when the Case is open: glossy graphite, with the Sheen over it, the Clear ring at its centre and the Disc stickers stuck on it.
 _Avoid_: label, label side, top
+
+**Disc sticker**:
+A die-cut sticker stuck on the Disc face of a Case. A Disc has five at most. Most carry, in one to four words and never a full sentence, one key idea of what that Case's project was like to work on; the rest are small ornaments without words. Each sits at its own angle, clear of the Clear ring, of the Disc's edge and of the other Disc stickers, and a Disc looks the same on every visit. It is in the project's third-party brand colours with paper and night, and its type is the design system's. It covers the Sheen where it sits; a foil one has a shine of its own, which is not the Sheen.
+_Avoid_: sticker (on its own), decal, badge, label
 
 **Sheen**:
 The soft-edged wedges of green, violet and blue light that fan out from the centre of the Disc face and shift as the Disc is seen from another angle or as the pointer moves over the open Case. It is reflected light, not print.
