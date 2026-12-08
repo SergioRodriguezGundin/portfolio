@@ -91,14 +91,14 @@ const GLASS_THICKNESS = 0.012;
 // tops out at white, so the glass reflects it this many times brighter.
 const GLASS_STUDIO_BRIGHTNESS = 2.5;
 const STUDIO_DARK = '#0b0c0d';
-// The strips of light that make the sheen on a Cover: where each is across the picture of the
+// The strips of light the Glass reflects over a Cover: where each is across the picture of the
 // glass's studio, how wide, and how bright against white. The Active Case's Cover reflects
 // 0.53 to 0.60 of the way across at rest in the Cascade, and the cursor's tilt moves that by
 // 0.035 either way: the first two strips stand just outside it, one on each side. The Held
 // Case's reflects 0.72 to 0.80 at rest, and turned it sweeps past all three.
-const SHEENS = [0.515, 0.625, 0.86];
-const SHEEN_WIDTH = 0.01;
-const SHEEN_LIGHT = 0.4;
+const STRIPS = [0.515, 0.625, 0.86];
+const STRIP_WIDTH = 0.01;
+const STRIP_LIGHT = 0.4;
 // Whether the Cascade is smooth with physical glass is judged on the device, while the Cascade
 // moves, by the median time of this many frames in a row. Longer than this many milliseconds
 // is not smooth: on a 60 Hz screen, half the frames or more are missing their turn.
@@ -167,8 +167,8 @@ function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
 /**
  * The studio the glass reflects, laid out by where a Case looks. The half behind the camera is
  * what a face turned to the camera reflects: dark, with a few narrow strips of dim light, so a
- * Cover is clean and one sheen comes over it as its Case moves. The half behind the Cases is
- * what a wall of glass seen edge on reflects, and it is dark all over: a bright wall there
+ * Cover is clean and one strip of light comes over it as its Case moves. The half behind the
+ * Cases is what a wall of glass seen edge on reflects, and it is dark all over: a bright wall there
  * turns that wall of glass white, which hides the Spine behind it and parts it from the Case.
  */
 function glassStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
@@ -176,15 +176,15 @@ function glassStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
     ctx.fillStyle = STUDIO_DARK;
     ctx.fillRect(0, 0, width, height);
     // The strips, soft at their edges and a little off the vertical.
-    const grey = Math.round(255 * SHEEN_LIGHT ** (1 / 2.2));
-    const wide = SHEEN_WIDTH * width;
+    const grey = Math.round(255 * STRIP_LIGHT ** (1 / 2.2));
+    const wide = STRIP_WIDTH * width;
     const strip = ctx.createLinearGradient(-wide / 2, 0, wide / 2, 0);
     strip.addColorStop(0, `rgba(${grey}, ${grey}, ${grey}, 0)`);
     strip.addColorStop(0.35, `rgb(${grey}, ${grey}, ${grey})`);
     strip.addColorStop(0.65, `rgb(${grey}, ${grey}, ${grey})`);
     strip.addColorStop(1, `rgba(${grey}, ${grey}, ${grey}, 0)`);
     ctx.fillStyle = strip;
-    for (const at of SHEENS) {
+    for (const at of STRIPS) {
       ctx.save();
       ctx.translate(at * width, height / 2);
       ctx.rotate(0.15);
@@ -242,6 +242,50 @@ function seeThroughToThePage(glass: THREE.MeshPhysicalMaterial) {
   };
 }
 
+/**
+ * Draws the Sheen on the Disc face: faint wedges of green, violet and blue light that fan out
+ * from its centre. It is light the Disc reflects, so it is added to what the material sends
+ * back, and it turns about the centre with the angle the Disc is seen from.
+ */
+function drawSheenOn(discFace: THREE.MeshStandardMaterial) {
+  // The Disc face's UVs: its centre is (0.5, 0.5) and its edge is 0.5 away.
+  discFace.defines = { ...discFace.defines, USE_UV: '' };
+  discFace.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', SHEEN);
+  };
+}
+
+const SHEEN = /* glsl */ `
+  #include <emissivemap_fragment>
+  {
+    vec2 fromCentre = vUv - 0.5;
+    float around = atan( fromCentre.y, fromCentre.x );
+    float outwards = 2.0 * length( fromCentre );
+    // How far the Disc face leans sideways from the camera turns the wedges about the centre.
+    float turned = around + 3.0 * normalize( vNormal ).x;
+    vec3 green = vec3( 0.1, 0.85, 0.45 );
+    vec3 blue = vec3( 0.15, 0.35, 1.0 );
+    vec3 violet = vec3( 0.55, 0.25, 1.0 );
+    vec3 sheen = vec3( 0.0 );
+    // Each wedge: where it lies about the centre, how wide it is, and where it starts in the
+    // colours.
+    vec3 wedges[4] = vec3[4](
+      vec3( 0.5, 0.34, 0.0 ), vec3( 2.1, 0.22, 0.45 ), vec3( 3.75, 0.4, 0.8 ), vec3( 5.3, 0.26, 0.25 )
+    );
+    for ( int i = 0; i < 4; i ++ ) {
+      // The angle from the wedge's middle, the short way round.
+      float away = abs( mod( turned - wedges[ i ].x + PI, 2.0 * PI ) - PI );
+      float light = exp( - pow( away / wedges[ i ].y, 2.0 ) );
+      // Green to blue to violet and back, never through the warm colours.
+      float hue = abs( 2.0 * fract( 0.5 * ( wedges[ i ].z + 0.6 * outwards ) ) - 1.0 );
+      vec3 colour = hue < 0.5 ? mix( green, blue, 2.0 * hue ) : mix( blue, violet, 2.0 * hue - 1.0 );
+      sheen += light * colour;
+    }
+    // Faint: most of the Disc face stays graphite.
+    totalEmissiveRadiance += 0.12 * sheen;
+  }
+`;
+
 /** Throws if the browser cannot draw 3D. */
 export function createCascadeScene(
   stage: HTMLElement,
@@ -281,6 +325,7 @@ export function createCascadeScene(
   // reflects the studio's light bars softly; silver on its edge and its underside. Its Clear
   // ring is the Glass's material.
   const graphite = new THREE.MeshStandardMaterial({ color: 0x45474d, metalness: 0.6, roughness: 0.1 });
+  drawSheenOn(graphite);
   const silver = new THREE.MeshStandardMaterial({ color: 0xd8dadc, metalness: 1, roughness: 0.25 });
   const glassEnvironment = glassStudio(renderer);
   // Physical glass: it transmits and refracts what is behind it, and it is colourless, so a
