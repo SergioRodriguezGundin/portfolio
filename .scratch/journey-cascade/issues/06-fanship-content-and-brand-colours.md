@@ -6,7 +6,7 @@ See the spec: `.scratch/journey-cascade/spec.md` (Further Notes: inputs still ne
 
 **Blocked by:** 01 (Journey lists the six projects), and the information below from Sergio.
 
-**Status:** ready-for-human
+**Status:** done
 
 Needed from Sergio before this can start:
 

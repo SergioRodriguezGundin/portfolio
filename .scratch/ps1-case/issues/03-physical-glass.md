@@ -6,7 +6,7 @@ See the spec: `.scratch/ps1-case/spec.md` and `docs/adr/0001-realistic-cases-and
 
 **Blocked by:** 02 (The Cascade draws the modelled Case).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The lid and the back shell use a colourless physical glass: transmission, IOR 1.58, 1.2 mm thick.
 - [x] A Cover seen through the glass keeps its brand colour untinted where no reflection falls on it; checked by sampling a pixel.

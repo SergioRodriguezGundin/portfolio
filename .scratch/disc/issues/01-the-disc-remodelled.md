@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/disc/spec.md`.
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] In Blender the Disc has a centre hole that the Tray's hub passes through without touching it.
 - [x] Round the hole there is a Clear ring with two or three moulded concentric rings.

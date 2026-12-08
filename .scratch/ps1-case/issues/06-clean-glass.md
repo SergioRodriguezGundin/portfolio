@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/ps1-case/spec.md` and the glossary (Glass, Case, Cover).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] Cover, Back cover and Spines are as sharp behind the Glass as with no Glass, on 1x and 2x screens. Where refraction is in the way of that, sharpness wins.
 - [x] The Active Case at rest in the Cascade has no reflection over its Cover.

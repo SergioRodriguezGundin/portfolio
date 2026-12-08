@@ -6,7 +6,7 @@ See the spec: `.scratch/journey-cascade/spec.md` (Behaviour details; the `parall
 
 **Blocked by:** 02 (The Cascade of Cases, moved by scrolling).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The Cascade tilts toward the cursor by the `pushX` and `pushY` settings, easing to the new angle, and returns to rest when the cursor leaves the section.
 - [x] Each Case floats by the `float` setting, out of step with its neighbours.

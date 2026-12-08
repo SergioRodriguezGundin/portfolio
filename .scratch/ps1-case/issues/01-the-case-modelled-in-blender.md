@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/ps1-case/spec.md`.
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The closed Case measures 142.6 x 130.4 x 17.4 mm, at real scale (1 unit = 1 m), with transforms applied.
 - [x] The parts and their parents follow the JSON: back shell, lid on the hinge, black strip, tray, hub, disc, Cover sheet, and the Back cover sheet with its two Spines.

@@ -6,7 +6,7 @@ See the spec: `.scratch/journey-cascade/spec.md` (Modules: Settings panel, Scene
 
 **Blocked by:** 02 (The Cascade of Cases, moved by scrolling).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The panel has a slider for each camera, Case, cascade and parallax setting, grouped as in the spec, and shows each current value.
 - [x] Moving a slider changes the Cascade at once.

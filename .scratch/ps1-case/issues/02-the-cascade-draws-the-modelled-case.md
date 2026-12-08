@@ -6,7 +6,7 @@ See the spec: `.scratch/ps1-case/spec.md`.
 
 **Blocked by:** 01 (The Case modelled in Blender and exported).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The GLB is loaded once and its geometry is shared by all Cases.
 - [x] Each Case shows its own Cover behind the glass, the right way up and not mirrored.
