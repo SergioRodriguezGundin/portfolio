@@ -13,7 +13,11 @@ export type CaseMaterial =
   | 'portada'
   | 'papel'
   | 'contraportada'
-  | 'cd_etiqueta'
+  // The Disc: its Disc face, its Clear ring, its edge with the rim round the Disc face, and
+  // its underside.
+  | 'cd_cara_vista'
+  | 'cd_anillo_transparente'
+  | 'cd_canto'
   | 'cd_cara_lectura';
 
 export interface CasePart {

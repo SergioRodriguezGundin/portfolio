@@ -277,7 +277,10 @@ export function createCascadeScene(
   // Matte plastic and paper. The print is unlit, so the colours it sends to the glass are exact.
   const plastic = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.8 });
   const paper = new THREE.MeshStandardMaterial({ color: 0xe6e4dc, roughness: 0.9 });
-  // The Disc: plain silver on both faces, with no label.
+  // The Disc: a Disc face of glossy graphite, a little lighter than the black plastic, which
+  // reflects the studio's light bars softly; silver on its edge and its underside. Its Clear
+  // ring is the Glass's material.
+  const graphite = new THREE.MeshStandardMaterial({ color: 0x45474d, metalness: 0.6, roughness: 0.1 });
   const silver = new THREE.MeshStandardMaterial({ color: 0xd8dadc, metalness: 1, roughness: 0.25 });
   const glassEnvironment = glassStudio(renderer);
   // Physical glass: it transmits and refracts what is behind it, and it is colourless, so a
@@ -308,14 +311,41 @@ export function createCascadeScene(
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
+  // The Clear ring is the Glass's material, physical and fallback, but it reflects the studio
+  // the rest of the Disc does, so its moulded rings catch the light bars.
+  const ringGlass = glass.clone();
+  seeThroughToThePage(ringGlass);
+  const ringReflections = reflections.clone();
+  ringGlass.envMap = ringReflections.envMap = scene.environment;
+  ringGlass.envMapIntensity = 1;
+  // Its two faces are seen one through the other, so in the fallback each has half.
+  ringReflections.envMapIntensity = 0.5;
+  // The fallback of each physical glass.
+  const fallbackOf = new Map<THREE.Material, THREE.Material>([
+    [glass, reflections],
+    [ringGlass, ringReflections],
+  ]);
   const shared: Record<Exclude<CaseMaterial, 'portada' | 'contraportada'>, THREE.Material> = {
     plastico_transparente: glass,
     plastico_negro: plastic,
     papel: paper,
-    cd_etiqueta: silver,
+    cd_cara_vista: graphite,
+    cd_anillo_transparente: ringGlass,
+    cd_canto: silver,
     cd_cara_lectura: silver,
   };
-  const disposables: { dispose(): void }[] = [plastic, paper, silver, glass, reflections, scene.environment, glassEnvironment];
+  const disposables: { dispose(): void }[] = [
+    plastic,
+    paper,
+    graphite,
+    silver,
+    glass,
+    reflections,
+    ringGlass,
+    ringReflections,
+    scene.environment,
+    glassEnvironment,
+  ];
   for (const part of model.parts) disposables.push(part.geometry);
   // A Case in the Cascade is closed: it has a plain tray and none of the interior.
   const closed = model.parts.filter((part) => part.drawnIn !== 'held');
@@ -489,17 +519,19 @@ export function createCascadeScene(
   const intoCascade = new THREE.Matrix4();
 
   // Which glass the Cases are drawn with, readable from outside the scene.
-  const panes: THREE.Mesh[] = [];
-  for (const group of cases) {
+  const panes: { mesh: THREE.Mesh; physical: THREE.Material; reflections: THREE.Material }[] = [];
+  for (const group of [...cases, interior]) {
     group.traverse((part) => {
-      if (part instanceof THREE.Mesh && part.material === glass) panes.push(part);
+      if (!(part instanceof THREE.Mesh)) return;
+      const fallback = fallbackOf.get(part.material);
+      if (fallback) panes.push({ mesh: part, physical: part.material, reflections: fallback });
     });
   }
-  function glaze(material: THREE.Material, name: 'physical' | 'reflections') {
-    for (const pane of panes) pane.material = material;
+  function glaze(name: 'physical' | 'reflections') {
+    for (const pane of panes) pane.mesh.material = pane[name];
     canvas.dataset.glass = name;
   }
-  glaze(glass, 'physical');
+  glaze('physical');
   // How long the last frames of motion took, in milliseconds, until the glass is settled.
   let frameTimes: number[] = [];
   // The median frame time that put the fallback on trial; unset before any trial.
@@ -515,10 +547,10 @@ export function createCascadeScene(
     if (slow === undefined) {
       if (median <= SMOOTH_FRAME) return;
       slow = median;
-      glaze(reflections, 'reflections');
+      glaze('reflections');
       return;
     }
-    if (median > slow * WORTH_FALLING_BACK) glaze(glass, 'physical');
+    if (median > slow * WORTH_FALLING_BACK) glaze('physical');
     settled = true;
   }
 
@@ -651,7 +683,9 @@ export function createCascadeScene(
       !turnedThisFrame;
     turnedThisFrame = false;
     // Only frames between two drawn in motion count: at rest, frames are skipped on purpose.
-    if (inMotion && !resting) judge(frameTime);
+    // Nor do frames with a Case out of the Cascade: that Case is drawn a second time, with its
+    // interior, and its frames say nothing of how smooth the Cascade is.
+    if (inMotion && !resting && lifted === undefined) judge(frameTime);
     else frameTimes = [];
     inMotion = !resting;
     progress += (target - progress) * Math.min(1, dt * CATCH_UP);
