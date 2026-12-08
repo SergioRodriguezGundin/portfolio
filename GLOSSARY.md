@@ -111,8 +111,20 @@ The block of text that describes the Active Case's project: its name, employer, 
 _Avoid_: card (on its own), panel, experience card
 
 **Disc**:
-The disc that sits inside a Case and is seen when the Case is open.
+The thin graphite disc with a silver edge that sits inside a Case and is seen when the Case is open. It is the same in every Case and carries nothing of the project.
 _Avoid_: CD, CD-ROM, record
+
+**Disc face**:
+The side of the Disc that faces the visitor when the Case is open: glossy graphite, with the Sheen over it and the Clear ring at its centre.
+_Avoid_: label, label side, top
+
+**Sheen**:
+The soft-edged wedges of green, violet and blue light that fan out from the centre of the Disc face and shift as the Disc is seen from another angle or as the pointer moves over the open Case. It is reflected light, not print.
+_Avoid_: rainbow, hologram, gradient, glow
+
+**Clear ring**:
+The clear plastic around the Disc's centre hole, moulded in concentric rings and free of the Sheen. The Tray is seen through it.
+_Avoid_: hub, centre, label ring
 
 **Cover**:
 The printed image seen behind a Case's glass, laid out like a real game cover: the Cover illustration with the Cover logo and the Name band on top of it.

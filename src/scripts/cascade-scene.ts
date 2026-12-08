@@ -81,6 +81,11 @@ const EXIT_TOWARDS_CAMERA = 0.5;
 const PASSED_AT = -1;
 // How fast the tilt catches up with the cursor, per second.
 const TILT_CATCH_UP = 4;
+// How fast the Sheen catches up with the cursor while the Case is open, per second, and how far its
+// colours shift from the middle of the scene to its top or bottom, where 2 is all the way round
+// them.
+const SHEEN_CATCH_UP = 4;
+const SHEEN_COLOUR_SHIFT = 0.5;
 // The float: radians per second, and how far each Case is out of step with the one before.
 const FLOAT_SPEED = 0.9;
 const FLOAT_OFFSET = 1.3;
@@ -91,14 +96,14 @@ const GLASS_THICKNESS = 0.012;
 // tops out at white, so the glass reflects it this many times brighter.
 const GLASS_STUDIO_BRIGHTNESS = 2.5;
 const STUDIO_DARK = '#0b0c0d';
-// The strips of light that make the sheen on a Cover: where each is across the picture of the
+// The strips of light the Glass reflects over a Cover: where each is across the picture of the
 // glass's studio, how wide, and how bright against white. The Active Case's Cover reflects
 // 0.53 to 0.60 of the way across at rest in the Cascade, and the cursor's tilt moves that by
 // 0.035 either way: the first two strips stand just outside it, one on each side. The Held
 // Case's reflects 0.72 to 0.80 at rest, and turned it sweeps past all three.
-const SHEENS = [0.515, 0.625, 0.86];
-const SHEEN_WIDTH = 0.01;
-const SHEEN_LIGHT = 0.4;
+const STRIPS = [0.515, 0.625, 0.86];
+const STRIP_WIDTH = 0.01;
+const STRIP_LIGHT = 0.4;
 // Whether the Cascade is smooth with physical glass is judged on the device, while the Cascade
 // moves, by the median time of this many frames in a row. Longer than this many milliseconds
 // is not smooth: on a 60 Hz screen, half the frames or more are missing their turn.
@@ -167,8 +172,8 @@ function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
 /**
  * The studio the glass reflects, laid out by where a Case looks. The half behind the camera is
  * what a face turned to the camera reflects: dark, with a few narrow strips of dim light, so a
- * Cover is clean and one sheen comes over it as its Case moves. The half behind the Cases is
- * what a wall of glass seen edge on reflects, and it is dark all over: a bright wall there
+ * Cover is clean and one strip of light comes over it as its Case moves. The half behind the
+ * Cases is what a wall of glass seen edge on reflects, and it is dark all over: a bright wall there
  * turns that wall of glass white, which hides the Spine behind it and parts it from the Case.
  */
 function glassStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
@@ -176,15 +181,15 @@ function glassStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
     ctx.fillStyle = STUDIO_DARK;
     ctx.fillRect(0, 0, width, height);
     // The strips, soft at their edges and a little off the vertical.
-    const grey = Math.round(255 * SHEEN_LIGHT ** (1 / 2.2));
-    const wide = SHEEN_WIDTH * width;
+    const grey = Math.round(255 * STRIP_LIGHT ** (1 / 2.2));
+    const wide = STRIP_WIDTH * width;
     const strip = ctx.createLinearGradient(-wide / 2, 0, wide / 2, 0);
     strip.addColorStop(0, `rgba(${grey}, ${grey}, ${grey}, 0)`);
     strip.addColorStop(0.35, `rgb(${grey}, ${grey}, ${grey})`);
     strip.addColorStop(0.65, `rgb(${grey}, ${grey}, ${grey})`);
     strip.addColorStop(1, `rgba(${grey}, ${grey}, ${grey}, 0)`);
     ctx.fillStyle = strip;
-    for (const at of SHEENS) {
+    for (const at of STRIPS) {
       ctx.save();
       ctx.translate(at * width, height / 2);
       ctx.rotate(0.15);
@@ -242,6 +247,65 @@ function seeThroughToThePage(glass: THREE.MeshPhysicalMaterial) {
   };
 }
 
+/**
+ * Draws the Sheen on the Disc face: soft wedges of green, violet and blue light that fan out
+ * from its centre. It is light the Disc reflects, so it is added to what the material sends
+ * back, and it turns about the centre with the angle the Disc is seen from. `tilt` says the
+ * rest: how much further the wedges are turned, in radians, how far their colours are shifted,
+ * and how bright they are.
+ */
+function drawSheenOn(discFace: THREE.MeshStandardMaterial, tilt: SheenUniforms) {
+  // The Disc face's UVs: its centre is (0.5, 0.5) and its edge is 0.5 away.
+  discFace.defines = { ...discFace.defines, USE_UV: '' };
+  discFace.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, tilt);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+${SHEEN_UNIFORMS}`)
+      .replace('#include <emissivemap_fragment>', SHEEN);
+  };
+}
+
+type SheenUniforms = Record<'sheenTurn' | 'sheenShift' | 'sheenStrength', { value: number }>;
+
+const SHEEN_UNIFORMS = /* glsl */ `
+  uniform float sheenTurn;
+  uniform float sheenShift;
+  uniform float sheenStrength;
+`;
+
+const SHEEN = /* glsl */ `
+  #include <emissivemap_fragment>
+  {
+    vec2 fromCentre = vUv - 0.5;
+    float around = atan( fromCentre.y, fromCentre.x );
+    float outwards = 2.0 * length( fromCentre );
+    // How far the Disc face leans sideways from the camera turns the wedges about the centre.
+    float turned = around + 3.0 * normalize( vNormal ).x + sheenTurn;
+    vec3 green = vec3( 0.1, 0.85, 0.45 );
+    vec3 blue = vec3( 0.15, 0.35, 1.0 );
+    vec3 violet = vec3( 0.55, 0.25, 1.0 );
+    vec3 sheen = vec3( 0.0 );
+    // Each wedge: where it lies about the centre, how wide it is, and where it starts in the
+    // colours.
+    vec3 wedges[4] = vec3[4](
+      vec3( 0.5, 0.34, 0.63 ), vec3( 2.1, 0.22, 0.03 ), vec3( 3.75, 0.4, 1.77 ), vec3( 5.3, 0.26, 0.3 )
+    );
+    for ( int i = 0; i < 4; i ++ ) {
+      // The angle from the wedge's middle, the short way round.
+      float away = abs( mod( turned - wedges[ i ].x + PI, 2.0 * PI ) - PI );
+      float light = exp( - pow( away / wedges[ i ].y, 2.0 ) );
+      // Green to blue to violet and round to green again, never through the warm colours.
+      float hue = 3.0 * fract( 0.5 * ( wedges[ i ].z + 0.6 * outwards + sheenShift ) );
+      vec3 colour = hue < 1.0 ? mix( green, blue, hue )
+        : hue < 2.0 ? mix( blue, violet, hue - 1.0 )
+        : mix( violet, green, hue - 2.0 );
+      sheen += light * colour;
+    }
+    totalEmissiveRadiance += sheenStrength * sheen;
+  }
+`;
+
 /** Throws if the browser cannot draw 3D. */
 export function createCascadeScene(
   stage: HTMLElement,
@@ -277,7 +341,12 @@ export function createCascadeScene(
   // Matte plastic and paper. The print is unlit, so the colours it sends to the glass are exact.
   const plastic = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.8 });
   const paper = new THREE.MeshStandardMaterial({ color: 0xe6e4dc, roughness: 0.9 });
-  // The Disc: plain silver on both faces, with no label.
+  // The Disc: a Disc face of glossy graphite, a little lighter than the black plastic, which
+  // reflects the studio's light bars softly; silver on its edge and its underside. Its Clear
+  // ring is the Glass's material.
+  const graphite = new THREE.MeshStandardMaterial({ color: 0x45474d, metalness: 0.6, roughness: 0.1 });
+  const sheen: SheenUniforms = { sheenTurn: { value: 0 }, sheenShift: { value: 0 }, sheenStrength: { value: 0 } };
+  drawSheenOn(graphite, sheen);
   const silver = new THREE.MeshStandardMaterial({ color: 0xd8dadc, metalness: 1, roughness: 0.25 });
   const glassEnvironment = glassStudio(renderer);
   // Physical glass: it transmits and refracts what is behind it, and it is colourless, so a
@@ -308,14 +377,41 @@ export function createCascadeScene(
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
+  // The Clear ring is the Glass's material, physical and fallback, but it reflects the studio
+  // the rest of the Disc does, so its moulded rings catch the light bars.
+  const ringGlass = glass.clone();
+  seeThroughToThePage(ringGlass);
+  const ringReflections = reflections.clone();
+  ringGlass.envMap = ringReflections.envMap = scene.environment;
+  ringGlass.envMapIntensity = 1;
+  // Its two faces are seen one through the other, so in the fallback each has half.
+  ringReflections.envMapIntensity = 0.5;
+  // The fallback of each physical glass.
+  const fallbackOf = new Map<THREE.Material, THREE.Material>([
+    [glass, reflections],
+    [ringGlass, ringReflections],
+  ]);
   const shared: Record<Exclude<CaseMaterial, 'portada' | 'contraportada'>, THREE.Material> = {
     plastico_transparente: glass,
     plastico_negro: plastic,
     papel: paper,
-    cd_etiqueta: silver,
+    cd_cara_vista: graphite,
+    cd_anillo_transparente: ringGlass,
+    cd_canto: silver,
     cd_cara_lectura: silver,
   };
-  const disposables: { dispose(): void }[] = [plastic, paper, silver, glass, reflections, scene.environment, glassEnvironment];
+  const disposables: { dispose(): void }[] = [
+    plastic,
+    paper,
+    graphite,
+    silver,
+    glass,
+    reflections,
+    ringGlass,
+    ringReflections,
+    scene.environment,
+    glassEnvironment,
+  ];
   for (const part of model.parts) disposables.push(part.geometry);
   // A Case in the Cascade is closed: it has a plain tray and none of the interior.
   const closed = model.parts.filter((part) => part.drawnIn !== 'held');
@@ -405,6 +501,10 @@ export function createCascadeScene(
   // also counts as being once it leaves. The tilt follows it.
   const cursor = new THREE.Vector2();
   const tilt = new THREE.Vector2();
+  // The Sheen follows the cursor too, anywhere over the stage, but only while the Case is open:
+  // as if the visitor tilted the Disc in the hand. At any other time it is at rest.
+  const sheenTilt = new THREE.Vector2();
+  const AT_REST = new THREE.Vector2();
   // The Case that is out of the Cascade: held, or on its way there or back.
   let lifted: number | undefined;
   // Whether that Case is held, rather than on its way back.
@@ -489,17 +589,19 @@ export function createCascadeScene(
   const intoCascade = new THREE.Matrix4();
 
   // Which glass the Cases are drawn with, readable from outside the scene.
-  const panes: THREE.Mesh[] = [];
-  for (const group of cases) {
+  const panes: { mesh: THREE.Mesh; physical: THREE.Material; reflections: THREE.Material }[] = [];
+  for (const group of [...cases, interior]) {
     group.traverse((part) => {
-      if (part instanceof THREE.Mesh && part.material === glass) panes.push(part);
+      if (!(part instanceof THREE.Mesh)) return;
+      const fallback = fallbackOf.get(part.material);
+      if (fallback) panes.push({ mesh: part, physical: part.material, reflections: fallback });
     });
   }
-  function glaze(material: THREE.Material, name: 'physical' | 'reflections') {
-    for (const pane of panes) pane.material = material;
+  function glaze(name: 'physical' | 'reflections') {
+    for (const pane of panes) pane.mesh.material = pane[name];
     canvas.dataset.glass = name;
   }
-  glaze(glass, 'physical');
+  glaze('physical');
   // How long the last frames of motion took, in milliseconds, until the glass is settled.
   let frameTimes: number[] = [];
   // The median frame time that put the fallback on trial; unset before any trial.
@@ -515,10 +617,10 @@ export function createCascadeScene(
     if (slow === undefined) {
       if (median <= SMOOTH_FRAME) return;
       slow = median;
-      glaze(reflections, 'reflections');
+      glaze('reflections');
       return;
     }
-    if (median > slow * WORTH_FALLING_BACK) glaze(glass, 'physical');
+    if (median > slow * WORTH_FALLING_BACK) glaze('physical');
     settled = true;
   }
 
@@ -561,6 +663,10 @@ export function createCascadeScene(
     const { right, rise, depth } = inUse.cascade;
     const { yaw, roll, size } = inUse.case;
     const { pushX, pushY, float } = inUse.parallax;
+    // From one side of the scene to the other the wedges turn by the whole of their travel.
+    sheen.sheenTurn.value = (THREE.MathUtils.degToRad(inUse.sheen.travel) / 2) * sheenTilt.x;
+    sheen.sheenShift.value = SHEEN_COLOUR_SHIFT * sheenTilt.y;
+    sheen.sheenStrength.value = inUse.sheen.strength;
     const rad = THREE.MathUtils.degToRad;
     // A passed Case carries on the way the Cases were coming, away from the side the Cascade runs to.
     const exit = -(Math.sign(right) || 1) * EXIT_SIDEWAYS * size;
@@ -643,21 +749,27 @@ export function createCascadeScene(
     last = now;
     time += dt;
     progress = progress ?? target;
+    const sheenTowards = state() === 'open' ? cursor : AT_REST;
     const resting =
       progress === target &&
       tilt.equals(cursor) &&
+      sheenTilt.equals(sheenTowards) &&
       lift === (holding ? 1 : 0) &&
       openness === (wantOpen ? 1 : 0) &&
       !turnedThisFrame;
     turnedThisFrame = false;
     // Only frames between two drawn in motion count: at rest, frames are skipped on purpose.
-    if (inMotion && !resting) judge(frameTime);
+    // Nor do frames with a Case out of the Cascade: that Case is drawn a second time, with its
+    // interior, and its frames say nothing of how smooth the Cascade is.
+    if (inMotion && !resting && lifted === undefined) judge(frameTime);
     else frameTimes = [];
     inMotion = !resting;
     progress += (target - progress) * Math.min(1, dt * CATCH_UP);
     if (Math.abs(target - progress) < SETTLED) progress = target;
     tilt.lerp(cursor, Math.min(1, dt * TILT_CATCH_UP));
     if (tilt.distanceTo(cursor) < SETTLED) tilt.copy(cursor);
+    sheenTilt.lerp(sheenTowards, Math.min(1, dt * SHEEN_CATCH_UP));
+    if (sheenTilt.distanceTo(sheenTowards) < SETTLED) sheenTilt.copy(sheenTowards);
     // The Case that is out of the Cascade moves by the clock, however slow the frames, so each
     // of its moves takes the time it is meant to. The lift and the opening run both ways, so
     // putting back mid-way reverses them from where they are.

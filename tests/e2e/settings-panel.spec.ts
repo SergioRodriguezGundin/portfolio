@@ -15,6 +15,8 @@ const groups = {
     'x', 'y', 'z', 'heldSize', 'openSize', 'openFill', 'openShift', 'tiltLimit',
     'pickUpTime', 'openTime', 'closeTime',
   ],
+  // The Sheen: how far it turns with the pointer, and how bright it is.
+  sheen: ['travel', 'strength'],
 };
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });

@@ -28,6 +28,7 @@ const RANGES: { [Group in keyof SceneSettings]: Record<keyof SceneSettings[Group
     openTime: [0.1, 6, 0.05],
     closeTime: [0.1, 6, 0.05],
   },
+  sheen: { travel: [0, 180, 1], strength: [0, 1, 0.01] },
 };
 
 type Viewport = keyof CascadeSettings;

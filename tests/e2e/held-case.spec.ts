@@ -341,6 +341,30 @@ test.describe('with a Case held', () => {
   });
 });
 
+test('a Case opens with the pointer moving over the scene, and nothing raises an error', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the Sheen follows a mouse only');
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(String(error)));
+  const { width, height } = page.viewportSize()!;
+  await click(page, onActive(isMobile));
+  await expectCase(page, 'held');
+  // Until the Case has reached its held pose, in the foreground.
+  await page.waitForTimeout(900);
+  await click(page, onActive(isMobile));
+  // Across the scene during the opening, and up and down it once the Case is open.
+  await page.mouse.move(width * 0.1, height * 0.3, { steps: 8 });
+  await page.mouse.move(width * 0.6, height * 0.7, { steps: 8 });
+  await expectCase(page, 'open');
+  await page.mouse.move(width * 0.2, height * 0.1, { steps: 8 });
+  await page.mouse.move(width * 0.5, height * 0.9, { steps: 8 });
+  await page.waitForTimeout(500);
+  await expectCase(page, 'open');
+  expect(errors).toEqual([]);
+});
+
 test.describe('with a finger', () => {
   test.skip(({ isMobile }) => !isMobile, 'a wide screen is worked with a mouse');
 
