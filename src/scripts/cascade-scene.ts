@@ -513,10 +513,15 @@ export function createCascadeScene(
 
   // Each Case's Disc stickers, composed the first time it becomes the Held Case and kept.
   const discStickers = new Map<number, Promise<THREE.Texture>>();
-  /** Lays the Disc stickers of this Case over the Disc face, once they are composed. */
+  /**
+   * Lays the Disc stickers of this Case over the Disc face, once they are composed. On a narrow
+   * screen the Disc is too small for their words to be read, and it carries none: they are not
+   * even composed. Crossing the mobile width puts the Held Case back, so the next one is laid anew.
+   */
   function stickOn(index: number) {
     stickers.value = bare;
     delete canvas.dataset.discStickers;
+    if (mobile.matches) return;
     let composed = discStickers.get(index);
     if (!composed) {
       composed = prints[index].discStickers().then((image) => {

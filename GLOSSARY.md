@@ -119,7 +119,7 @@ The side of the Disc that faces the visitor when the Case is open: glossy graphi
 _Avoid_: label, label side, top
 
 **Disc sticker**:
-A die-cut sticker stuck on the Disc face of a Case. A Disc has five at most. Most carry, in one to four words and never a full sentence, one key idea of what that Case's project was like to work on; the rest are small ornaments without words. Each sits at its own angle, clear of the Clear ring, of the Disc's edge and of the other Disc stickers, and a Disc looks the same on every visit. It is in the project's third-party brand colours with paper and night, and its type is the design system's. It covers the Sheen where it sits; a foil one has a shine of its own, which is not the Sheen.
+A die-cut sticker stuck on the Disc face of a Case. A Disc has five at most. Most carry, in one to four words and never a full sentence, one key idea of what that Case's project was like to work on; the rest are small ornaments without words. Each sits at its own angle, clear of the Clear ring, of the Disc's edge and of the other Disc stickers, and a Disc looks the same on every visit. It is in the project's third-party brand colours with paper and night, and its type is the design system's. It covers the Sheen where it sits; a foil one has a shine of its own, which is not the Sheen. On a narrow screen a Disc carries none: there they would be too small to read.
 _Avoid_: sticker (on its own), decal, badge, label
 
 **Sheen**:

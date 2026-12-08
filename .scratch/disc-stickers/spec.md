@@ -74,6 +74,7 @@ The templates are our own drawings. They copy no one's logo, emblem or words: no
 
 - Disc stickers are print. They have no hover and no click of their own, and they move with the Disc as part of it.
 - They are seen only where the Disc is: in the Held Case, open.
+- On a narrow screen (below 768 px, where the scene takes its mobile settings) the Disc carries no Disc stickers. There the open Disc is about 145 px across and their words could not be read. The ideas are still listed in the Details card.
 
 ## Decisions
 
