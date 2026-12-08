@@ -3,7 +3,8 @@
 // Cascade, and tells which Case is under a point. The ambient motion is its own too: the Cascade
 // tilts toward the cursor and the Cases float. It also picks the front Case up, as the Held
 // Case, turns it, opens and closes it, and puts it back. It knows nothing about scrolling or
-// content, and of the details card only that the Held Case's pose is chosen to stand clear of it.
+// content, and of the details card only that the Held Case's pose is chosen to stand clear of it,
+// and that the open Case lies in the part of the stage it is told is free.
 
 import * as THREE from 'three';
 import type { CaseMaterial, CaseModel } from './case-model';
@@ -56,6 +57,12 @@ export interface CascadeScene {
    * when the stage leaves the screen or the window crosses the mobile width.
    */
   putBack(): void;
+  /**
+   * Has the open Case lie clear of this share of the stage's width, counted from the stage's
+   * right edge: 0 for none of it, the most a share short of all of it. What is left is the free
+   * part, and the open Case lies in the middle of it, as wide as it is let fill of it.
+   */
+  keepClear(share: number): void;
   dispose(): void;
 }
 
@@ -411,6 +418,8 @@ export function createCascadeScene(
   // Whether the Held Case is to be open, and how far open it is: 0 closed, 1 open.
   let wantOpen = false;
   let openness = 0;
+  // The share of the stage's width, from its right edge, that the open Case lies clear of.
+  let kept = 0;
   // Whether it was asked to close during the opening.
   let closeAfterOpening = false;
   canvas.dataset.case = 'cascade';
@@ -580,16 +589,16 @@ export function createCascadeScene(
       if (Math.abs(turned.tilt) > rad(held.tiltLimit)) setTurn(turned.yaw, turned.tilt);
       const out = THREE.MathUtils.smootherstep(lift, 0, 1);
       // The held pose itself goes from closed to open: the lid turns about the hinge while the
-      // Case makes one full turn, moves until its hinge is at the centre of the stage, or as far
-      // from it as the settings shift it, and shrinks as much as its spread needs to fit its
-      // share of the stage's width. The open lid slants towards the camera, so it is drawn
-      // larger than its share of the spread.
+      // Case makes one full turn, moves until its hinge is at the centre of the stage's free
+      // part, or as far from it as the settings shift it, and shrinks as much as its spread
+      // needs to fit its share of that part's width. The open lid slants towards the camera, so
+      // it is drawn larger than its share of the spread.
       const eased = THREE.MathUtils.smootherstep(openness, 0, 1);
       lids[lifted].rotation.y = -LID_OPEN * eased;
       const stageWidth = 2 * (camera.position.z - held.z) * Math.tan(rad(camera.fov / 2)) * camera.aspect;
-      const openSize = Math.min(held.openSize, (held.openFill * stageWidth) / spread);
+      const openSize = Math.min(held.openSize, (held.openFill * stageWidth * (1 - kept)) / spread);
       const size = THREE.MathUtils.lerp(held.heldSize, openSize, eased);
-      const x = THREE.MathUtils.lerp(held.x, held.openShift - model.hinge.x * openSize, eased);
+      const x = THREE.MathUtils.lerp(held.x, held.openShift - (kept * stageWidth) / 2 - model.hinge.x * openSize, eased);
       cascade.updateMatrixWorld(true);
       group.matrixWorld.decompose(position, facing, scale);
       position.lerp(heldPosition.set(camera.position.x + x, camera.position.y + held.y, held.z), out);
@@ -801,6 +810,12 @@ export function createCascadeScene(
       return state();
     },
     putBack,
+    keepClear(share) {
+      const next = THREE.MathUtils.clamp(share, 0, 0.9);
+      if (next === kept) return;
+      kept = next;
+      wake();
+    },
     dispose() {
       cancelAnimationFrame(frame);
       onScreen.disconnect();

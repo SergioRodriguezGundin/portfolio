@@ -182,19 +182,18 @@ const projects = (await getCollection('projects'))
     width: 100%;
     height: 100%;
   }
-  /* The Details card: on the right, the Cascade running off to the left. It is placed from the
-     left edge, so it can slide to its column on the left. */
+  /* The Details card: on the right, the Cascade running off to the left. It stays there while a
+     Case is held or open: the open Case lies in what is left of the stage beside it. */
   .journey[data-cascade] .journey__card {
     --card-width: min(24rem, 34vw);
     position: absolute;
-    left: calc(100% - var(--space-12) - var(--card-width));
+    right: var(--space-12);
     top: 50%;
     transform: translateY(-50%);
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
     width: var(--card-width);
-    transition: left var(--sp-dur) var(--sp-ease);
     padding: var(--space-6);
     background: var(--paper);
     color: var(--night);
@@ -223,18 +222,6 @@ const projects = (await getCollection('projects'))
   .journey[data-cascade] .journey__cover { display: none; }
   .journey[data-cascade] .journey__entry h2 { font-size: 51px; }
   .journey[data-cascade] .journey__meta { color: var(--ultramarine); }
-
-  /* While the Case lies open, the Details card is in a fixed column on the left, over the lid: the
-     scene's open pose has the hinge at the centre of the stage and the lid to its left, so the
-     column ends just short of the centre. Nothing here measures the scene. */
-  @media (min-width: 768px) {
-    .journey[data-cascade] .journey__stage[data-open] .journey__card {
-      left: calc(50% - var(--card-width) - var(--space-6));
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .journey[data-cascade] .journey__card { transition: none; }
-  }
 
   /* Below 768px, the same width at which the scene takes its mobile settings. */
   @media (max-width: 767px) {

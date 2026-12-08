@@ -12,8 +12,9 @@ export interface SceneSettings {
    * The Held Case. Closed, it faces the camera: `x` and `y` are where it stands, sideways and
    * upwards from the centre of the stage, `z` where along Z, larger being nearer the camera, and
    * `heldSize` its size. Open, it is `openSize`, or smaller where the stage is narrow: its spread,
-   * lid and tray, takes no more than `openFill` of the stage's width. It lies with its hinge at
-   * the centre of the stage, moved `openShift` to the right. `tiltLimit` is how far a drag can
+   * lid and tray, takes no more than `openFill` of the width of the stage's free part, which is
+   * what the scene is not told to keep clear. It lies with its hinge at the centre of that part,
+   * moved `openShift` to the right. `tiltLimit` is how far a drag can
    * tilt it. The times are those of picking it up or putting it back, of opening and of closing.
    */
   held: {
@@ -45,8 +46,10 @@ export const cascadeSettings: CascadeSettings = {
     case: { yaw: 37, roll: 1, size: 1.3 },
     cascade: { right: -0.86, rise: 0.06, depth: 0.6 },
     parallax: { pushX: 6.9, pushY: 4, float: 0.01 },
-    // A little to the left, clear of the Details card.
-    held: { x: -0.2, y: 0, z: 0.9, heldSize: 0.92, openSize: 0.92, openFill: 0.82, openShift: 0, tiltLimit: 35, pickUpTime: 0.6, openTime: 2.3, closeTime: 1.95 },
+    // A little to the left, clear of the Details card. Open, a little to the right: the lid slants
+    // towards the camera and is drawn larger than the tray, so with the hinge in the middle of
+    // the free part the Case would be seen left of the middle.
+    held: { x: -0.2, y: 0, z: 0.9, heldSize: 0.92, openSize: 0.92, openFill: 0.82, openShift: 0.09, tiltLimit: 35, pickUpTime: 0.6, openTime: 2.3, closeTime: 1.95 },
   },
   mobile: {
     camera: { posX: -0.25, posY: -0.55, dolly: 3.9, fov: 56 },
