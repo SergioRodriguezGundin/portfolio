@@ -33,8 +33,7 @@ export interface SceneSettings {
   /**
    * The Sheen. `travel` is how far its wedges turn about the Disc's centre as the pointer goes
    * from one side of the scene to the other while the Case is open, in degrees, and `strength`
-   * how bright the wedges are: 0 is none, and it is kept low so most of the Disc face stays
-   * graphite.
+   * how bright the wedges are: 0 is none.
    */
   sheen: { travel: number; strength: number };
 }
@@ -57,7 +56,7 @@ export const cascadeSettings: CascadeSettings = {
     // towards the camera and is drawn larger than the tray, so with the hinge in the middle of
     // the free part the Case would be seen left of the middle.
     held: { x: -0.2, y: 0, z: 0.9, heldSize: 0.92, openSize: 0.92, openFill: 0.82, openShift: 0.09, tiltLimit: 35, pickUpTime: 0.6, openTime: 2.3, closeTime: 1.95 },
-    sheen: { travel: 30, strength: 0.12 },
+    sheen: { travel: 30, strength: 0.62 },
   },
   mobile: {
     camera: { posX: -0.25, posY: -0.55, dolly: 3.9, fov: 56 },
@@ -67,6 +66,6 @@ export const cascadeSettings: CascadeSettings = {
     // In the upper part, clear of the Details card, with paper left above it and beside it to
     // press on, which puts it back.
     held: { x: 0, y: 0.91, z: 0.9, heldSize: 0.76, openSize: 0.76, openFill: 0.82, openShift: 0, tiltLimit: 35, pickUpTime: 0.6, openTime: 2.3, closeTime: 1.95 },
-    sheen: { travel: 30, strength: 0.12 },
+    sheen: { travel: 30, strength: 0.62 },
   },
 };
