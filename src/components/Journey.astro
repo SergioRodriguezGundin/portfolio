@@ -48,15 +48,21 @@ const projects = (await getCollection('projects'))
                     <dd>{project.period}</dd>
                   </dl>
                   <p data-wipe style='--i: 3'>{project.description}</p>
+                  {/* The same words as the Disc stickers on this Case's Disc, as text for every visitor. */}
+                  <ul class='journey__ideas' aria-label='Key ideas' data-wipe style='--i: 4'>
+                    {project.discStickers.map((idea) => (
+                      <li class='sp-tag sp-tag--blue'>{idea}</li>
+                    ))}
+                  </ul>
                   {project.stack.length > 0 && (
-                    <ul class='journey__stack' aria-label='Stack' data-wipe style='--i: 4'>
+                    <ul class='journey__stack' aria-label='Stack' data-wipe style='--i: 5'>
                       {project.stack.map((tech) => (
                         <li class='sp-tag'>{tech.name}</li>
                       ))}
                     </ul>
                   )}
                   {project.milestones.length > 0 && (
-                    <ul class='journey__milestones' aria-label='Milestones' data-wipe style='--i: 5'>
+                    <ul class='journey__milestones' aria-label='Milestones' data-wipe style='--i: 6'>
                       {project.milestones.map((milestone) => (
                         <li>
                           <span class='body-bold'>{milestone.title}</span>
@@ -85,7 +91,7 @@ const projects = (await getCollection('projects'))
         class='journey__action sp-btn sp-btn--primary'
         data-action
         data-wipe
-        style='--i: 6'
+        style='--i: 7'
         hidden
       ></button>
     </div>
@@ -138,6 +144,7 @@ const projects = (await getCollection('projects'))
     content: '·';
     margin-left: var(--space-2);
   }
+  .journey__ideas,
   .journey__stack {
     display: flex;
     flex-wrap: wrap;

@@ -98,6 +98,24 @@ test('Fanship is described with its real description, stack and milestones', asy
   await expect(journey.getByText(/placeholder|still to come/i)).toHaveCount(0);
 });
 
+test('an entry lists its project\x27s key ideas, the words of its Disc stickers', async ({ page }) => {
+  const entryOf = (name: string) =>
+    page
+      .getByRole('region', { name: 'Journey' })
+      .getByRole('article')
+      .filter({ has: page.getByRole('heading', { name, exact: true }) });
+
+  // The literals are the spec's, not read from the content.
+  for (const [name, ideas] of [
+    ['Fanship', ['Real-time game events', 'Custom game UI', 'Lead Engineer']],
+    ['La Liga Fantasy', ['+200K users', 'Angular to Next.js', 'Worldwide audience']],
+  ] as const) {
+    const list = entryOf(name).getByRole('list', { name: 'Key ideas' });
+    await expect(list).toBeVisible();
+    await expect(list.getByRole('listitem')).toHaveText([...ideas]);
+  }
+});
+
 /** The colour of one pixel of a Cover, at a point given as fractions of its width and height. */
 function pixelAt(cover: Locator, x: number, y: number) {
   return cover.evaluate(

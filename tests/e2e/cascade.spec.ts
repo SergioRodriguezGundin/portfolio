@@ -94,6 +94,20 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     await expect(journeyOf(page).getByRole('img', { name: /^Cover of/ })).toHaveCount(0);
   });
 
+  test('the Details card lists the Active Case\x27s key ideas, and they change with it', async ({ page }) => {
+    const ideas = () => activeEntry(page).getByRole('list', { name: 'Key ideas' }).getByRole('listitem');
+    // The literals are the spec's, not read from the content.
+    for (const [step, expected] of [
+      [0, ['Real-time game events', 'Custom game UI', 'Lead Engineer']],
+      [2, ['Squad Lead', 'Tech startup', 'Payments & subscriptions']],
+    ] as const) {
+      await scrollToStep(page, step);
+      await expectActive(page, step);
+      await expect(ideas()).toHaveText([...expected]);
+      await expect(ideas().first()).toBeVisible();
+    }
+  });
+
   test('every entry stays in the accessibility tree and the canvas is hidden from it', async ({ page }) => {
     const journey = journeyOf(page);
     for (const step of [0, 3]) {
