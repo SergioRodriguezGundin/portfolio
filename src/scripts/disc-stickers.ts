@@ -15,7 +15,7 @@ export interface DiscStickerParts {
   seed: number;
 }
 
-// to the silver rim, 0.495 from it; the Disc stickers lie wholly inside that band.
+// The image, square, over the whole Disc: its centre is the Disc's, and its edge the Disc's edge.
 const SIZE = 1024;
 
 // The Pass: an upright rounded rectangle, this wide for its height, its width as a fraction of
