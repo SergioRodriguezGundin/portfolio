@@ -15,8 +15,6 @@ export interface DiscStickerParts {
   seed: number;
 }
 
-// The image, square, over the whole Disc: its centre is the Disc's, and its edge the Disc's edge.
-// The Disc face is the band from the Clear ring, 0.1625 of the image's width from its centre, out
 // to the silver rim, 0.495 from it; the Disc stickers lie wholly inside that band.
 const SIZE = 1024;
 
@@ -27,9 +25,13 @@ const PASS_WIDTH = 0.28;
 // The round of its corners, as a fraction of its width.
 const PASS_CORNER = 0.09;
 
-// The Disc face, as fractions of the image's width from its centre, drawn in a little from the
-// Clear ring and the silver rim so the soft edge of a Disc sticker's cut stays off both.
-const FACE = { inner: 0.1625 + 0.003, outer: 0.495 - 0.003 };
+// The Disc face on the image, as fractions of its width from its centre: the Clear ring ends at
+// CLEAR_RING and the silver rim begins at RIM. The Disc stickers are placed `MARGIN` in from both,
+// so the soft edge of their cut stays off them.
+const CLEAR_RING = 0.1625;
+const RIM = 0.495;
+const MARGIN = 0.003;
+const FACE = { inner: CLEAR_RING + MARGIN, outer: RIM - MARGIN };
 
 /**
  * The Pass's die-cut outline, centred on its middle, as fractions of the image's width. Its round
@@ -51,8 +53,8 @@ function passOutline(): Point[] {
   ]) {
     for (let d = 0; d <= 90; d += step) {
       const a = ((from + d) * Math.PI) / 180;
-      const reach = d === 0 || d === 90 ? r : out;
-      points.push([cx + Math.cos(a) * reach, cy + Math.sin(a) * reach]);
+      const radius = d === 0 || d === 90 ? r : out;
+      points.push([cx + Math.cos(a) * radius, cy + Math.sin(a) * radius]);
     }
   }
   return points;

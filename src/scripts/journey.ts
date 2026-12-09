@@ -90,8 +90,11 @@ async function mount(section: HTMLElement) {
             );
             const discStickers = async () => {
               const { composeDiscStickers } = await import('./disc-stickers');
+              // A project with no seed gets no Disc stickers, rather than another project's Disc.
+              const seed = discStickerSeeds[parts.name];
+              if (seed === undefined) throw new Error(`${parts.name} has no Disc sticker seed`);
               const image = document.createElement('canvas');
-              await composeDiscStickers(image, { ideas, colours: parts.colours, seed: discStickerSeeds[parts.name] ?? 1 });
+              await composeDiscStickers(image, { ideas, colours: parts.colours, seed });
               return image;
             };
             return { cover, backCover, discStickers };

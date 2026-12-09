@@ -26,3 +26,5 @@ See the spec: `.scratch/disc-stickers/spec.md`. The look to aim for is `screensh
 - The words may read in any direction, upside down included, as the spec allows.
 - Screenshots: `screenshots/seed-<project>.png`, desktop.
 - Locally the Held Case's mobile tests and its desktop drag test fail on `v2.0` too, without this change. CI decides `pnpm check`.
+- After review: if the outlines cannot all fit, the placement throws after 50 restarts instead of looping for ever (ticket 04's larger templates could hit this). A project with no seed gets no Disc stickers rather than another project's.
+- Not covered: bit-identical `Math.cos`/`sin` across JS engines. A place right on a limit could be accepted on one engine and refused on another. Relative to the line out from the Disc's centre, a Pass points one of four ways, within 20 degrees: at its size it fits no other way.

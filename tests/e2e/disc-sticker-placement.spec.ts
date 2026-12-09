@@ -46,7 +46,7 @@ const PASS = roundedRect(0.28, 0.28 / 0.78, 0.28 * 0.09);
 const THREE_PASSES = [PASS, PASS, PASS];
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 // Three Passes and two small ornaments, one of them not convex: the most a Disc carries.
-const FIVE = [PASS, PASS, lobed(0.3, 0.2), roundedRect(0.08, 0.08, 0.02), lobed(0.1, 0.07)];
+const PASSES_AND_ORNAMENTS = [PASS, PASS, lobed(0.3, 0.2), roundedRect(0.08, 0.08, 0.02), lobed(0.1, 0.07)];
 
 /** The outline as it lies on the Disc: turned by `angle`, then moved to (x, y). */
 function laid(outline: Point[], { x, y, angle }: { x: number; y: number; angle: number }): Point[] {
@@ -102,7 +102,7 @@ test('the same seed gives the same places and angles', () => {
 });
 
 test('every Disc sticker lies wholly on the Disc face, clear of the Clear ring and the silver rim', () => {
-  for (const outlines of [THREE_PASSES, FIVE]) {
+  for (const outlines of [THREE_PASSES, PASSES_AND_ORNAMENTS]) {
     for (const seed of SEEDS) {
       placeDiscStickers(seed, outlines, FACE).forEach((place, i) => {
         expect(onTheFace(laid(outlines[i], place)), `seed ${seed}, Disc sticker ${i}`).toBe(true);
@@ -119,7 +119,7 @@ function overlap(a: Point[], b: Point[]): boolean {
 }
 
 test('no two Disc stickers overlap, by their die-cut outlines', () => {
-  for (const outlines of [THREE_PASSES, FIVE]) {
+  for (const outlines of [THREE_PASSES, PASSES_AND_ORNAMENTS]) {
     for (const seed of SEEDS) {
       const shapes = placeDiscStickers(seed, outlines, FACE).map((place, i) => laid(outlines[i], place));
       shapes.forEach((a, i) =>
@@ -143,7 +143,7 @@ test('each Disc sticker sits at its own angle, and the angles are spread over th
   const slices = Array(12).fill(0);
   let count = 0;
   for (const seed of SEEDS) {
-    const angles = placeDiscStickers(seed, FIVE, FACE).map((place) => place.angle);
+    const angles = placeDiscStickers(seed, PASSES_AND_ORNAMENTS, FACE).map((place) => place.angle);
     angles.forEach((a, i) =>
       angles.slice(i + 1).forEach((b) => expect(apart(a, b), `seed ${seed}`).toBeGreaterThanOrEqual(10)),
     );
@@ -166,4 +166,9 @@ test('two different seeds give visibly different Discs', () => {
     );
     expect(moved, `seeds ${seed} and ${SEEDS[(i + 1) % SEEDS.length]}`).toBe(true);
   }
+});
+
+test('outlines that cannot all fit on the Disc face are refused, not tried for ever', () => {
+  const tooMany = Array(12).fill(PASS);
+  expect(() => placeDiscStickers(1, tooMany, FACE)).toThrow();
 });

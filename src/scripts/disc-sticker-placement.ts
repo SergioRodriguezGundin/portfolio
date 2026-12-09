@@ -19,7 +19,7 @@ export interface Place {
 }
 
 /** A stream of numbers in [0, 1) from a seed: mulberry32, integer arithmetic only. */
-function random(seed: number): () => number {
+function seededStream(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -44,7 +44,7 @@ function edges(outline: readonly Point[]): Edge[] {
 }
 
 /** How far the Disc's centre is from the edge. */
-function reach([[ax, ay], [bx, by]]: Edge): number {
+function fromCentre([[ax, ay], [bx, by]]: Edge): number {
   const dx = bx - ax;
   const dy = by - ay;
   const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy)));
@@ -75,13 +75,15 @@ function overlap(a: readonly Point[], b: readonly Point[]): boolean {
 function onTheFace(outline: readonly Point[], face: DiscFace): boolean {
   return (
     outline.every(([x, y]) => Math.hypot(x, y) <= face.outer) &&
-    edges(outline).every((edge) => reach(edge) >= face.inner) &&
+    edges(outline).every((edge) => fromCentre(edge) >= face.inner) &&
     !inside([0, 0], outline)
   );
 }
 
 // How many places are tried for one Disc sticker before the whole Disc is started again.
 const TRIES = 400;
+// How many times the Disc is started again before the outlines are taken not to fit at all.
+const RESTARTS = 50;
 // How far a Disc sticker may turn from lying square to the Disc's edge, either way, in radians.
 const TILT = 0.35;
 // How far apart any two Disc stickers' angles are at least, in radians: each has its own.
@@ -100,12 +102,12 @@ function apart(a: number, b: number): number {
  * the angles are spread over the whole turn. If one cannot be placed, the Disc is started again, further along the same stream.
  */
 export function placeDiscStickers(seed: number, outlines: readonly (readonly Point[])[], face: DiscFace): Place[] {
-  const next = random(seed);
-  for (;;) {
+  const next = seededStream(seed);
+  for (let restart = 0; restart < RESTARTS; restart++) {
     const places: Place[] = [];
     const shapes: Point[][] = [];
     for (const [i, outline] of outlines.entries()) {
-      for (let t = 0; t < TRIES && places.length === i; t++) {
+      for (let attempt = 0; attempt < TRIES && places.length === i; attempt++) {
         const around = next() * 2 * Math.PI;
         const out = face.inner + next() * (face.outer - face.inner);
         const square = Math.floor(next() * 4) * (Math.PI / 2);
@@ -125,4 +127,5 @@ export function placeDiscStickers(seed: number, outlines: readonly (readonly Poi
     }
     if (places.length === outlines.length) return places;
   }
+  throw new Error(`${outlines.length} Disc stickers do not fit on the Disc face`);
 }
