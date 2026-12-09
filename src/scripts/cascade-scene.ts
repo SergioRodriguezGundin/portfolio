@@ -15,6 +15,11 @@ export interface CasePrint {
   cover: HTMLCanvasElement;
   /** The sheet with the Back cover and both Spines. */
   backCover: HTMLCanvasElement;
+  /**
+   * Composes the Disc stickers laid over the Disc face. Asked the first time the Case becomes the
+   * Held Case, and only then: the image is kept from then on.
+   */
+  discStickers(): Promise<HTMLCanvasElement>;
 }
 
 export interface CascadeScene {
@@ -248,30 +253,57 @@ function seeThroughToThePage(glass: THREE.MeshPhysicalMaterial) {
 }
 
 /**
- * Draws the Sheen on the Disc face: soft wedges of green, violet and blue light that fan out
- * from its centre. It is light the Disc reflects, so it is added to what the material sends
- * back, and it turns about the centre with the angle the Disc is seen from. `tilt` says the
- * rest: how much further the wedges are turned, in radians, how far their colours are shifted,
- * and how bright they are.
+ * Draws the Disc stickers and the Sheen on the Disc face.
+ *
+ * The Disc stickers are an image over the whole Disc, clear where there are none: where it is
+ * solid, the Disc face is vinyl in its colours, satin and not metal, so duller than the glossy
+ * graphite round it. `stickers` holds the image of the Disc in the Case that is out of the Cascade.
+ *
+ * The Sheen is soft wedges of green, violet and blue light that fan out from the centre. It is
+ * light the Disc reflects, so it is added to what the material sends back, and it turns about
+ * the centre with the angle the Disc is seen from. `tilt` says the rest: how much further the
+ * wedges are turned, in radians, how far their colours are shifted, and how bright they are. It
+ * is not drawn over a Disc sticker.
  */
-function drawSheenOn(discFace: THREE.MeshStandardMaterial, tilt: SheenUniforms) {
+function drawDiscFace(discFace: THREE.MeshStandardMaterial, tilt: SheenUniforms, stickers: { value: THREE.Texture }) {
   // The Disc face's UVs: its centre is (0.5, 0.5) and its edge is 0.5 away.
   discFace.defines = { ...discFace.defines, USE_UV: '' };
   discFace.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, tilt);
+    Object.assign(shader.uniforms, tilt, { discStickers: stickers });
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-${SHEEN_UNIFORMS}`)
+${DISC_FACE_UNIFORMS}`)
+      .replace('#include <map_fragment>', STICKERS)
+      .replace('#include <metalnessmap_fragment>', VINYL)
       .replace('#include <emissivemap_fragment>', SHEEN);
   };
 }
 
 type SheenUniforms = Record<'sheenTurn' | 'sheenShift' | 'sheenStrength', { value: number }>;
 
-const SHEEN_UNIFORMS = /* glsl */ `
+// The vinyl's roughness: satin.
+const VINYL_ROUGHNESS = 0.55;
+
+const DISC_FACE_UNIFORMS = /* glsl */ `
   uniform float sheenTurn;
   uniform float sheenShift;
   uniform float sheenStrength;
+  uniform sampler2D discStickers;
+`;
+
+// \`sticker\` is declared here and read again by VINYL and SHEEN, which come later in the shader.
+const STICKERS = /* glsl */ `
+  #include <map_fragment>
+  // Its alpha is how much of the Disc face is vinyl there. Its colour is premultiplied by it, so
+  // the edge of a Disc sticker blends into the graphite without a dark fringe.
+  vec4 sticker = texture2D( discStickers, vUv );
+  diffuseColor.rgb = diffuseColor.rgb * ( 1.0 - sticker.a ) + sticker.rgb;
+`;
+
+const VINYL = /* glsl */ `
+  #include <metalnessmap_fragment>
+  metalnessFactor = mix( metalnessFactor, 0.0, sticker.a );
+  roughnessFactor = mix( roughnessFactor, ${VINYL_ROUGHNESS.toFixed(2)}, sticker.a );
 `;
 
 const SHEEN = /* glsl */ `
@@ -302,7 +334,7 @@ const SHEEN = /* glsl */ `
         : mix( violet, green, hue - 2.0 );
       sheen += light * colour;
     }
-    totalEmissiveRadiance += sheenStrength * sheen;
+    totalEmissiveRadiance += sheenStrength * sheen * ( 1.0 - sticker.a );
   }
 `;
 
@@ -346,7 +378,11 @@ export function createCascadeScene(
   // ring is the Glass's material.
   const graphite = new THREE.MeshStandardMaterial({ color: 0x45474d, metalness: 0.6, roughness: 0.1 });
   const sheen: SheenUniforms = { sheenTurn: { value: 0 }, sheenShift: { value: 0 }, sheenStrength: { value: 0 } };
-  drawSheenOn(graphite, sheen);
+  // Until a Case's Disc stickers are composed, its Disc face is bare.
+  const bare = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  bare.needsUpdate = true;
+  const stickers = { value: bare as THREE.Texture };
+  drawDiscFace(graphite, sheen, stickers);
   const silver = new THREE.MeshStandardMaterial({ color: 0xd8dadc, metalness: 1, roughness: 0.25 });
   const glassEnvironment = glassStudio(renderer);
   // Physical glass: it transmits and refracts what is behind it, and it is colourless, so a
@@ -404,6 +440,7 @@ export function createCascadeScene(
     plastic,
     paper,
     graphite,
+    bare,
     silver,
     glass,
     reflections,
@@ -473,6 +510,46 @@ export function createCascadeScene(
     reach.union(part.geometry.boundingBox!);
   }
   const spread = 2 * (reach.max.x - model.hinge.x);
+
+  // Each Case's Disc stickers, composed the first time it becomes the Held Case and kept.
+  const discStickers = new Map<number, Promise<THREE.Texture>>();
+  /**
+   * Lays the Disc stickers of this Case over the Disc face, once they are composed. On a narrow
+   * screen the Disc is too small for their words to be read, and it carries none: they are not
+   * even composed. Crossing the mobile width puts the Held Case back, so the next one is laid anew.
+   */
+  function stickOn(index: number) {
+    stickers.value = bare;
+    delete canvas.dataset.discStickers;
+    if (mobile.matches) return;
+    let composed = discStickers.get(index);
+    if (!composed) {
+      composed = prints[index].discStickers().then((image) => {
+        const texture = new THREE.CanvasTexture(image);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 8;
+        // The image's top is the Disc face's top, as glTF's UVs are.
+        texture.flipY = false;
+        texture.premultiplyAlpha = true;
+        // Sent to the graphics card now, rather than in the middle of a frame of the pick-up.
+        renderer.initTexture(texture);
+        disposables.push(texture);
+        return texture;
+      });
+      discStickers.set(index, composed);
+    }
+    composed.then(
+      (texture) => {
+        // The interior may have moved on to another Case in the meantime.
+        if (lifted !== index) return;
+        stickers.value = texture;
+        canvas.dataset.discStickers = String(index);
+        wake();
+      },
+      // Without its Disc stickers, the Disc face stays bare.
+      () => discStickers.delete(index),
+    );
+  }
 
   // The veil: a sheet of the page's paper over the whole Cascade, whatever stands in front of it.
   const veil = new THREE.Mesh(
@@ -547,6 +624,7 @@ export function createCascadeScene(
     if (index !== undefined) {
       cases[index].add(interior);
       cases[index].traverse((part) => part.layers.set(HELD_LAYER));
+      stickOn(index);
       for (const tray of plainTrays[index]) tray.visible = false;
     }
   }

@@ -16,6 +16,21 @@ const projectsCollection = defineCollection({
     // The Cover illustration; without one the Cover is a flat fill in the first brand colour.
     illustration: z.string().optional(),
     description: z.string(),
+    // The key ideas of what the project was like to work on: the words of its Disc stickers,
+    // and a list in its Details card. Never a full sentence.
+    discStickers: z
+      .array(
+        z
+          .string()
+          .trim()
+          .max(24)
+          .refine((idea) => {
+            const words = idea.split(/\s+/).filter(Boolean).length;
+            return words >= 1 && words <= 4;
+          }, 'A Disc sticker carries one to four words.'),
+      )
+      .min(1)
+      .max(3),
     milestones: z.array(z.object({
       strongPoints: z.array(z.string()).optional(),
       title: z.string(),

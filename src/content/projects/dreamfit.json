@@ -9,6 +9,11 @@
     "#84bd00"
   ],
   "description": "Webtools-Dreamfit implemented a tailor-made evaluation system, to listen to your voice through surveys. Manage your data and get insights.",
+  "discStickers": [
+    "First steps",
+    "Architecture design",
+    "Fullstack"
+  ],
   "milestones": [
     {
       "strongPoints": [

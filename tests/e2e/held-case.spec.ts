@@ -250,6 +250,28 @@ test.describe('with a Case held', () => {
       await expectActive(page, 1);
     });
 
+    test('on a narrow screen its Disc carries no Disc stickers', async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'on a wide screen the Disc carries its Disc stickers');
+      // Long enough for them to have been composed, had they been asked for.
+      await page.waitForTimeout(1000);
+      await expect(sceneCanvas(page)).not.toHaveAttribute('data-disc-stickers');
+    });
+
+    test('its Disc carries its project\x27s Disc stickers, and another Held Case its own', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'on a narrow screen the Disc carries no Disc stickers');
+      // The canvas says which Case's Disc stickers are on the Disc face, by its place in Journey.
+      await expect(sceneCanvas(page)).toHaveAttribute('data-disc-stickers', '0');
+      await page.keyboard.press('Escape');
+      await expectCase(page, 'cascade');
+      await scrollToStep(page, 1);
+      await expectActive(page, 1);
+      // The scene draws only what it has been seen to show.
+      await page.waitForTimeout(500);
+      await click(page, onActive(isMobile));
+      await expectCase(page, 'held');
+      await expect(sceneCanvas(page)).toHaveAttribute('data-disc-stickers', '1');
+    });
+
     test('a drag does not turn it', async ({ page }) => {
       await drag(page, { x: 0.8, y: OUTSIDE.y }, { x: 0.3, y: OUTSIDE.y });
       await page.waitForTimeout(300);

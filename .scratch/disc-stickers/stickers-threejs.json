@@ -1,0 +1,612 @@
+{
+  "esquema": "especificacion_stickers_threejs",
+  "version": "1.0",
+  "idioma": "es",
+  "alcance": "Cinco pegatinas catalogadas a partir de las fotos adjuntas. Incluye guía de reconstrucción, textos y siluetas aproximadas. Las fotografías no proporcionan escala física ni identifican el sustrato con certeza.",
+  "convenciones": {
+    "recorte_px_xywh": "[x, y, ancho, alto] en la foto de 720 × 1600 px, con origen arriba a la izquierda. Incluye un pequeño margen de trabajo.",
+    "bbox_normalizado": "[x, y, ancho, alto] en el frente reconstruido, con origen arriba a la izquierda. Las cajas de las capas son aproximadas y pueden solaparse.",
+    "contorno_svg": {
+      "viewBox": [
+        0,
+        0,
+        1000,
+        1000
+      ],
+      "descripcion": "El atributo d individual contiene un trazado exterior cerrado. Escalar el eje X al ancho objetivo y el eje Y al alto objetivo. Los puntos de control Bézier pueden salir ligeramente del viewBox.",
+      "agujeros": [],
+      "nota": "Las zonas blancas o claras internas pertenecen al arte o al sustrato y se mantienen opacas."
+    },
+    "escala": "Ancho y profundidad configurables por pegatina. La proporción ancho/alto es visual y aproximada. Emplear la misma unidad de escena en todos los ejes."
+  },
+  "paletas_srgb_aproximadas": {
+    "azul_sobre_blanco": {
+      "sustrato": "#F2F1ED",
+      "azul_marino": "#172B60",
+      "interior_claro": "#F5F5F1"
+    },
+    "credencial_y_qwencito": {
+      "sustrato": "#F4F2EB",
+      "negro": "#161921",
+      "violeta_oscuro": "#282060",
+      "violeta": "#443187",
+      "lavanda": "#C8B6E9",
+      "amarillo": "#EAC84E"
+    },
+    "burn_tokens": {
+      "foil_neutro": "#C5C1C8",
+      "negro": "#14131A",
+      "violeta": "#382671"
+    }
+  },
+  "pipeline_texturas": {
+    "nombres_sugeridos": "{id}.base-color.png y, para la pieza holográfica, {id}.iridescence-mask.png. Las rutas son convenciones para exportar las texturas.",
+    "resolucion": "2048 px en el lado mayor para primeros planos y 1024 px para uso general. Mantener la relación de aspecto con un margen transparente idéntico para todos los mapas.",
+    "base_color": {
+      "formato": "PNG RGBA",
+      "colorSpace": "THREE.SRGBColorSpace",
+      "canales": {
+        "RGB": "Tintas y color base del soporte, sin luces, sombras, pared ni arcoíris horneado.",
+        "A": "Silueta del troquel. Interior opaco y exterior transparente."
+      },
+      "preparacion": "Rectificar cada fotografía, redibujar texto y gráficos en capas y exportar con antialias. Extender el RGB del borde unos píxeles bajo el alfa cero para evitar halos al filtrar."
+    },
+    "iridescence_mask": {
+      "formato": "PNG RGB",
+      "colorSpace": "THREE.NoColorSpace",
+      "asignacion": "MeshPhysicalMaterial.iridescenceMap",
+      "canal_R": "Intensidad local del foil, modula iridescence.",
+      "opcional_canal_G": "Mapa de espesor óptico cuando se asigna la misma textura a iridescenceThicknessMap. Si se usa, definir una modulación suave, sin fijar el arcoíris observado en la fotografía."
+    }
+  },
+  "threejs": {
+    "plano": {
+      "uso": "Pegatina frontal o vista lejana.",
+      "geometria": "THREE.PlaneGeometry(ancho, alto), sobre XY y con el frente hacia +Z.",
+      "material": {
+        "map": "base_color",
+        "alphaTest": 0.5,
+        "transparent": false,
+        "side": "THREE.FrontSide"
+      },
+      "uv": "Conservar el mismo encuadre que el PNG. Three.js usa UV con origen inferior para la geometría. Si el mapa representa coordenadas de imagen con v hacia abajo, calcular v como 1 menos la coordenada vertical normalizada y conservar la orientación vertical habitual del TextureLoader."
+    },
+    "volumen": {
+      "uso": "Pegatina independiente con canto visible y posibilidad de rotación.",
+      "geometria": "Leer el contorno con SVGLoader, convertirlo en THREE.Shape en el plano XY con Y hacia arriba, normalizar a ancho y alto, y extruir en +Z. Centrar el objeto en XY.",
+      "opciones_recomendadas": {
+        "clase": "THREE.ExtrudeGeometry",
+        "depth_sobre_ancho": 0.003,
+        "curveSegments": 24,
+        "steps": 1,
+        "bevelEnabled": false
+      },
+      "materiales": {
+        "tapas_grupo_0": "Asignar la textura al frente. Si la pieza va a mostrar el reverso, separar las caras traseras del grupo de tapas y asignarles un material liso.",
+        "canto_grupo_1": "Material liso sin mapa, blanco cálido para vinilo y plata neutra para foil."
+      },
+      "uv_frontal": "Proyectar las coordenadas de la cara a los límites del lienzo de exportación, incluyendo su margen transparente. Hacer coincidir la silueta del PNG con el contorno final. Con troquel geométrico y textura alineada, la cara puede ser opaca."
+    },
+    "sobre_superficie": {
+      "uso": "Aplicar la pegatina a una malla con curvatura leve.",
+      "geometria": "THREE.DecalGeometry desde three/addons/geometries/DecalGeometry.js. Orientar el proyector a la normal local y limitar su profundidad a la superficie objetivo.",
+      "material": {
+        "map": "base_color",
+        "alphaTest": 0.5,
+        "transparent": false,
+        "depthTest": true,
+        "depthWrite": false,
+        "polygonOffset": true,
+        "polygonOffsetFactor": -1,
+        "polygonOffsetUnits": -1
+      }
+    },
+    "iluminacion": "Usar luz difusa para conservar el blanco y la lectura del arte. Para el foil, emplear un entorno con reflejos y comprobar la pieza desde varios ángulos."
+  },
+  "materiales": {
+    "vinilo_azul_satinado": {
+      "clase": "THREE.MeshPhysicalMaterial",
+      "color": "#FFFFFF",
+      "metalness": 0,
+      "roughness": 0.52,
+      "clearcoat": 0.16,
+      "clearcoatRoughness": 0.42,
+      "canto": "#E9E7DF",
+      "descripcion": "Soporte blanco roto con tinta azul marino y reflejo suave."
+    },
+    "vinilo_credencial": {
+      "clase": "THREE.MeshPhysicalMaterial",
+      "color": "#FFFFFF",
+      "metalness": 0,
+      "roughness": 0.57,
+      "clearcoat": 0.1,
+      "clearcoatRoughness": 0.45,
+      "canto": "#EAE7DF",
+      "descripcion": "Aspecto de vinilo impreso satinado, con tintas planas y alto contraste."
+    },
+    "foil_holografico": {
+      "clase": "THREE.MeshPhysicalMaterial",
+      "color": "#FFFFFF",
+      "metalness": 0.35,
+      "roughness": 0.25,
+      "clearcoat": 0.82,
+      "clearcoatRoughness": 0.2,
+      "iridescence": 0.95,
+      "iridescenceIOR": 1.45,
+      "iridescenceThicknessMinimum": 120,
+      "iridescenceThicknessMaximum": 420,
+      "canto": "#B5B1BA",
+      "descripcion": "Punto de partida para foil plateado con cambio de color angular. El espesor óptico se ajusta en nanómetros y es independiente del grosor geométrico. Opcionalmente, usar una metalnessMap con valores bajos bajo la tinta y altos en foil descubierto para conservar el negro."
+    }
+  },
+  "stickers": [
+    {
+      "id": "come_to_the_open_side",
+      "nombre": "Come to the Open Side",
+      "referencia": {
+        "archivo": "pegatinas1.jpeg",
+        "posicion": "superior",
+        "recorte_px_xywh": [
+          19,
+          145,
+          660,
+          550
+        ]
+      },
+      "proporcion_ancho_alto": 1.24,
+      "material": "vinilo_azul_satinado",
+      "contorno_svg_d": "M 65 790 C 36 704 22 624 35 538 C 48 431 116 389 135 324 L 128 252 Q 125 209 180 171 Q 221 126 308 151 L 396 166 C 524 78 627 16 755 20 C 887 12 947 105 942 234 C 971 302 923 414 875 486 L 909 665 C 964 668 990 727 991 823 C 1000 938 967 973 904 977 L 109 987 C 35 984 13 952 12 889 Q 9 825 65 790 Z",
+      "capas": [
+        {
+          "id": "base",
+          "bbox_normalizado": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "descripcion": "Blanco roto opaco con margen perimetral amplio. Silueta asimétrica con parte superior lobulada y base inferior casi recta."
+        },
+        {
+          "id": "portal",
+          "bbox_normalizado": [
+            0.15,
+            0.15,
+            0.36,
+            0.57
+          ],
+          "descripcion": "Puerta futurista entreabierta a la izquierda, en vista de tres cuartos. Marco azul marino de dos perfiles, esquinas superiores achaflanadas, paneles finos y umbral escalonado. El interior es blanco con estrellas diminutas."
+        },
+        {
+          "id": "orbitas",
+          "bbox_normalizado": [
+            0.07,
+            0.08,
+            0.82,
+            0.59
+          ],
+          "descripcion": "Arcos elípticos incompletos que rodean la puerta. Líneas azules finas, puntos sólidos de varios diámetros y estrellas de cuatro puntas."
+        },
+        {
+          "id": "trayectoria",
+          "bbox_normalizado": [
+            0.27,
+            0.34,
+            0.41,
+            0.24
+          ],
+          "descripcion": "Trazo discontinuo que sale de la puerta y sube hacia la derecha, con punta triangular maciza."
+        },
+        {
+          "id": "titular",
+          "bbox_normalizado": [
+            0.06,
+            0.66,
+            0.88,
+            0.27
+          ],
+          "texto": [
+            "COME TO",
+            "THE OPEN SIDE"
+          ],
+          "descripcion": "Dos líneas de sans serif gruesa en mayúsculas. COME TO va centrado entre rayas finas. En el segundo renglón, THE es más pequeño que OPEN SIDE y comparte su línea base."
+        }
+      ]
+    },
+    {
+      "id": "open_source",
+      "nombre": "Open Source",
+      "referencia": {
+        "archivo": "pegatinas1.jpeg",
+        "posicion": "inferior",
+        "recorte_px_xywh": [
+          4,
+          909,
+          716,
+          568
+        ],
+        "detalle": "El extremo derecho queda parcialmente fuera del encuadre."
+      },
+      "proporcion_ancho_alto": 1.3,
+      "material": "vinilo_azul_satinado",
+      "precision_contorno": "Estimado. Completar visualmente el borde derecho usando la curva de las órbitas.",
+      "contorno_svg_d": "M 108 414 C 42 336 29 239 61 136 C 82 63 149 13 223 23 C 292 26 344 68 411 86 Q 460 88 498 38 Q 554 -8 612 65 C 641 74 690 53 751 53 C 874 41 943 101 962 180 C 993 220 994 298 981 352 C 1008 459 977 546 899 630 C 928 699 983 805 951 889 C 918 983 823 987 732 971 Q 640 957 565 909 C 520 978 448 988 405 900 C 328 940 269 976 169 960 Q 28 950 17 827 C -6 688 44 521 108 414 Z",
+      "capas": [
+        {
+          "id": "base",
+          "bbox_normalizado": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "descripcion": "Fondo blanco roto opaco, troquel lobulado alrededor de la ventana, las órbitas y las estrellas."
+        },
+        {
+          "id": "orbitas",
+          "bbox_normalizado": [
+            0.08,
+            0.06,
+            0.88,
+            0.84
+          ],
+          "descripcion": "Óvalos cruzados tipo átomo con trazos azul marino. Recortarlos por la ventana frontal y añadir nodos circulares y estrellas de cuatro puntas en blanco y azul."
+        },
+        {
+          "id": "ventana_terminal",
+          "bbox_normalizado": [
+            0.19,
+            0.14,
+            0.66,
+            0.63
+          ],
+          "descripcion": "Ventana rectangular con esquinas redondeadas, marco grueso azul marino, barra superior azul con tres círculos blancos a la izquierda y panel de lectura claro."
+        },
+        {
+          "id": "respuesta_http",
+          "bbox_normalizado": [
+            0.24,
+            0.26,
+            0.57,
+            0.15
+          ],
+          "texto": [
+            "GET /OPEN-SOURCE HTTP/1.1",
+            "HTTP/1.1 200 OK",
+            "ACCESS-CONTROL-ALLOW-ORIGIN: *"
+          ],
+          "descripcion": "Monoespaciada en mayúsculas, peso negrita, azul marino, en tres renglones alineados a la izquierda."
+        },
+        {
+          "id": "titular",
+          "bbox_normalizado": [
+            0.23,
+            0.45,
+            0.51,
+            0.28
+          ],
+          "texto": [
+            "OPEN",
+            "SOURCE"
+          ],
+          "descripcion": "Dos renglones grandes alineados a la izquierda. OPEN va en sans serif pesada y SOURCE en sans serif ligera."
+        }
+      ]
+    },
+    {
+      "id": "inference_department",
+      "nombre": "Inference Department",
+      "referencia": {
+        "archivo": "pegatinas2.jpeg",
+        "posicion": "superior",
+        "recorte_px_xywh": [
+          140,
+          226,
+          510,
+          656
+        ]
+      },
+      "proporcion_ancho_alto": 0.78,
+      "material": "vinilo_credencial",
+      "contorno_svg_d": "M 101 7 L 901 7 Q 992 7 992 96 L 992 902 Q 992 993 901 993 L 101 993 Q 8 993 8 902 L 8 96 Q 8 7 101 7 Z",
+      "capas": [
+        {
+          "id": "marco",
+          "bbox_normalizado": [
+            0.05,
+            0.035,
+            0.9,
+            0.925
+          ],
+          "descripcion": "Credencial vertical. Marco de línea casi negra con esquinas redondeadas sobre soporte marfil y margen exterior limpio."
+        },
+        {
+          "id": "cabecera",
+          "bbox_normalizado": [
+            0.075,
+            0.055,
+            0.85,
+            0.14
+          ],
+          "descripcion": "Franja violeta oscuro. A la izquierda, emblema hexagonal blanco con facetas angulares. A la derecha, barras blancas verticales de distintos anchos, sin numeración visible."
+        },
+        {
+          "id": "titulo",
+          "bbox_normalizado": [
+            0.12,
+            0.22,
+            0.77,
+            0.19
+          ],
+          "texto": [
+            "INFERENCE",
+            "DEPARTMENT"
+          ],
+          "descripcion": "Sans serif negra, pesada y compacta en dos líneas, con filete violeta debajo."
+        },
+        {
+          "id": "globo_emblema",
+          "bbox_normalizado": [
+            0.105,
+            0.43,
+            0.79,
+            0.24
+          ],
+          "descripcion": "Globo elíptico negro de meridianos y paralelos. Emblema hexagonal violeta con faceta blanca al centro. Asteriscos negros a ambos lados."
+        },
+        {
+          "id": "autorizacion",
+          "bbox_normalizado": [
+            0.125,
+            0.69,
+            0.75,
+            0.046
+          ],
+          "texto": "AUTHORIZED PERSONNEL",
+          "descripcion": "Negro, mayúsculas pequeñas con espaciado amplio."
+        },
+        {
+          "id": "firma",
+          "bbox_normalizado": [
+            0.06,
+            0.755,
+            0.88,
+            0.118
+          ],
+          "texto": "HELMCODE",
+          "descripcion": "Banda casi negra. Flecha diagonal ascendente violeta en una celda izquierda, separada por filete claro. Marca violeta con tracking amplio a la derecha."
+        },
+        {
+          "id": "pie",
+          "bbox_normalizado": [
+            0.1,
+            0.89,
+            0.8,
+            0.06
+          ],
+          "texto": "EU • 2026",
+          "descripcion": "Texto negro a la izquierda, globo reticulado pequeño hacia el centro y tres barras negras inclinadas a la derecha."
+        }
+      ]
+    },
+    {
+      "id": "qwencito",
+      "nombre": "Qwencito",
+      "referencia": {
+        "archivo": "pegatinas2.jpeg",
+        "posicion": "inferior",
+        "recorte_px_xywh": [
+          8,
+          1125,
+          711,
+          397
+        ]
+      },
+      "proporcion_ancho_alto": 1.86,
+      "material": "vinilo_credencial",
+      "contorno_svg_d": "M 57 384 Q 38 285 128 253 Q 148 180 205 150 Q 236 58 276 91 Q 330 18 352 131 Q 374 148 379 215 Q 411 119 453 240 L 485 342 L 593 350 Q 561 239 605 150 C 663 34 781 52 858 110 Q 907 167 903 309 L 946 330 C 994 355 992 434 983 473 Q 1010 548 984 614 Q 1011 740 966 814 L 823 831 Q 796 957 749 970 Q 712 975 688 914 Q 660 948 484 946 Q 427 954 403 886 L 313 879 Q 284 826 250 840 Q 204 897 155 848 Q 91 832 91 751 Q 42 733 41 676 Q 15 652 14 587 Q 3 506 50 476 Q 19 424 57 384 Z",
+      "capas": [
+        {
+          "id": "base",
+          "bbox_normalizado": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "descripcion": "Silueta ancha de vinilo blanco con salientes para la corona, el bocadillo y el rótulo inferior."
+        },
+        {
+          "id": "emblema",
+          "bbox_normalizado": [
+            0.11,
+            0.29,
+            0.28,
+            0.52
+          ],
+          "descripcion": "Emblema Qwen en forma de nudo angular de seis puntas con hueco triangular y facetas alternas moradas y blancas. Tres trazos de énfasis a la izquierda."
+        },
+        {
+          "id": "corona",
+          "bbox_normalizado": [
+            0.16,
+            0.08,
+            0.14,
+            0.24
+          ],
+          "descripcion": "Corona dibujada en línea violeta, ligeramente inclinada y separada del emblema."
+        },
+        {
+          "id": "titulo",
+          "bbox_normalizado": [
+            0.33,
+            0.39,
+            0.63,
+            0.39
+          ],
+          "texto": "Qwencito",
+          "descripcion": "Palabra negra de trazo de pincel sobre una franja amarilla irregular. Subrayado negro curvo y tres rayas cortas de énfasis a la derecha."
+        },
+        {
+          "id": "bocadillo",
+          "bbox_normalizado": [
+            0.61,
+            0.12,
+            0.28,
+            0.36
+          ],
+          "texto": [
+            "Best model",
+            "ever"
+          ],
+          "descripcion": "Óvalo de contorno violeta y rabillo descendente hacia el título. Texto manuscrito violeta, con «ever» subrayado."
+        },
+        {
+          "id": "firma",
+          "bbox_normalizado": [
+            0.42,
+            0.78,
+            0.25,
+            0.13
+          ],
+          "texto": "qwen ↗",
+          "descripcion": "Pincelada rectangular lavanda con texto violeta oscuro espaciado y flecha ascendente."
+        },
+        {
+          "id": "destellos",
+          "bbox_normalizado": [
+            0.34,
+            0.23,
+            0.49,
+            0.69
+          ],
+          "descripcion": "Dos estrellas de cuatro puntas de contorno violeta, una sobre el inicio del titular y otra junto a la firma inferior."
+        }
+      ]
+    },
+    {
+      "id": "burn_tokens_not_money",
+      "nombre": "Burn Tokens, Not Money",
+      "referencia": {
+        "archivo": "pegatinas3.jpeg",
+        "posicion": "centro inferior",
+        "recorte_px_xywh": [
+          2,
+          600,
+          702,
+          657
+        ]
+      },
+      "proporcion_ancho_alto": 1.09,
+      "material": "foil_holografico",
+      "contorno_svg_d": "M 17 688 C 0 627 12 544 54 484 Q 83 445 123 426 C 143 376 180 248 232 217 Q 264 200 282 204 C 315 126 413 80 482 79 C 556 78 586 61 578 20 Q 596 -15 629 20 L 663 48 Q 689 59 698 31 Q 733 8 755 74 L 770 151 Q 822 133 847 178 L 852 212 Q 891 196 931 232 L 979 293 Q 1001 316 990 386 L 973 445 Q 966 468 949 480 Q 988 488 982 542 Q 1005 590 978 639 L 927 702 Q 901 734 914 779 C 915 871 871 950 776 971 L 726 989 L 688 966 Q 660 1000 622 989 L 241 979 Q 196 975 183 951 Q 104 944 72 913 Q 32 884 36 833 Q -5 784 14 743 L 40 719 Z",
+      "capas": [
+        {
+          "id": "sustrato",
+          "bbox_normalizado": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "descripcion": "Foil de base plata o perla de alto brillo. Dejar visible en el margen troquelado, en los espacios entre las llamas y alrededor de las letras. El arcoíris de la fotografía corresponde al reflejo observado."
+        },
+        {
+          "id": "llamas",
+          "bbox_normalizado": [
+            0.035,
+            0.025,
+            0.88,
+            0.9
+          ],
+          "descripcion": "Llamas macizas de color violeta oscuro. Las lenguas curvas salen hacia arriba y recorren los lados. Intercalar vacíos que dejen ver el foil."
+        },
+        {
+          "id": "titulo",
+          "bbox_normalizado": [
+            0.15,
+            0.24,
+            0.73,
+            0.5
+          ],
+          "texto": [
+            "BURN",
+            "TOKENS"
+          ],
+          "descripcion": "Dos líneas de lettering manual grueso negro, inclinado, de bordes suaves y gesto de pincel. TOKENS ocupa casi todo el ancho y lleva un subrayado grueso prolongado."
+        },
+        {
+          "id": "subtitulo",
+          "bbox_normalizado": [
+            0.23,
+            0.72,
+            0.5,
+            0.16
+          ],
+          "texto": "NOT MONEY",
+          "descripcion": "Lettering negro más pequeño y estrecho. Añadir filete violeta debajo."
+        },
+        {
+          "id": "emblema",
+          "bbox_normalizado": [
+            0.76,
+            0.24,
+            0.2,
+            0.23
+          ],
+          "descripcion": "Emblema hexagonal con borde violeta, campo casi negro y una faceta violeta central."
+        },
+        {
+          "id": "rayos_corona",
+          "bbox_normalizado": [
+            0.67,
+            0.49,
+            0.29,
+            0.47
+          ],
+          "descripcion": "Rayo negro a la derecha, tres puntos morados junto al rayo y corona negra inclinada hacia la derecha en la parte inferior."
+        },
+        {
+          "id": "firma",
+          "bbox_normalizado": [
+            0.26,
+            0.9,
+            0.38,
+            0.07
+          ],
+          "texto": "HELMCODE",
+          "descripcion": "Mayúsculas negras espaciadas con sendos guiones cortos a los lados."
+        }
+      ],
+      "mascara_iridiscencia": {
+        "foil_expuesto": 1,
+        "llamas_impresas": 0.2,
+        "tinta_negra": 0.04,
+        "fuera_del_troquel": 0,
+        "nota": "Valores de partida para el canal R. Reducir el efecto sobre el texto para preservar el contraste."
+      }
+    }
+  ],
+  "referencias": [
+    {
+      "url": "https://threejs.org/docs/pages/MeshPhysicalMaterial.html",
+      "uso": "Propiedades físicas y canales de mapas de iridiscencia."
+    },
+    {
+      "url": "https://threejs.org/docs/pages/SVGLoader.html",
+      "uso": "Conversión de la silueta SVG a Shape."
+    },
+    {
+      "url": "https://threejs.org/docs/pages/ExtrudeGeometry.html",
+      "uso": "Geometría extruida con tapas y canto."
+    },
+    {
+      "url": "https://threejs.org/docs/pages/DecalGeometry.html",
+      "uso": "Proyección de decals sobre mallas."
+    },
+    {
+      "url": "https://threejs.org/manual/pages/color-management.html",
+      "uso": "Espacios de color para texturas de color y máscaras."
+    }
+  ]
+}

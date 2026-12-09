@@ -76,13 +76,25 @@ async function mount(section: HTMLElement) {
           settle('case model');
           return model;
         }),
-      // The sheet at the back of each Case is composed only here: the list never shows it.
+      // The sheet at the back of each Case is composed only here: the list never shows it. The
+      // Disc stickers are composed later still, by the scene, when the Case is first held.
       import('./back-cover').then(({ composeBackCover }) =>
         Promise.all(
-          covers.map(async (cover) => {
+          covers.map(async (cover, i) => {
             const backCover = document.createElement('canvas');
-            await composeBackCover(backCover, JSON.parse(cover.dataset.parts!));
-            return { cover, backCover };
+            const parts = JSON.parse(cover.dataset.parts!);
+            await composeBackCover(backCover, parts);
+            // The ideas are the ones the Details card lists.
+            const ideas = [...entries[i].querySelectorAll('[data-key-ideas] li')].map(
+              (idea) => idea.textContent!.trim(),
+            );
+            const discStickers = async () => {
+              const { composeDiscStickers } = await import('./disc-stickers');
+              const image = document.createElement('canvas');
+              await composeDiscStickers(image, { ideas, colours: parts.colours });
+              return image;
+            };
+            return { cover, backCover, discStickers };
           }),
         ),
       ),

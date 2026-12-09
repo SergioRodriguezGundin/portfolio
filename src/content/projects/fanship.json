@@ -9,6 +9,11 @@
     "#385b8f"
   ],
   "description": "Fanship was conceived as a platform to bring the e-sports community closer to its favourite teams. It is a desktop app built with Electron and Angular 21, with Supabase for the database, authentication and storage. It reads what happens in Counter-Strike in real time and replaces the game's UI with a custom one, where fans complete missions, clear levels and collect the players of their membership or favourite team.",
+  "discStickers": [
+    "Real-time game events",
+    "Custom game UI",
+    "Lead Engineer"
+  ],
   "milestones": [
     {
       "strongPoints": [
