@@ -44,9 +44,9 @@ async function composeWhole(page: Page, parts: Parts): Promise<Layout> {
   }, parts);
 }
 
-/** Composes a sheet with the name alone: no Tagline, Screenshots, features, stack or credits. */
+/** Composes a sheet with the name alone, as its Tagline too: no Screenshots, features, stack or credits. */
 function compose(page: Page, name: string, colour: string) {
-  return composeWhole(page, { name, colours: [colour], screenshots: [], features: [], stack: [], credits: [] });
+  return composeWhole(page, { name, tagline: name, colours: [colour], screenshots: [], features: [], stack: [], credits: [] });
 }
 
 /** How many of a box's pixels are within `near` of `ink` in every channel, and how many are not. */
@@ -157,7 +157,7 @@ test('each Spine starts its name at the top', async ({ page }) => {
   }
 });
 
-test('the Back cover carries the name the right way round, seen from behind the Case', async ({ page }) => {
+test('the Back cover carries its Tagline the right way round, seen from behind the Case', async ({ page }) => {
   await compose(page, 'L', '#385b8f');
   expect(await page.evaluate(() => document.fonts.check('400 32px Audiowide'))).toBe(true);
 

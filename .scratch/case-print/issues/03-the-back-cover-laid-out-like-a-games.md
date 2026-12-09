@@ -9,7 +9,7 @@ See the spec: `.scratch/case-print/spec.md`.
 **Status:** ready-for-agent
 
 - [x] A project has a Tagline: a new field, three to six words, refused by the schema outside that.
-- [ ] Six Taglines in English, one per project, are proposed together in this ticket's comments. Sergio approves or rewrites them before they are in the content.
+- [x] Six Taglines in English, one per project, are proposed together in this ticket's comments. Sergio approves or rewrites them before they are in the content.
 - [x] A project has up to two Screenshots: new optional fields.
 - [x] The Back cover shows, top to bottom: the Tagline in display type, the two Screenshots in square frames, the Feature list (the milestones' titles), the Requirements strip (the stack) and the Credits line (employer, role, period).
 - [x] The Requirements strip's icons are in one ink, paper on night. Any stack icon that cannot be tinted is listed in the comments.
@@ -46,3 +46,8 @@ Taglines proposed, none in the content yet. Until a project has its Tagline, its
 - The schema refusing a Tagline of two words was checked by hand with `astro build`; no test covers it.
 - `pnpm check` is left to CI.
 - Left as they are after the review, for Sergio to judge on the sheets: a Screenshot's frame is its picture with the hard offset shadow, with no border of its own; the Credits line is in the label style, lowercase, as in the Details card; the Back cover closes up sideways only, so a project with no stack would keep an empty band where its Requirements strip goes (none of the six has none).
+
+**Sergio, 2026-12-10:** Approved the six Taglines as proposed.
+
+**Agent, 2026-12-10:** The six are in the content and the field is required. The sheets and the Held Case in `screenshots/` are printed again with them. Still open: La Liga Fantasy's two Screenshots, and the icons of Supabase and Spine.
+- Fanship's Tagline breaks as "Every round, / live. Every fan, in.": the line break is the one that sets the type largest, not the one between its two sentences. The other five break well.

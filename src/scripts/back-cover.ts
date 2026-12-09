@@ -16,8 +16,7 @@ import {
 } from './cover';
 
 export interface BackCoverParts extends Pick<CoverParts, 'name' | 'colours'> {
-  /** Without one, the name is set in its place. */
-  tagline?: string;
+  tagline: string;
   /** Addresses of the Screenshots: none, one or two. */
   screenshots: string[];
   /** The Feature list: the milestones' titles. */
@@ -96,9 +95,7 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
   const { night, paper, display, sans } = printInks();
   const displayFont = (size: number) => `400 ${size}px ${display}`;
   const sansFont = (size: number, weight = 700) => `${weight} ${size}px ${sans}`;
-  // Until the project has its Tagline, its name is set in the Tagline's place.
-  const topLine = parts.tagline ?? parts.name;
-  const written = [topLine, ...parts.features, ...parts.credits, ...parts.stack.map((tech) => tech.name)].join(' ');
+  const written = [parts.tagline, ...parts.features, ...parts.credits, ...parts.stack.map((tech) => tech.name)].join(' ');
 
   // A picture that fails to load is left out; the rest of the sheet is still drawn.
   const pictures = (addresses: (string | undefined)[]) =>
@@ -106,7 +103,7 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
   const [screenshots, icons] = await Promise.all([
     pictures(parts.screenshots.slice(0, 2)).then((loaded) => loaded.filter((picture) => picture !== undefined)),
     pictures(parts.stack.map((tech) => tech.icon)),
-    document.fonts.load(displayFont(100), `${topLine} ${parts.name}`),
+    document.fonts.load(displayFont(100), `${parts.tagline} ${parts.name}`),
     document.fonts.load(sansFont(30), written),
     document.fonts.load(sansFont(30, 500), `${written} ${REQUIREMENTS.label}`),
   ]);
@@ -126,7 +123,7 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
 
   // Tagline: display type, as large as fits its room on one line or two.
   {
-    const { lines, size, width } = fitDisplay(ctx, topLine, TAGLINE, displayFont);
+    const { lines, size, width } = fitDisplay(ctx, parts.tagline, TAGLINE, displayFont);
     const lineHeight = size * DISPLAY_LINE_HEIGHT;
     ctx.fillStyle = onBrand;
     for (const [i, line] of lines.entries()) {
