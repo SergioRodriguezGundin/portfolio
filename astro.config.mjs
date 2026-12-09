@@ -1,5 +1,4 @@
 import { defineConfig } from 'astro/config';
-import vercel from '@astrojs/vercel/serverless';
 import tailwind from '@astrojs/tailwind';
 
 export default defineConfig({
@@ -8,6 +7,5 @@ export default defineConfig({
       applyBaseStyles: false,
     }),
   ],
-  output: 'server',
-  adapter: vercel(),
+  output: 'static',
 });
