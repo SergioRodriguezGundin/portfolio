@@ -69,3 +69,16 @@ export const cascadeSettings: CascadeSettings = {
     sheen: { travel: 30, strength: 0.62 },
   },
 };
+
+/**
+ * Each project's seed, by its title: where its Disc stickers sit on the Disc face, and at what
+ * angle, is worked out from it. The same seed always gives the same Disc.
+ */
+export const discStickerSeeds: Record<string, number> = {
+  Fanship: 1,
+  Celonis: 2,
+  Dixper: 3,
+  'La Liga Fantasy': 4,
+  Bankinter: 5,
+  Dreamfit: 6,
+};

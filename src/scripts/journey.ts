@@ -6,7 +6,7 @@
 // click outside it, scrolling or an arrow key puts it back. The Details card's button does the
 // same without a pointer. The Details card stays where it is, and the open Case lies beside it.
 
-import { cascadeSettings, MOBILE_QUERY } from './cascade-settings';
+import { cascadeSettings, discStickerSeeds, MOBILE_QUERY } from './cascade-settings';
 import { composeCover } from './cover';
 import { settle } from './loading';
 
@@ -90,8 +90,11 @@ async function mount(section: HTMLElement) {
             );
             const discStickers = async () => {
               const { composeDiscStickers } = await import('./disc-stickers');
+              // A project with no seed gets no Disc stickers, rather than another project's Disc.
+              const seed = discStickerSeeds[parts.name];
+              if (seed === undefined) throw new Error(`${parts.name} has no Disc sticker seed`);
               const image = document.createElement('canvas');
-              await composeDiscStickers(image, { ideas, colours: parts.colours });
+              await composeDiscStickers(image, { ideas, colours: parts.colours, seed });
               return image;
             };
             return { cover, backCover, discStickers };
