@@ -19,7 +19,7 @@ export interface Place {
 }
 
 /** A stream of numbers in [0, 1) from a seed: mulberry32, integer arithmetic only. */
-function seededStream(seed: number): () => number {
+export function seededStream(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
