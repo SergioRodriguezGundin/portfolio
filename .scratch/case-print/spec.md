@@ -8,30 +8,46 @@ No project has a **Cover illustration**, so every **Cover** is a flat fill in it
 
 His two references (a dithered half-globe and a dithered poster with a pixel-field frame) are for the technique: square pixels and dither. Their ultramarine is not the colour to use.
 
+His third reference (2026-12-09) is a whole Cover, made in the design system's own colours from the idea of a 90s football game's cover: a paper strip with the logo and a night corner carrying a genre sticker (which Sergio dropped: the corner stays plain night), a giant title on a flat colour, and below it a dithered footballer on a paper panel with a pixel-field at its foot. It sets the Cover's layout. Its colours are not the ones to use: each Cover takes its own project's.
+
+For the other five he gave five whole Covers (2026-12-09), each drawn after a real game's cover in the design system's colours: Quake II for Fanship, SimCity for Celonis, Micro Machines V3 for Dixper, Monopoly for Bankinter and Knockout Kings 2000 for Dreamfit. They are kept in `.scratch/case-print/references/`. Each gives its Cover's scene; a band of it in the panel's shape, its colours turned to the project's, is the source of the Cover illustration.
+
 ## Solution
 
-Each of the six Cases gets a Cover illustration and a Back cover laid out like the back of a real game. The Spines and the Disc stickers do not change. ADR 0001 holds as it is.
+Each of the six Cases gets the Cover layout of the third reference, a Cover illustration and a Back cover laid out like the back of a real game. The Spines and the Disc stickers do not change. ADR 0001 holds as it is.
+
+### The Cover's layout
+
+From the top, on the 1000 x 1024 sheet:
+
+- **Cover strip**: paper, 124 high, cut on the right by a night corner with a slanted edge. The **Cover logo** is at its left, printed in night whatever its own colours. The night corner is plain: nothing is printed on it.
+- **Cover title**: the project's name in display type on the brand colour, as large as fits on one line or two.
+- **Cover illustration**: on a paper panel 960 x 572, a margin of brand colour at each side, down to the foot of the Cover.
+- The Cover title is night, or paper where paper has the higher contrast. Today that is Fanship alone.
+
+The layout is drawn for the six Cases, with bare paper panels until each has its illustration.
 
 ### The Cover illustration
 
-- A low-poly scene in the manner of a video game genre that fits the project. It takes a genre, never a specific game's cover, characters or look.
+- A scene drawn realistically, as the footballer of the third reference is, in the manner of a video game genre that fits the project. It is not low-poly: the dither, the square pixel and the three inks are what make it the design system's. It may be drawn after a specific game's cover, taking its subject and composition, as Sergio's five references are. It is a new drawing in the design system's manner: it never reproduces that cover's artwork, its title, its logo or its characters.
+- The figure is large in the panel and lit with strong contrast: at 240 x 143, small faces and busy backgrounds turn to noise.
 - No recognisable person, club crest, team logo or existing game character. The only third-party mark on a Cover is its Cover logo.
-- Three inks: the project's third-party brand colour as the ground, night for shadows and figures, paper for highlights. No ultramarine, no tennis-ball.
-- Celonis (`#59fe4d`) and Dixper (`#14f5bf`) are close to paper in lightness. On those two, night carries the figure and paper is kept to small highlights.
+- Three inks: paper as the ground, the project's third-party brand colour for the figure, night for its deepest shadows and the hard offset shadow. No ultramarine, no tennis-ball.
+- Celonis (`#59fe4d`), Dixper (`#14f5bf`) and Dreamfit (`#84bd00`) are close to paper in lightness. On Celonis and Dixper, night carries the figure and the brand colour is its mid-tone. Dreamfit's boxer stands against night, so there the brand colour carries him. Bankinter's hat is night too, by choice: in orange it was pale.
 - Dither: Atkinson, three tones.
-- Pixel: drawn at 250 x 256 and enlarged x4 to the Cover's 1000 x 1024, nearest-neighbour. To be adjusted after seeing the first one.
-- The Cover's layout does not change: the Cover logo top-left and the Name band across the bottom, over the illustration. A pixel-field frame may be part of the illustration itself.
+- Pixel: drawn at 240 x 143 and enlarged x4 to the panel's 960 x 572, nearest-neighbour. To be adjusted after seeing the first one.
+- A pixel-field rising from the foot of the panel, as in the reference, is part of the illustration itself.
 
 The six scenes:
 
 | Project | Genre | Scene |
 |---|---|---|
-| Fanship | competitive shooter, e-sports | A player seen from behind, with a headset, facing an arena stage under spotlights |
-| Celonis | logistics and network puzzle | An isometric map of nodes and routes: a mined process |
-| Dixper | chaotic party game | A gamepad with lightning and objects flying out of it towards a live-stream screen |
+| Fanship | first-person shooter | An armoured giant with a gun, seen from below |
+| Celonis | city builder | A city of towers seen from above, a monorail curving through it |
+| Dixper | tabletop racing | Toy racing cars with oversized wheels on a chequered floor |
 | La Liga Fantasy | football simulator | A generic footballer in mid-volley, the stadium and its floodlights behind |
-| Bankinter | tycoon, management | A bank front with columns and a vault door ajar |
-| Dreamfit | fitness, arcade boxing | A giant dumbbell or kettlebell in the foreground, a gym floor behind |
+| Bankinter | property board game | A top hat, two dice and banknotes on a board of squares |
+| Dreamfit | boxing | A boxer in his guard, the ring's ropes behind him |
 
 ### The Back cover
 
@@ -49,9 +65,9 @@ It is printed in full on narrow screens too.
 
 ### How the pictures are made
 
-- Each source picture is a low-poly scene modelled and rendered in Blender, through the Blender connector in Sergio's open Blender.
-- A script in the repo turns a render into the dithered PNG. The pictures are static files under `public/images/<project>/`; nothing is dithered in the browser.
-- The repo keeps the script and the source renders. It does not keep the `.blend` files.
+- Sergio supplies each source picture, as he did the third reference: a realistic drawing of the scene on a plain light or transparent background. A realistic figure drawn like a real person is more easily taken for one: the agent checks each source for a recognisable face, crest, kit or sponsor before dithering it and reports what it finds.
+- A script in the repo turns a source picture into the dithered PNG. The pictures are static files under `public/images/<project>/`; nothing is dithered in the browser.
+- The repo keeps the script and the source pictures, under `scripts/dither/sources/`.
 
 ### Order
 
@@ -61,4 +77,3 @@ La Liga Fantasy first, Cover and Back cover, as the proof of style. The other fi
 
 - The Spines: night with the name in paper, as today.
 - The Disc and its Disc stickers.
-- The Cover's layout, the Cover logo and the Name band.

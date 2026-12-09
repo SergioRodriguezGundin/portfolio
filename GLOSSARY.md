@@ -131,20 +131,24 @@ The clear plastic around the Disc's centre hole, moulded in concentric rings and
 _Avoid_: hub, centre, label ring
 
 **Cover**:
-The printed image seen behind a Case's glass, laid out like a real game cover: the Cover illustration with the Cover logo and the Name band on top of it.
+The printed image seen behind a Case's glass, laid out like a real game cover. From the top: the Cover strip, with the Cover logo; the Cover title on the project's third-party brand colour; the Cover illustration on its paper panel.
 _Avoid_: artwork, thumbnail, poster
 
-**Cover illustration**:
-The dithered picture that fills a Cover: a low-poly scene in the manner of a video game genre that fits the project (football for La Liga Fantasy), never a copy of an existing game's cover. It is in three inks: the project's third-party brand colour as its ground, night and paper. It shows no recognisable person, crest or logo. The Cover logo and the Name band always sit over it.
-_Avoid_: background, artwork, photo
+**Cover strip**:
+The paper strip across the top of a Cover, cut on the right by a night corner with a slanted edge. It carries the Cover logo on its paper; its night corner is plain.
+_Avoid_: header, top bar, banner
 
 **Cover logo**:
-The project's logo in the top-left corner of its Cover.
+The project's logo at the left of its Cover strip, printed in night whatever the logo's own colours.
 _Avoid_: badge, platform logo
 
-**Name band**:
-The strip across the full width of the bottom of a Cover that carries the name.
-_Avoid_: footer, title bar
+**Cover title**:
+The project's name in display type on the brand colour of its Cover, between the Cover strip and the Cover illustration, as large as fits on one line or two. It is in night, or in paper where the brand colour is too dark for night (Fanship).
+_Avoid_: Name band, headline, Name heading
+
+**Cover illustration**:
+The dithered picture on the paper panel that takes the lower part of a Cover, down to its foot: a scene drawn realistically, not low-poly, in the manner of a video game genre that fits the project (football for La Liga Fantasy). It may be drawn after a specific game's cover, taking its subject and composition, but it is a new drawing: it never reproduces that cover's artwork, title, logo or characters. It is in three inks: paper as its ground, the project's third-party brand colour and night. It shows no recognisable person, crest or logo.
+_Avoid_: background, artwork, photo
 
 **Back cover**:
 The printed image seen through the back of a Case, on the opposite side from its Cover, laid out like the back of a real game: the Tagline, two Screenshots, the Feature list, the Requirements strip and the Credits line. It repeats some of what the Details card says and is not where the visitor is expected to read it. It is printed in full on every screen.

@@ -84,6 +84,15 @@ test.describe('The three-ink dither', () => {
     });
   }
 
+  test('the transparent parts of a picture come out paper, the ground it is printed on', async () => {
+    const d = dir();
+    const source = join(d, 'clear.png');
+    await sharp({ create: { width: 40, height: 40, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toFile(source);
+    const out = join(d, 'out.png');
+    await dither({ source, colour: LA_LIGA, out, size: [40, 40], factor: 1 });
+    expect(new Set((await read(out)).colours)).toEqual(new Set([PAPER]));
+  });
+
   test('dithers at the small size and enlarges it by the factor, nearest-neighbour', async () => {
     const d = dir();
     const out = join(d, 'out.png');

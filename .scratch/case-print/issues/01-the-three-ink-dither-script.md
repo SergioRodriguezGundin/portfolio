@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/case-print/spec.md`.
 
-**Blocked by:** nothing. It needs no Blender: try it on any picture.
+**Blocked by:** nothing. Try it on any picture.
 
 **Status:** ready-for-agent
 
@@ -20,3 +20,5 @@ See the spec: `.scratch/case-print/spec.md`.
 ## Comments
 
 **Agent, 2026-12-09:** `pnpm dither <source> <#brand-colour> <out.png> [--size 250x256] [--factor 4]` in `scripts/dither/`, tested in `tests/e2e/dither.spec.ts`. Dithers on CIE L* lightness: in linear light Atkinson, which lets a quarter of the error go, turns every shadow to night. The six tries in `screenshots/dither-*.png` come from the product pictures in `public/images/<project>/*.webp` (Fanship has none and borrows La Liga's); they are mostly transparent, so most of each output is flat brand colour. `pnpm check` is left to CI on the PR; `astro check` and the dither spec pass locally.
+
+**Agent, 2026-12-09:** After Sergio's third reference the Cover illustration sits on a paper panel, so paper is now the ground: transparent parts of the source become paper, not the brand colour, and the default size is 240 x 143 (x4 = the panel's 960 x 572). The six tries in `screenshots/dither-*.png` are from before that change.

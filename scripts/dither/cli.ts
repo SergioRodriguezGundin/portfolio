@@ -1,11 +1,11 @@
 import { parseArgs } from 'node:util';
 import { dither } from './dither.ts';
 
-const usage = 'pnpm dither <source> <#brand-colour> <out.png> [--size 250x256] [--factor 4]';
+const usage = 'pnpm dither <source> <#brand-colour> <out.png> [--size 240x143] [--factor 4]';
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { size: { type: 'string', default: '250x256' }, factor: { type: 'string', default: '4' } },
+  options: { size: { type: 'string', default: '240x143' }, factor: { type: 'string', default: '4' } },
 });
 const [source, colour, out] = positionals;
 const size = /^(\d+)x(\d+)$/.exec(values.size);

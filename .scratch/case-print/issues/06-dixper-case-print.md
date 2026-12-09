@@ -4,18 +4,27 @@
 
 See the spec: `.scratch/case-print/spec.md`.
 
-**Blocked by:** 02 and 03, and Sergio accepting the style there. Needs Sergio's Blender open, for the Blender connector.
+**Blocked by:** 02 and 03, and Sergio accepting the style there. Needs the source pictures from Sergio.
 
 **Status:** needs-triage
 
-- [ ] A low-poly scene in Blender: a gamepad with lightning and objects flying out of it towards a live-stream screen. No recognisable person, crest, logo or existing game character.
-- [ ] The figure stays clear of the Cover logo's corner and of the Name band.
-- [ ] The brand colour is close to paper in lightness: night carries the figure and paper is kept to small highlights.
-- [ ] Two more renders of the same scene, as other moments of the same game, for the Screenshots.
-- [ ] The three renders are saved in the repo as sources; the `.blend` is not.
+- [x] Sergio supplies the picture: toy racing cars with oversized wheels on a chequered floor, in the manner of a tabletop racing game. No recognisable person, crest, logo or existing game character.
+- [x] The picture is composed for the Cover's illustration panel, 960 x 572.
+- [x] The brand colour is close to paper in lightness: night carries the figure on the paper ground and the brand colour is its mid-tone.
+- [ ] Two more pictures of the same scene from Sergio, as other moments of the same game, for the Screenshots.
+- [ ] The agent has checked the three sources for a recognisable person, crest or logo and reported what it found.
+- [ ] The three source pictures are saved in the repo.
 - [ ] The script of 01 turns them into PNGs under `public/images/dixper/`, in `#14f5bf`, night and paper.
 - [ ] `dixper.json` points at the illustration and the two Screenshots.
 - [ ] Screenshots of the Case in the Cascade, held, and turned to its back are saved in `.scratch/case-print/screenshots/`.
 - [ ] `pnpm check` passes.
 
 ## Comments
+
+**Agent, 2026-12-09:** Sergio gave a whole Cover drawn after Micro Machines V3's, in the design system's colours, as the picture to base this one on: `.scratch/case-print/references/dixper-micro-machines-v3.png`. `scripts/dither/sources/dixper-cover.png` is a band of it in the panel's shape, 1254 x 747 from 400 down, its ultramarine turned to night and its green to `#14f5bf`: night draws the cars and the chequers, the brand colour is their stripes and wings. `node .scratch/case-print/recolour.mjs` makes the source and `pnpm dither scripts/dither/sources/dixper-cover.png "#14f5bf" public/images/dixper/cover-illustration.png` writes the picture; `dixper.json` points at it.
+
+- No person, text, crest or logo; the cars carry no maker's mark. The crop cuts the top of the car at the back and the foot of the one in front.
+- The spec says a Cover illustration takes a genre, never a specific game's cover. This one is drawn after a specific game's: reported to Sergio.
+- Seen as the composed Cover in the browser. Not seen held, no screenshots saved, and the two Screenshots still need their pictures.
+
+**Sergio, 2026-12-09:** The rule is changed: a Cover illustration may be drawn after a specific game's cover, as long as it reproduces none of its artwork, title, logo or characters. See the spec.

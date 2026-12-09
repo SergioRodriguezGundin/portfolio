@@ -6,7 +6,7 @@ import sharp from 'sharp';
 
 /** What the three-ink dither is asked to do: which picture, in which brand colour, at which size. */
 export interface DitherOptions {
-  /** The source picture: any format sharp reads. Transparent parts are the brand colour. */
+  /** The source picture: any format sharp reads. Transparent parts are paper, the ground it is printed on. */
   source: string;
   /** The project's third-party brand colour, as `#rrggbb`. */
   colour: string;
@@ -126,10 +126,11 @@ export async function dither({ source, colour, out, size: [width, height], facto
     throw new Error(`The size and the factor must be whole numbers above zero: ${width} x ${height}, x${factor}`);
   }
   const all = tokens();
-  const inks = [rgb(token('night', all)), rgb(colour), rgb(token('paper', all))].sort((a, b) => lightness(a) - lightness(b));
+  const paper = token('paper', all);
+  const inks = [rgb(token('night', all)), rgb(colour), rgb(paper)].sort((a, b) => lightness(a) - lightness(b));
 
   const { data } = await sharp(source)
-    .flatten({ background: colour })
+    .flatten({ background: paper })
     .resize(width, height, { fit: 'cover' })
     .removeAlpha()
     .raw()
