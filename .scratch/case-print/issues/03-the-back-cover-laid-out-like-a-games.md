@@ -51,3 +51,5 @@ Taglines proposed, none in the content yet. Until a project has its Tagline, its
 
 **Agent, 2026-12-10:** The six are in the content and the field is required. The sheets and the Held Case in `screenshots/` are printed again with them. Still open: La Liga Fantasy's two Screenshots, and the icons of Supabase and Spine.
 - Fanship's Tagline breaks as "Every round, / live. Every fan, in.": the line break is the one that sets the type largest, not the one between its two sentences. The other five break well.
+
+**Agent, 2026-12-10:** Sergio asked for the break between sentences: a Tagline of two sentences now breaks between them, and Fanship's reads "Every round, live. / Every fan, in.".

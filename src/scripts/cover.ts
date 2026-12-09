@@ -83,11 +83,18 @@ export function inkOn(ground: string, night: string, paper: string): string {
   return contrast(on, luminance(night)) >= contrast(on, luminance(paper)) ? night : paper;
 }
 
-/** The text on one line, and on two for each place it can be broken. */
+/**
+ * The text on one line, and on two for each place it can be broken: between any two words, or
+ * only between its sentences when it has more than one.
+ */
 function settings(text: string): string[][] {
   const words = text.trim().split(/\s+/);
+  const breaks = words.map((_, i) => i).slice(1);
+  const betweenSentences = breaks.filter((i) => /[.!?]$/.test(words[i - 1]));
   const all = [[words.join(' ')]];
-  for (let i = 1; i < words.length; i++) all.push([words.slice(0, i).join(' '), words.slice(i).join(' ')]);
+  for (const i of betweenSentences.length ? betweenSentences : breaks) {
+    all.push([words.slice(0, i).join(' '), words.slice(i).join(' ')]);
+  }
   return all;
 }
 

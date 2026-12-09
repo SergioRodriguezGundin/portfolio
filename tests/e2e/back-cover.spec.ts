@@ -281,3 +281,17 @@ test("each of the six projects' Back covers fits: its Feature list and its stack
     expect(credits!.right, parts.name).toBeLessThanOrEqual(panel.right);
   }
 });
+
+test('a Tagline of two sentences breaks between them, and one sentence where its type is largest', async ({ page }) => {
+  await page.goto('/');
+  const linesOf = (text: string) =>
+    page.evaluate(async (text) => {
+      const { fitDisplay } = await import(/* @vite-ignore */ `${location.origin}/src/scripts/cover.ts`);
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      return fitDisplay(ctx, text, { width: 1066, height: 260 }, (size: number) => `400 ${size}px Audiowide`).lines;
+    }, text);
+
+  expect(await linesOf('Every round, live. Every fan, in.')).toEqual(['Every round, live.', 'Every fan, in.']);
+  expect(await linesOf('Pick your eleven. Rule the league.')).toEqual(['Pick your eleven.', 'Rule the league.']);
+  expect(await linesOf('Every process, running like clockwork.')).toEqual(['Every process,', 'running like clockwork.']);
+});
