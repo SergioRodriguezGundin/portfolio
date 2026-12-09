@@ -13,7 +13,7 @@ const projectsCollection = defineCollection({
     logo: z.string(),
     // Third-party brand colours: they appear only on the print of this project's Case.
     brandColours: z.array(z.string()).min(1),
-    // The Cover illustration; without one the Cover is a flat fill in the first brand colour.
+    // The Cover illustration; without one its panel on the Cover is bare paper.
     illustration: z.string().optional(),
     description: z.string(),
     // The key ideas of what the project was like to work on: the words of its Disc stickers,

@@ -1,14 +1,15 @@
-// Cover: composes a project's Cover illustration, Cover logo and name into one image,
-// in the fixed layout of a game cover. The logo and the Name band always sit over the
-// illustration. The same composed canvas serves the flat list and, later, the Case.
+// Cover: composes a project's Cover into one image, in the fixed layout of a game cover.
+// From the top: the Cover strip, with the Cover logo; the Cover title
+// on the brand colour; the Cover illustration on its paper panel. The same composed canvas
+// serves the flat list and the Case.
 
 export interface CoverParts {
   name: string;
-  /** Address of the Cover logo, drawn in its own colours. */
+  /** Address of the Cover logo. It is printed in night, whatever its own colours. */
   logo: string;
-  /** Third-party brand colours; the first is the flat fill when there is no illustration. */
+  /** Third-party brand colours; the first is the Cover's ground. */
   colours: string[];
-  /** Address of the Cover illustration. */
+  /** Address of the Cover illustration; without one its panel is bare paper. */
   illustration?: string;
 }
 
@@ -16,13 +17,22 @@ export interface CoverParts {
 export const COVER_WIDTH = 1000;
 export const COVER_HEIGHT = 1024;
 
-const MARGIN = COVER_WIDTH * 0.05;
-const LOGO_BOX_HEIGHT = COVER_HEIGHT * 0.15;
-const LOGO_PADDING = LOGO_BOX_HEIGHT * 0.24;
-const LOGO_MAX_WIDTH = COVER_WIDTH * 0.42;
-// The Name band. The Back cover's band is the same size.
-export const BAND_HEIGHT = COVER_HEIGHT * 0.17;
-export const BAND_FONT_SIZE = Math.round(BAND_HEIGHT * 0.52);
+// The Cover strip, across the top: paper, cut on the right by a night corner with a slanted edge.
+const STRIP_HEIGHT = 124;
+const CORNER_TOP = COVER_WIDTH * 0.65;
+const CORNER_BOTTOM = COVER_WIDTH * 0.55;
+const LOGO_LEFT = 36;
+const LOGO_MAX_HEIGHT = STRIP_HEIGHT * 0.46;
+const LOGO_MAX_WIDTH = CORNER_BOTTOM - LOGO_LEFT * 2.5;
+// The panel of the Cover illustration: a whole number of the illustration's x4 pixels each way.
+export const PANEL_MARGIN = 20;
+export const PANEL_WIDTH = COVER_WIDTH - PANEL_MARGIN * 2;
+export const PANEL_HEIGHT = 572;
+const PANEL_TOP = COVER_HEIGHT - PANEL_HEIGHT;
+// The Cover title, between the strip and the panel.
+const TITLE_MARGIN = 30;
+const TITLE_PADDING = 22;
+const TITLE_LINE_HEIGHT = 0.92;
 // The design system's headline tracking.
 export const DISPLAY_TRACKING = -0.031;
 // Display type sits a little high of its middle line; this fraction of its strip's height sets it back.
@@ -44,48 +54,119 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+/** The picture in one ink: its shape kept, every colour of its own replaced. */
+function inked(image: HTMLImageElement, width: number, height: number, ink: string): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(width);
+  canvas.height = Math.ceil(height);
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = ink;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+/** How light a `#rrggbb` colour is, 0 to 1: its relative luminance. */
+function luminance(hex: string): number {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((c) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Whichever of the two inks reads better on the ground: the one with the higher contrast. */
+function inkOn(ground: string, night: string, paper: string): string {
+  const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const on = luminance(ground);
+  return contrast(on, luminance(night)) >= contrast(on, luminance(paper)) ? night : paper;
+}
+
+/** The name on one line, and on two for each place it can be broken. */
+function settings(name: string): string[][] {
+  const words = name.trim().split(/\s+/);
+  const all = [[words.join(' ')]];
+  for (let i = 1; i < words.length; i++) all.push([words.slice(0, i).join(' '), words.slice(i).join(' ')]);
+  return all;
+}
+
 /** Draws the Cover onto `canvas`. Resolves once it is complete; the page's fonts are awaited first. */
 export async function composeCover(canvas: HTMLCanvasElement, parts: CoverParts): Promise<void> {
   const { night, paper, display } = printInks();
-  const bandFont = `400 ${BAND_FONT_SIZE}px ${display}`;
+  const displayFont = (size: number) => `400 ${size}px ${display}`;
 
   const [logo, illustration] = await Promise.all([
     // A part that fails to load is left out; the rest of the Cover is still drawn.
     loadImage(parts.logo).catch(() => undefined),
     parts.illustration ? loadImage(parts.illustration).catch(() => undefined) : undefined,
-    document.fonts.load(bandFont, parts.name),
+    document.fonts.load(displayFont(100), parts.name),
   ]);
 
   canvas.width = COVER_WIDTH;
   canvas.height = COVER_HEIGHT;
   const ctx = canvas.getContext('2d')!;
+  const brand = parts.colours[0];
+  // The Cover title is night, or paper where the brand colour is too dark for night.
+  const onBrand = inkOn(brand, night, paper);
 
-  // Cover illustration, filling the Cover; without one, a flat fill in the brand colour.
-  ctx.fillStyle = parts.colours[0];
+  // The ground: the brand colour.
+  ctx.fillStyle = brand;
   ctx.fillRect(0, 0, COVER_WIDTH, COVER_HEIGHT);
+
+  // Cover strip: paper, with the night corner on the right.
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, COVER_WIDTH, STRIP_HEIGHT);
+  ctx.fillStyle = night;
+  ctx.beginPath();
+  ctx.moveTo(CORNER_TOP, 0);
+  ctx.lineTo(COVER_WIDTH, 0);
+  ctx.lineTo(COVER_WIDTH, STRIP_HEIGHT);
+  ctx.lineTo(CORNER_BOTTOM, STRIP_HEIGHT);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cover logo, in night on the strip's paper.
+  if (logo) {
+    const scale = Math.min(LOGO_MAX_HEIGHT / logo.height, LOGO_MAX_WIDTH / logo.width);
+    const mark = inked(logo, logo.width * scale, logo.height * scale, night);
+    ctx.drawImage(mark, LOGO_LEFT, Math.round((STRIP_HEIGHT - mark.height) / 2));
+  }
+
+  // Cover title: the name, as large as fits between the strip and the panel, on one line or two.
+  const room = { width: COVER_WIDTH - TITLE_MARGIN * 2, height: PANEL_TOP - STRIP_HEIGHT - TITLE_PADDING * 2 };
+  ctx.font = displayFont(100);
+  ctx.letterSpacing = `${100 * DISPLAY_TRACKING}px`;
+  let title = { lines: [parts.name], size: 0 };
+  for (const lines of settings(parts.name)) {
+    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    const size = Math.floor(Math.min((room.width / widest) * 100, room.height / (lines.length * TITLE_LINE_HEIGHT)));
+    if (size > title.size) title = { lines, size };
+  }
+  ctx.fillStyle = onBrand;
+  ctx.font = displayFont(title.size);
+  ctx.letterSpacing = `${title.size * DISPLAY_TRACKING}px`;
+  ctx.textBaseline = 'middle';
+  const lineHeight = title.size * TITLE_LINE_HEIGHT;
+  const firstLine = (STRIP_HEIGHT + PANEL_TOP) / 2 - ((title.lines.length - 1) * lineHeight) / 2;
+  for (const [i, line] of title.lines.entries()) {
+    ctx.fillText(line, TITLE_MARGIN, firstLine + i * lineHeight + title.size * OPTICAL_DROP);
+  }
+
+  // Cover illustration, filling its paper panel down to the foot of the Cover, its pixels kept square.
+  ctx.fillStyle = paper;
+  ctx.fillRect(PANEL_MARGIN, PANEL_TOP, PANEL_WIDTH, PANEL_HEIGHT);
   if (illustration) {
-    const scale = Math.max(COVER_WIDTH / illustration.width, COVER_HEIGHT / illustration.height);
+    const scale = Math.max(PANEL_WIDTH / illustration.width, PANEL_HEIGHT / illustration.height);
     const w = illustration.width * scale;
     const h = illustration.height * scale;
-    ctx.drawImage(illustration, (COVER_WIDTH - w) / 2, (COVER_HEIGHT - h) / 2, w, h);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(PANEL_MARGIN, PANEL_TOP, PANEL_WIDTH, PANEL_HEIGHT);
+    ctx.clip();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(illustration, PANEL_MARGIN + (PANEL_WIDTH - w) / 2, PANEL_TOP + (PANEL_HEIGHT - h) / 2, w, h);
+    ctx.restore();
   }
-
-  // Cover logo, in a night box in the top-left corner sized to the logo.
-  if (logo) {
-    const logoScale = Math.min((LOGO_BOX_HEIGHT - LOGO_PADDING * 2) / logo.height, LOGO_MAX_WIDTH / logo.width);
-    const logoWidth = logo.width * logoScale;
-    const logoHeight = logo.height * logoScale;
-    ctx.fillStyle = night;
-    ctx.fillRect(MARGIN, MARGIN, logoWidth + LOGO_PADDING * 2, LOGO_BOX_HEIGHT);
-    ctx.drawImage(logo, MARGIN + LOGO_PADDING, MARGIN + (LOGO_BOX_HEIGHT - logoHeight) / 2, logoWidth, logoHeight);
-  }
-
-  // Name band, across the full width of the bottom.
-  ctx.fillStyle = night;
-  ctx.fillRect(0, COVER_HEIGHT - BAND_HEIGHT, COVER_WIDTH, BAND_HEIGHT);
-  ctx.fillStyle = paper;
-  ctx.font = bandFont;
-  ctx.letterSpacing = `${BAND_FONT_SIZE * DISPLAY_TRACKING}px`;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(parts.name, MARGIN, COVER_HEIGHT - BAND_HEIGHT / 2 + BAND_HEIGHT * OPTICAL_DROP, COVER_WIDTH - MARGIN * 2);
 }

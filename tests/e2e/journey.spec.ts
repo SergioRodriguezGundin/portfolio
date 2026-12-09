@@ -135,36 +135,26 @@ const PAPER = [238, 241, 233];
 const FANSHIP_LOGO = [244, 244, 244];
 const colourOf = (name: string) => projects.find((p) => p.name === name)!.colour;
 
-/**
- * The night box of a Cover's logo, found in the Cover's top-left corner (`w` × `h` pixels),
- * and how many pixels inside it are exactly `colour`.
- */
-function logoBox(cover: Locator, colour: number[]) {
+/** How many pixels of a Cover are exactly `colour`, inside a box given as fractions of its width and height. */
+function inkIn(cover: Locator, colour: number[], box: { left: number; top: number; right: number; bottom: number }) {
   return cover.evaluate(
-    (canvas: HTMLCanvasElement, { night, colour }) => {
-      const w = Math.floor(canvas.width / 2);
-      const h = Math.floor(canvas.height / 3);
-      const data = canvas.getContext('2d')!.getImageData(0, 0, w, h).data;
-      const is = (i: number, [r, g, b]: number[]) => data[i] === r && data[i + 1] === g && data[i + 2] === b;
-      const box = { left: w, top: h, right: 0, bottom: 0 };
-      for (let i = 0; i < data.length; i += 4) {
-        if (!is(i, night)) continue;
-        const x = (i / 4) % w;
-        const y = Math.floor(i / 4 / w);
-        box.left = Math.min(box.left, x);
-        box.top = Math.min(box.top, y);
-        box.right = Math.max(box.right, x);
-        box.bottom = Math.max(box.bottom, y);
-      }
-      let inColour = 0;
-      for (let y = box.top; y <= box.bottom; y++) {
-        for (let x = box.left; x <= box.right; x++) if (is((y * w + x) * 4, colour)) inColour++;
-      }
-      return { box, inColour, w, h };
+    (canvas: HTMLCanvasElement, { colour: [r, g, b], box }) => {
+      const [x, y] = [Math.floor(canvas.width * box.left), Math.floor(canvas.height * box.top)];
+      const [w, h] = [Math.ceil(canvas.width * box.right) - x, Math.ceil(canvas.height * box.bottom) - y];
+      const data = canvas.getContext('2d')!.getImageData(x, y, w, h).data;
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] === r && data[i + 1] === g && data[i + 2] === b) count++;
+      return count;
     },
-    { night: NIGHT, colour },
+    { colour, box },
   );
 }
+
+// The parts of a Cover, as fractions of its width and height.
+const STRIP_LOGO = { left: 0, top: 0, right: 0.5, bottom: 0.12 };
+const CORNER = { left: 0.66, top: 0, right: 1, bottom: 0.12 };
+const CORNER_PIXELS = [[0.7, 0.01], [0.82, 0.06], [0.995, 0.005], [0.995, 0.115], [0.6, 0.115]];
+const TITLE = { left: 0, top: 0.13, right: 1, bottom: 0.43 };
 
 test('each entry shows its Cover', async ({ page }) => {
   const entries = page.getByRole('region', { name: 'Journey' }).getByRole('article');
@@ -175,62 +165,75 @@ test('each entry shows its Cover', async ({ page }) => {
   }
 });
 
-test('each Cover is filled with its third-party brand colour', async ({ page }) => {
+test('the ground of each Cover is its third-party brand colour', async ({ page }) => {
   for (const project of projects) {
     const cover = page.getByRole('img', { name: `Cover of ${project.name}` });
     await expect(cover).toHaveAttribute('data-cover', 'ready');
-    expect(await pixelAt(cover, 0.5, 0.45), project.name).toEqual(project.colour);
+    // Beside the Cover title and beside the illustration's panel.
+    expect(await pixelAt(cover, 0.995, 0.3), project.name).toEqual(project.colour);
+    expect(await pixelAt(cover, 0.005, 0.7), project.name).toEqual(project.colour);
   }
 });
 
-test('the Cover of Fanship carries its Cover logo, drawn in its own colour', async ({ page }) => {
-  const cover = page.getByRole('img', { name: 'Cover of Fanship' });
-  await expect(cover).toHaveAttribute('data-cover', 'ready');
-
-  // The logo is two arrowheads, a little wider than tall, so its night box is far from
-  // the long strip a wordmark gets.
-  const { box, inColour } = await logoBox(cover, FANSHIP_LOGO);
-  const shape = (box.right - box.left + 1) / (box.bottom - box.top + 1);
-  expect(shape).toBeGreaterThan(1.2);
-  expect(shape).toBeLessThan(1.5);
-  expect(inColour).toBeGreaterThan(1000);
-});
-
-test('a Cover is its brand colour, with the logo top-left and the Name band across the bottom', async ({ page }) => {
-  const cover = page.getByRole('img', { name: 'Cover of Dixper' });
-  await expect(cover).toHaveAttribute('data-cover', 'ready');
-  const dixper = colourOf('Dixper');
-
-  // With no Cover illustration, the Cover is a flat fill in the brand colour.
-  expect(await pixelAt(cover, 0.5, 0.45)).toEqual(dixper);
-  expect(await pixelAt(cover, 0.95, 0.05)).toEqual(dixper);
-
-  // The Name band runs the full width of the bottom.
-  for (const x of [0.005, 0.5, 0.995]) {
-    expect(await pixelAt(cover, x, 0.99)).toEqual(NIGHT);
+test('the Cover strip is paper with a night corner, and carries the Cover logo in night', async ({ page }) => {
+  // Fanship's logo is white and Dixper's is its brand colour: on the strip both are printed in night.
+  for (const name of ['Fanship', 'Dixper']) {
+    const cover = page.getByRole('img', { name: `Cover of ${name}` });
+    await expect(cover).toHaveAttribute('data-cover', 'ready');
+    expect(await pixelAt(cover, 0.005, 0.005), name).toEqual(PAPER);
+    expect(await pixelAt(cover, 0.995, 0.005), name).toEqual(NIGHT);
+    expect(await inkIn(cover, NIGHT, STRIP_LOGO), name).toBeGreaterThan(500);
+    expect(await inkIn(cover, FANSHIP_LOGO, STRIP_LOGO), name).toBe(0);
+    expect(await inkIn(cover, colourOf(name), STRIP_LOGO), name).toBe(0);
   }
-
-  // The Cover logo sits in a night box in the top-left corner, drawn in its own colour.
-  const logo = await logoBox(cover, dixper);
-  expect(logo.box.left).toBeGreaterThan(0);
-  expect(logo.box.top).toBeGreaterThan(0);
-  expect(logo.box.right).toBeLessThan(logo.w - 1);
-  expect(logo.box.bottom).toBeLessThan(logo.h - 1);
-  expect(logo.inColour).toBeGreaterThan(100);
 });
 
-test('the Name band carries the name, drawn once the display typeface has loaded', async ({ page }) => {
-  const cover = page.getByRole('img', { name: 'Cover of Fanship' });
-  await expect(cover).toHaveAttribute('data-cover', 'ready');
+test('the night corner of the Cover strip is plain night, with nothing printed on it', async ({ page }) => {
+  for (const project of projects) {
+    const cover = page.getByRole('img', { name: `Cover of ${project.name}` });
+    await expect(cover).toHaveAttribute('data-cover', 'ready');
+    for (const [x, y] of CORNER_PIXELS) expect(await pixelAt(cover, x, y), project.name).toEqual(NIGHT);
+    expect(await inkIn(cover, project.colour, CORNER), project.name).toBe(0);
+    expect(await inkIn(cover, PAPER, CORNER), project.name).toBe(0);
+  }
+});
+
+test('the Cover title is the name in night, or in paper where the brand colour is dark', async ({ page }) => {
   expect(await page.evaluate(() => document.fonts.check('400 32px Audiowide'))).toBe(true);
+  for (const project of projects) {
+    const cover = page.getByRole('img', { name: `Cover of ${project.name}` });
+    await expect(cover).toHaveAttribute('data-cover', 'ready');
+    // Only Fanship's blue is too dark for night.
+    const [ink, other] = project.name === 'Fanship' ? [PAPER, NIGHT] : [NIGHT, PAPER];
+    expect(await inkIn(cover, ink, TITLE), project.name).toBeGreaterThan(10000);
+    expect(await inkIn(cover, other, TITLE), project.name).toBe(0);
+  }
+});
 
-  // Paper text on the night band.
-  const paper = await cover.evaluate((canvas: HTMLCanvasElement, [r, g, b]) => {
-    const top = Math.floor(canvas.height * 0.86);
-    const data = canvas.getContext('2d')!.getImageData(0, top, canvas.width, canvas.height - top).data;
-    let count = 0;
-    for (let i = 0; i < data.length; i += 4) if (data[i] === r && data[i + 1] === g && data[i + 2] === b) count++;
-    return count;
-  }, PAPER);
-  expect(paper).toBeGreaterThan(200);
+// The panel of the Cover illustration, as fractions of the Cover.
+const PANEL = { left: 0.02, top: 452 / 1024, right: 0.98, bottom: 1 };
+
+test('each Cover illustration fills its panel in three inks, its pixels kept square', async ({ page }) => {
+  for (const project of projects) {
+    const cover = page.getByRole('img', { name: `Cover of ${project.name}` });
+    await expect(cover).toHaveAttribute('data-cover', 'ready');
+    const inks = await Promise.all([PAPER, project.colour, NIGHT].map((ink) => inkIn(cover, ink, PANEL)));
+    // Nothing in between the three inks: the picture is not smoothed when it is drawn on the Cover.
+    expect(inks[0] + inks[1] + inks[2], project.name).toBe(960 * 572);
+    // No panel is left bare, and none is a flat fill.
+    expect(inks.filter((ink) => ink > 960 * 572 * 0.05).length, project.name).toBeGreaterThan(1);
+  }
+});
+
+test('the Cover illustration of La Liga Fantasy is drawn in its brand colour on paper', async ({ page }) => {
+  const cover = page.getByRole('img', { name: 'Cover of La Liga Fantasy' });
+  await expect(cover).toHaveAttribute('data-cover', 'ready');
+  const pixels = 960 * 572;
+  const [paper, brand, night] = await Promise.all(
+    [PAPER, colourOf('La Liga Fantasy'), NIGHT].map((ink) => inkIn(cover, ink, PANEL)),
+  );
+  // Paper is the ground and the brand colour draws the figure; this picture has no shadow deep enough for night.
+  expect(paper).toBeGreaterThan(pixels / 2);
+  expect(brand).toBeGreaterThan(pixels / 5);
+  expect(night).toBeLessThan(brand / 10);
 });

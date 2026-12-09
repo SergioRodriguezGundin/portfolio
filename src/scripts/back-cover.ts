@@ -2,7 +2,7 @@
 // folded forward on each side, into one image. The design is provisional: the project's
 // third-party brand colour and its name.
 
-import { BAND_FONT_SIZE, BAND_HEIGHT, DISPLAY_TRACKING, OPTICAL_DROP, printInks, type CoverParts } from './cover';
+import { DISPLAY_TRACKING, OPTICAL_DROP, printInks, type CoverParts } from './cover';
 
 export type BackCoverParts = Pick<CoverParts, 'name' | 'colours'>;
 
@@ -13,6 +13,9 @@ const SHEET_HEIGHT = 1024;
 const SPINE_WIDTH = Math.round((SHEET_WIDTH * 13) / 165.6);
 
 const MARGIN = SHEET_HEIGHT * 0.05;
+// The provisional band that carries the name.
+const BAND_HEIGHT = SHEET_HEIGHT * 0.17;
+const BAND_FONT_SIZE = Math.round(BAND_HEIGHT * 0.52);
 const SPINE_FONT_SIZE = Math.round(SPINE_WIDTH * 0.5);
 
 /** Draws the sheet onto `canvas`. Resolves once it is complete; the page's fonts are awaited first. */
@@ -33,8 +36,7 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
     ctx.fillText(parts.name, x, y, room);
   }
 
-  // Back cover: a flat fill in the brand colour, with the name on a night band across the bottom,
-  // the size of the Cover's Name band.
+  // Back cover: a flat fill in the brand colour, with the name on a night band across the bottom.
   ctx.fillStyle = parts.colours[0];
   ctx.fillRect(0, 0, SHEET_WIDTH, SHEET_HEIGHT);
   ctx.fillStyle = night;
