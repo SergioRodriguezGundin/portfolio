@@ -1,15 +1,18 @@
 // Disc stickers: composes the Disc stickers of one Disc into one image, laid over the Disc face.
 // Each idea of the project gets a Disc sticker drawn from the Pass template, in the project's
-// third-party brand colours with paper and night. The image is clear wherever there is no Disc
-// sticker; its alpha is where the vinyl is.
+// third-party brand colours with paper and night, placed from the project's seed. The image is
+// clear wherever there is no Disc sticker; its alpha is where the vinyl is.
 
 import { printInks } from './cover';
+import { placeDiscStickers, type Point } from './disc-sticker-placement';
 
 export interface DiscStickerParts {
   /** The project's key ideas: one Disc sticker each. */
   ideas: string[];
   /** Third-party brand colours; a project with one uses it for every ink drawn in colour. */
   colours: string[];
+  /** The project's seed: where each Disc sticker sits, and at what angle, is worked out from it. */
+  seed: number;
 }
 
 // The image, square, over the whole Disc: its centre is the Disc's, and its edge the Disc's edge.
@@ -21,22 +24,46 @@ const SIZE = 1024;
 // the image's.
 const PASS_ASPECT = 0.78;
 const PASS_WIDTH = 0.28;
+// The round of its corners, as a fraction of its width.
+const PASS_CORNER = 0.09;
+
+// The Disc face, as fractions of the image's width from its centre, drawn in a little from the
+// Clear ring and the silver rim so the soft edge of a Disc sticker's cut stays off both.
+const FACE = { inner: 0.1625 + 0.003, outer: 0.495 - 0.003 };
 
 /**
- * Where the Disc stickers sit, in order of the ideas: how far round the Disc, and how far out
- * from its centre, as fractions of the image's width, both of the Disc sticker's centre; and
- * how far it is turned from lying along the Disc's edge, in degrees. Fixed for now.
+ * The Pass's die-cut outline, centred on its middle, as fractions of the image's width. Its round
+ * corners are drawn as chords pushed out to lie just outside the arcs, so the outline holds the
+ * whole of what is drawn.
  */
-const PLACES = [
-  { around: -60, out: 0.313, turn: 5 },
-  { around: 60, out: 0.313, turn: -6 },
-  { around: 180, out: 0.313, turn: 3 },
-];
+function passOutline(): Point[] {
+  const w = PASS_WIDTH;
+  const h = w / PASS_ASPECT;
+  const r = w * PASS_CORNER;
+  const step = 15;
+  const out = r / Math.cos((step / 2) * (Math.PI / 180));
+  const points: Point[] = [];
+  for (const [cx, cy, from] of [
+    [w / 2 - r, h / 2 - r, 0],
+    [-w / 2 + r, h / 2 - r, 90],
+    [-w / 2 + r, -h / 2 + r, 180],
+    [w / 2 - r, -h / 2 + r, 270],
+  ]) {
+    for (let d = 0; d <= 90; d += step) {
+      const a = ((from + d) * Math.PI) / 180;
+      const reach = d === 0 || d === 90 ? r : out;
+      points.push([cx + Math.cos(a) * reach, cy + Math.sin(a) * reach]);
+    }
+  }
+  return points;
+}
 
 // The words: the design system's sans, bold, set as large as the room under the header lets them.
 const WORDS_WEIGHT = 700;
 const LINE_HEIGHT = 1.05;
 const MAX_LINES = 3;
+// A project has three ideas at most, one Disc sticker each.
+const MAX_IDEAS = 3;
 
 type Context = CanvasRenderingContext2D;
 
@@ -104,7 +131,7 @@ function drawPass(ctx: Context, idea: string, w: number, inks: Inks) {
   // The vinyl, die-cut round the whole Pass.
   ctx.fillStyle = inks.paper;
   ctx.beginPath();
-  ctx.roundRect(0, 0, w, h, w * 0.09);
+  ctx.roundRect(0, 0, w, h, w * PASS_CORNER);
   ctx.fill();
   // The frame: a night line just inside the cut.
   ctx.strokeStyle = inks.night;
@@ -182,15 +209,13 @@ export async function composeDiscStickers(canvas: HTMLCanvasElement, parts: Disc
   ctx.clearRect(0, 0, SIZE, SIZE);
   const w = PASS_WIDTH * SIZE;
   const h = w / PASS_ASPECT;
-  parts.ideas.slice(0, PLACES.length).forEach((idea, i) => {
-    const { around, out, turn } = PLACES[i];
-    const angle = (around * Math.PI) / 180;
+  const ideas = parts.ideas.slice(0, MAX_IDEAS);
+  const places = placeDiscStickers(parts.seed, ideas.map(passOutline), FACE);
+  ideas.forEach((idea, i) => {
+    const { x, y, angle } = places[i];
     ctx.save();
-    ctx.translate(SIZE / 2 + Math.cos(angle) * out * SIZE, SIZE / 2 + Math.sin(angle) * out * SIZE);
-    // Lying along the edge: its width across the band and its height round the Disc. Its words
-    // run across its width, so it is turned the way round that has them read left to right.
-    const lying = angle + (turn * Math.PI) / 180;
-    ctx.rotate(Math.cos(lying) < 0 ? lying + Math.PI : lying);
+    ctx.translate(SIZE / 2 + x * SIZE, SIZE / 2 + y * SIZE);
+    ctx.rotate(angle);
     ctx.translate(-w / 2, -h / 2);
     drawPass(ctx, idea, w, inks);
     ctx.restore();

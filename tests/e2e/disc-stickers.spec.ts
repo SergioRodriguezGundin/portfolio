@@ -25,14 +25,14 @@ interface Composed {
 }
 
 /** Composes the Disc stickers for these ideas and colours, in the page, and reads the image back. */
-function compose(page: Page, ideas: string[], colours: string[], look: number[][]): Promise<Composed> {
+function compose(page: Page, ideas: string[], colours: string[], look: number[][], seed = 1): Promise<Composed> {
   return page.evaluate(
-    async ({ ideas, colours, look, clearRing, rim }) => {
+    async ({ ideas, colours, look, clearRing, rim, seed }) => {
       // The dev server serves the page's modules by their path.
       const address = '/src/scripts/disc-stickers.ts';
       const { composeDiscStickers } = await import(/* @vite-ignore */ address);
       const canvas = document.createElement('canvas');
-      await composeDiscStickers(canvas, { ideas, colours });
+      await composeDiscStickers(canvas, { ideas, colours, seed });
       const { width, height } = canvas;
       const data = canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
       let offTheFace = 0;
@@ -76,7 +76,7 @@ function compose(page: Page, ideas: string[], colours: string[], look: number[][
       }
       return { offTheFace, pieces, counts };
     },
-    { ideas, colours, look, clearRing: CLEAR_RING, rim: RIM },
+    { ideas, colours, look, clearRing: CLEAR_RING, rim: RIM, seed },
   );
 }
 
@@ -89,9 +89,11 @@ test('a Disc carries one Disc sticker per idea, all on the Disc face', async ({ 
     ['Real-time game events', 'Custom game UI', 'Lead Engineer'],
     ['Payments & subscriptions'],
   ]) {
-    const composed = await compose(page, ideas, ['#385b8f'], []);
-    expect(composed.pieces).toBe(ideas.length);
-    expect(composed.offTheFace).toBe(0);
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const composed = await compose(page, ideas, ['#385b8f'], [], seed);
+      expect(composed.pieces, `seed ${seed}`).toBe(ideas.length);
+      expect(composed.offTheFace, `seed ${seed}`).toBe(0);
+    }
   }
 });
 
