@@ -8,13 +8,15 @@ See the spec: `.scratch/case-print/spec.md`.
 
 **Status:** ready-for-agent
 
-- [ ] One command takes a source picture, a brand colour and an output size, and writes a PNG.
-- [ ] The output has exactly three colours: the brand colour given, the design system's night and its paper, read from `docs/design-system/tokens.json` and not typed again.
-- [ ] The dither is Atkinson, over three tones ordered by lightness. With a light brand colour (Celonis `#59fe4d`, Dixper `#14f5bf`) the order still comes out right.
-- [ ] The picture is dithered at the small size (250 x 256 for a Cover illustration) and enlarged x4 nearest-neighbour; both the small size and the factor are arguments.
-- [ ] The same input gives the same file, byte for byte.
-- [ ] The command is in `package.json` and how to run it is in one short paragraph beside the script.
-- [ ] Tried on one picture for each of the six brand colours; the six outputs are saved in `.scratch/case-print/screenshots/`.
+- [x] One command takes a source picture, a brand colour and an output size, and writes a PNG.
+- [x] The output has exactly three colours: the brand colour given, the design system's night and its paper, read from `docs/design-system/tokens.json` and not typed again.
+- [x] The dither is Atkinson, over three tones ordered by lightness. With a light brand colour (Celonis `#59fe4d`, Dixper `#14f5bf`) the order still comes out right.
+- [x] The picture is dithered at the small size (250 x 256 for a Cover illustration) and enlarged x4 nearest-neighbour; both the small size and the factor are arguments.
+- [x] The same input gives the same file, byte for byte.
+- [x] The command is in `package.json` and how to run it is in one short paragraph beside the script.
+- [x] Tried on one picture for each of the six brand colours; the six outputs are saved in `.scratch/case-print/screenshots/`.
 - [ ] `pnpm check` passes.
 
 ## Comments
+
+**Agent, 2026-12-09:** `pnpm dither <source> <#brand-colour> <out.png> [--size 250x256] [--factor 4]` in `scripts/dither/`, tested in `tests/e2e/dither.spec.ts`. Dithers on CIE L* lightness: in linear light Atkinson, which lets a quarter of the error go, turns every shadow to night. The six tries in `screenshots/dither-*.png` come from the product pictures in `public/images/<project>/*.webp` (Fanship has none and borrows La Liga's); they are mostly transparent, so most of each output is flat brand colour. `pnpm check` is left to CI on the PR; `astro check` and the dither spec pass locally.

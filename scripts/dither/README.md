@@ -1,0 +1,3 @@
+# The three-ink dither
+
+Turns any picture (a Blender render, usually) into a Cover illustration or a Screenshot: `pnpm dither <source> <#brand-colour> <out.png> [--size 250x256] [--factor 4]`. It crops the picture to fill the small size, dithers it there with Atkinson over night, the brand colour and paper (read from `docs/design-system/tokens.json`, ordered by lightness), and enlarges it by the factor, nearest-neighbour: by default 250 x 256 to the Cover's 1000 x 1024. Transparent parts of the source become the brand colour. The same input always writes the same bytes; `sharp` is pinned to one exact version so that its resizing does not change under it.

@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test:e2e": "playwright test",
-    "check": "astro check && playwright test"
+    "check": "astro check && playwright test",
+    "dither": "node scripts/dither/cli.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.3",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.0",
     "@types/node": "^26.6.6",
-    "@types/three": "^0.187.0"
+    "@types/three": "^0.187.0",
+    "sharp": "0.33.4"
   }
 }
