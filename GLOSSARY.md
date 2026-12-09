@@ -135,7 +135,7 @@ The printed image seen behind a Case's glass, laid out like a real game cover: t
 _Avoid_: artwork, thumbnail, poster
 
 **Cover illustration**:
-The dithered picture that fills a Cover, in the project's third-party brand colours with paper and night. The Cover logo and the Name band always sit over it.
+The dithered picture that fills a Cover: a low-poly scene in the manner of a video game genre that fits the project (football for La Liga Fantasy), never a copy of an existing game's cover. It is in three inks: the project's third-party brand colour as its ground, night and paper. It shows no recognisable person, crest or logo. The Cover logo and the Name band always sit over it.
 _Avoid_: background, artwork, photo
 
 **Cover logo**:
@@ -147,8 +147,28 @@ The strip across the full width of the bottom of a Cover that carries the name.
 _Avoid_: footer, title bar
 
 **Back cover**:
-The printed image seen through the back of a Case, on the opposite side from its Cover.
+The printed image seen through the back of a Case, on the opposite side from its Cover, laid out like the back of a real game: the Tagline, two Screenshots, the Feature list, the Requirements strip and the Credits line. It repeats some of what the Details card says and is not where the visitor is expected to read it. It is printed in full on every screen.
 _Avoid_: back artwork, inlay, rear insert
+
+**Tagline**:
+The short line in display type at the top of a Back cover, three to six words in the voice of a game's back, written for that project.
+_Avoid_: slogan, claim, headline
+
+**Screenshot**:
+One of the two dithered pictures in square frames on a Back cover, each another moment of the same scene as the Cover illustration and in the same three inks. It is never a real screen of the project's product.
+_Avoid_: capture, thumbnail, preview
+
+**Feature list**:
+The project's milestones, printed on its Back cover as a game's features.
+_Avoid_: bullets, highlights
+
+**Requirements strip**:
+The strip on a Back cover that shows the project's stack as a game's system requirements, its icons in a single ink.
+_Avoid_: stack bar, tech list, footer
+
+**Credits line**:
+The line on a Back cover with the project's employer, role and period.
+_Avoid_: byline, meta, legal line
 
 **Spine**:
 The narrow printed strip on each side edge of a Case, carrying the project's name. A Case has two, and they belong to the same printed sheet as its Back cover.
