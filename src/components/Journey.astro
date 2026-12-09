@@ -5,7 +5,14 @@
 // visitor; where 3D can be drawn and motion is welcome, the script upgrades it to the
 // pinned Cascade, with the entries as the details card (`data-cascade` on the section).
 import { getCollection } from 'astro:content';
+import { existsSync } from 'node:fs';
 import { COVER_HEIGHT, COVER_WIDTH } from '../scripts/cover';
+
+/** The address of a technology's icon in one ink, if there is one: the Requirements strip prints the name of one without. */
+function stackIcon(icon: string): string | undefined {
+  const address = `/images/stack/${icon}.svg`;
+  return existsSync(`public${address}`) ? address : undefined;
+}
 
 const projects = (await getCollection('projects'))
   .map((entry) => entry.data)
@@ -35,6 +42,12 @@ const projects = (await getCollection('projects'))
                     logo: project.logo,
                     colours: project.brandColours,
                     illustration: project.illustration,
+                    // The rest is for the Back cover.
+                    tagline: project.tagline,
+                    screenshots: project.screenshots ?? [],
+                    features: project.milestones.map((milestone) => milestone.title),
+                    stack: project.stack.map((tech) => ({ name: tech.name, icon: stackIcon(tech.icon) })),
+                    credits: [project.employer, project.role, project.period],
                   })}
                 />
                 <div class='journey__text'>
