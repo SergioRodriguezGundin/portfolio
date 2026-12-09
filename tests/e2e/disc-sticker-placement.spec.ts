@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { placeDiscStickers, type Point } from '../../src/scripts/disc-sticker-placement';
+import { chooseDiscStickers, SHAPES } from '../../src/scripts/disc-sticker-templates';
 
 // Where the Disc stickers sit on the Disc face, worked out from a seed. These run the placement
 // itself, with no page: it is a function of the seed, the outlines and the Disc face's size.
@@ -47,6 +48,17 @@ const THREE_PASSES = [PASS, PASS, PASS];
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 // Three Passes and two small ornaments, one of them not convex: the most a Disc carries.
 const PASSES_AND_ORNAMENTS = [PASS, PASS, lobed(0.3, 0.2), roundedRect(0.08, 0.08, 0.02), lobed(0.1, 0.07)];
+
+/** The outlines of the Disc this seed gives a project with this many ideas: its templates with words, then its ornaments. */
+function disc(seed: number, ideas: number): Point[][] {
+  const { words, ornaments } = chooseDiscStickers(seed, ideas);
+  return [...words, ...ornaments].map((template) => SHAPES[template].outline);
+}
+
+/** Each set of outlines to place, with the seed to place it with: the made-up ones over every seed, and each seed's own Disc for one, two and three ideas. */
+const CASES: [number, Point[][]][] = [THREE_PASSES, PASSES_AND_ORNAMENTS].flatMap((outlines) =>
+  SEEDS.map((seed): [number, Point[][]] => [seed, outlines]),
+).concat([1, 2, 3].flatMap((ideas) => SEEDS.map((seed): [number, Point[][]] => [seed, disc(seed, ideas)])));
 
 /** The outline as it lies on the Disc: turned by `angle`, then moved to (x, y). */
 function laid(outline: Point[], { x, y, angle }: { x: number; y: number; angle: number }): Point[] {
@@ -102,12 +114,10 @@ test('the same seed gives the same places and angles', () => {
 });
 
 test('every Disc sticker lies wholly on the Disc face, clear of the Clear ring and the silver rim', () => {
-  for (const outlines of [THREE_PASSES, PASSES_AND_ORNAMENTS]) {
-    for (const seed of SEEDS) {
-      placeDiscStickers(seed, outlines, FACE).forEach((place, i) => {
-        expect(onTheFace(laid(outlines[i], place)), `seed ${seed}, Disc sticker ${i}`).toBe(true);
-      });
-    }
+  for (const [seed, outlines] of CASES) {
+    placeDiscStickers(seed, outlines, FACE).forEach((place, i) => {
+      expect(onTheFace(laid(outlines[i], place)), `seed ${seed}, Disc sticker ${i}`).toBe(true);
+    });
   }
 });
 
@@ -119,15 +129,13 @@ function overlap(a: Point[], b: Point[]): boolean {
 }
 
 test('no two Disc stickers overlap, by their die-cut outlines', () => {
-  for (const outlines of [THREE_PASSES, PASSES_AND_ORNAMENTS]) {
-    for (const seed of SEEDS) {
-      const shapes = placeDiscStickers(seed, outlines, FACE).map((place, i) => laid(outlines[i], place));
-      shapes.forEach((a, i) =>
-        shapes.slice(i + 1).forEach((b, j) => {
-          expect(overlap(a, b), `seed ${seed}, Disc stickers ${i} and ${i + 1 + j}`).toBe(false);
-        }),
-      );
-    }
+  for (const [seed, outlines] of CASES) {
+    const shapes = placeDiscStickers(seed, outlines, FACE).map((place, i) => laid(outlines[i], place));
+    shapes.forEach((a, i) =>
+      shapes.slice(i + 1).forEach((b, j) => {
+        expect(overlap(a, b), `seed ${seed}, Disc stickers ${i} and ${i + 1 + j}`).toBe(false);
+      }),
+    );
   }
 });
 
@@ -142,8 +150,8 @@ test('each Disc sticker sits at its own angle, and the angles are spread over th
   // Twelve slices of 30 degrees: over many Discs, every slice gets its share.
   const slices = Array(12).fill(0);
   let count = 0;
-  for (const seed of SEEDS) {
-    const angles = placeDiscStickers(seed, PASSES_AND_ORNAMENTS, FACE).map((place) => place.angle);
+  for (const [seed, outlines] of CASES) {
+    const angles = placeDiscStickers(seed, outlines, FACE).map((place) => place.angle);
     angles.forEach((a, i) =>
       angles.slice(i + 1).forEach((b) => expect(apart(a, b), `seed ${seed}`).toBeGreaterThanOrEqual(10)),
     );
