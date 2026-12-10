@@ -194,7 +194,7 @@ test('the Back cover reads from top to bottom: Tagline, Screenshots, Feature lis
   }
 });
 
-test('each Screenshot is printed in a square frame, its pixels as they are', async ({ page }) => {
+test('each Screenshot is printed in a square frame, in its own colours', async ({ page }) => {
   const { screenshots } = await composeWhole(page, WHOLE);
   for (const [i, ink] of [
     [255, 0, 0],
@@ -205,6 +205,29 @@ test('each Screenshot is printed in a square frame, its pixels as they are', asy
     expect((await count(page, frame, ink)).others).toBe(0);
   }
   expect(screenshots[1].left).toBeGreaterThan(screenshots[0].right);
+});
+
+test('a Screenshot is a real screen, enlarged smoothly and not in square pixels', async ({ page }) => {
+  // Two pixels, red and blue: enlarged to the frame, a smooth picture passes through the colours between.
+  const twoPixels = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2" shape-rendering="crispEdges"><rect width="1" height="2" fill="#ff0000"/><rect x="1" width="1" height="2" fill="#0000ff"/></svg>')}`;
+  const bitmap = await page.goto('/').then(() =>
+    page.evaluate(async (svg) => {
+      // As a bitmap of two pixels, so that it is the enlarging that is read and not the SVG's own drawing.
+      const image = new Image();
+      image.src = svg;
+      await image.decode();
+      const small = document.createElement('canvas');
+      small.width = small.height = 2;
+      small.getContext('2d')!.drawImage(image, 0, 0);
+      return small.toDataURL();
+    }, twoPixels),
+  );
+  const { screenshots } = await composeWhole(page, { ...WHOLE, screenshots: [bitmap] });
+  const frame = screenshots[0];
+  const red = (await count(page, frame, [255, 0, 0])).inked;
+  const blue = (await count(page, frame, [0, 0, 255])).inked;
+  const area = (frame.right - frame.left) * (frame.bottom - frame.top);
+  expect(red + blue).toBeLessThan(area * 0.9);
 });
 
 test('without Screenshots the Back cover closes up: no frames, and the Feature list takes the width', async ({ page }) => {

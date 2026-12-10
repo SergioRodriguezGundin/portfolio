@@ -9,6 +9,10 @@
     "#ff4942"
   ],
   "illustration": "/images/laliga/cover-illustration.png",
+  "screenshots": [
+    "/images/laliga/screenshot-1.png",
+    "/images/laliga/screenshot-2.png"
+  ],
   "tagline": "Pick your eleven. Rule the league.",
   "description": "A sports management app where users can build their own teams using real football players. A fun and competitive experience with friends or in public leagues.",
   "discStickers": [

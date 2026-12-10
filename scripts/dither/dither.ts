@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import sharp from 'sharp';
 
-// The three-ink dither: turns any picture into a Cover illustration or a Screenshot.
+// The three-ink dither: turns any picture into a Cover illustration.
 
 /** What the three-ink dither is asked to do: which picture, in which brand colour, at which size. */
 export interface DitherOptions {

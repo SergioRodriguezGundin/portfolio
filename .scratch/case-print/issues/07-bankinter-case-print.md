@@ -10,10 +10,11 @@ See the spec: `.scratch/case-print/spec.md`.
 
 - [x] Sergio supplies the picture: a top hat, two dice and banknotes on a board of squares running to the horizon, in the manner of a property board game. No recognisable person, crest, logo or existing game character.
 - [x] The picture is composed for the Cover's illustration panel, 960 x 572.
-- [ ] Two more pictures of the same scene from Sergio, as other moments of the same game, for the Screenshots.
-- [ ] The agent has checked the three sources for a recognisable person, crest or logo and reported what it found.
-- [ ] The three source pictures are saved in the repo.
-- [ ] The script of 01 turns them into PNGs under `public/images/bankinter/`, in `#ff821c`, night and paper.
+- [ ] Two real screens of Bankinter from Sergio, for the Screenshots: each with a square of 320 a side or more worth showing.
+- [ ] The agent has checked the Cover's source for a recognisable person, crest or logo, and the two Screenshots for a real person, crest, third-party mark or private data, and reported what it found.
+- [ ] The Cover's source picture is saved in the repo.
+- [ ] The script of 01 turns the Cover's source into a PNG under `public/images/bankinter/`, in `#ff821c`, night and paper.
+- [ ] The two Screenshots are cropped to squares under the same folder, not dithered.
 - [ ] `bankinter.json` points at the illustration and the two Screenshots.
 - [ ] Screenshots of the Case in the Cascade, held, and turned to its back are saved in `.scratch/case-print/screenshots/`.
 - [ ] `pnpm check` passes.
@@ -27,3 +28,5 @@ See the spec: `.scratch/case-print/spec.md`.
 - Seen as the composed Cover in the browser. Not seen held, no screenshots saved, and the two Screenshots still need their pictures.
 
 **Sergio, 2026-12-09:** The rule is changed: a Cover illustration may be drawn after a specific game's cover, as long as it reproduces none of its artwork, title, logo or characters. See the spec.
+
+**Sergio, 2026-12-10:** The rule is changed: a Screenshot is a real screen of the product, in its own colours and not dithered. Sergio will pass two of Bankinter's. See the spec.

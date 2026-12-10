@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/case-print/spec.md`.
 
-**Blocked by:** 02 (La Liga Fantasy's Cover illustration), for the scene its Screenshots come from.
+**Blocked by:** 02 (La Liga Fantasy's Cover illustration).
 
 **Status:** ready-for-agent
 
@@ -17,9 +17,9 @@ See the spec: `.scratch/case-print/spec.md`.
 - [x] A project without Screenshots still has a whole Back cover: the layout closes up, with no empty frames.
 - [x] The longest Feature list and the longest stack among the six projects fit without overlapping anything.
 - [x] The Spines are as they were.
-- [ ] La Liga Fantasy has its two Screenshots: two other moments of its scene, made as in 02 and dithered with the script of 01.
+- [x] La Liga Fantasy has its two Screenshots: two real screens of its app, not dithered.
 - [x] The Back cover is the same on a narrow screen.
-- [ ] Screenshots of La Liga Fantasy's Held Case turned to its back are saved in `.scratch/case-print/screenshots/`.
+- [x] Screenshots of La Liga Fantasy's Held Case turned to its back are saved in `.scratch/case-print/screenshots/`.
 - [ ] `pnpm check` passes.
 
 ## Comments
@@ -53,3 +53,13 @@ Taglines proposed, none in the content yet. Until a project has its Tagline, its
 - Fanship's Tagline breaks as "Every round, / live. Every fan, in.": the line break is the one that sets the type largest, not the one between its two sentences. The other five break well.
 
 **Agent, 2026-12-10:** Sergio asked for the break between sentences: a Tagline of two sentences now breaks between them, and Fanship's reads "Every round, live. / Every fan, in.".
+
+**Sergio, 2026-12-10:** The rule is changed: a Screenshot is a real screen of the product, in its own colours and not dithered, so that the product is seen on the back. See the spec.
+
+**Agent, 2026-12-10:** La Liga Fantasy has its two Screenshots, from two of the three store pictures of its app that Sergio gave: the line-up on the pitch (`screenshot-1.png`) and the bidding screen (`screenshot-2.png`). The third, the daily reward, is left out. A dithered trial of them at 80 x 80 was seen first and set aside.
+
+- The Back cover now enlarges a Screenshot smoothly, where it kept a dithered one's pixels square.
+- They show photographs of real players, two of their names and club crests, as the store's own pictures do: reported to Sergio, who asked for the real product.
+- The store pictures are small: the squares cut from them are 222 and 166 a side, for a frame of 320, so they are soft on the sheet. Larger pictures would be sharp. Each is cut below the store's headline, to show the app alone.
+- `screenshots/held-back-la-liga-desktop.png` is the Held Case turned to its back with them. `held-back-la-liga-mobile.png` and `back-cover-la-liga-fantasy.png` are older and still show the Back cover without Screenshots.
+- Still open: the icons of Supabase and Spine. `pnpm check` is left to CI.

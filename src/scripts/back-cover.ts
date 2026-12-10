@@ -61,7 +61,7 @@ const LEFT = SPINE_WIDTH + PAD;
 const WIDTH = SHEET_WIDTH - LEFT * 2;
 // The Tagline's room, and the largest it is set.
 const TAGLINE = { top: 48, width: WIDTH, height: 260, maxSize: 150 };
-// The Screenshots, and the Feature list beside them. A Screenshot is 80 pixels a side, enlarged x4.
+// The Screenshots, and the Feature list beside them.
 const MIDDLE_TOP = 348;
 const FRAME = 320;
 const FRAME_GAP = 36;
@@ -132,8 +132,9 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
     layout.tagline = box(LEFT, TAGLINE.top, width, lines.length * lineHeight);
   }
 
-  // Screenshots: square frames side by side, each with the hard offset shadow, their pixels kept square.
-  ctx.imageSmoothingEnabled = false;
+  // Screenshots: square frames side by side, each with the hard offset shadow. They are real screens of
+  // the product in their own colours, so they are enlarged smoothly: the one part that is not dithered.
+  ctx.imageSmoothingQuality = 'high';
   for (const [i, picture] of screenshots.entries()) {
     const left = LEFT + i * (FRAME + FRAME_GAP);
     ctx.fillStyle = night;
@@ -143,7 +144,6 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
     ctx.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, left, MIDDLE_TOP, FRAME, FRAME);
     layout.screenshots.push(box(left, MIDDLE_TOP, FRAME, FRAME));
   }
-  ctx.imageSmoothingEnabled = true;
 
   // Feature list: beside the Screenshots, or across the whole column when there are none.
   if (parts.features.length) {

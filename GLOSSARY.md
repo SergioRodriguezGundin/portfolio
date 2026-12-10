@@ -151,7 +151,7 @@ The dithered picture on the paper panel that takes the lower part of a Cover, do
 _Avoid_: background, artwork, photo
 
 **Back cover**:
-The printed image seen through the back of a Case, on the opposite side from its Cover, laid out like the back of a real game: the Tagline, two Screenshots, the Feature list, the Requirements strip and the Credits line. It repeats some of what the Details card says and is not where the visitor is expected to read it. It is printed in full on every screen.
+The printed image seen through the back of a Case, on the opposite side from its Cover, laid out like the back of a real game: the Tagline, two Screenshots of the real product, the Feature list, the Requirements strip and the Credits line. It repeats some of what the Details card says and is not where the visitor is expected to read it. It is printed in full on every screen.
 _Avoid_: back artwork, inlay, rear insert
 
 **Tagline**:
@@ -159,7 +159,7 @@ The short line in display type at the top of a Back cover, three to six words in
 _Avoid_: slogan, claim, headline
 
 **Screenshot**:
-One of the two dithered pictures in square frames on a Back cover, each another moment of the same scene as the Cover illustration and in the same three inks. It is never a real screen of the project's product.
+One of the two pictures in square frames on a Back cover: a real screen of the project's product, in its own colours and not dithered. It is the one part of a Case's print outside its three inks.
 _Avoid_: capture, thumbnail, preview
 
 **Feature list**:

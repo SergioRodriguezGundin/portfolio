@@ -5,10 +5,12 @@ const [url, slug, index = '0'] = process.argv.slice(2);
 const out = (name) => `.scratch/case-print/screenshots/${name}-${slug}.png`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+page.on('console', (m) => m.type() === 'error' && console.error(m.text().slice(0, 300)));
+page.on('pageerror', (e) => console.error(String(e).slice(0, 300)));
 await page.addInitScript(() => { window.__noLoadingScreen = true; });
 await page.goto(url);
 const canvas = page.locator('#journey canvas[aria-hidden="true"]');
-await canvas.waitFor({ state: 'attached', timeout: 30_000 });
+await canvas.waitFor({ state: 'attached', timeout: 90_000 });
 await page.evaluate((step) => {
   const top = document.querySelector('#journey').getBoundingClientRect().top + window.scrollY;
   window.scrollTo(0, top + step * window.innerHeight * 0.7);
