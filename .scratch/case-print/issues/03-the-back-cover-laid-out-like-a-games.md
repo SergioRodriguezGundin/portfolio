@@ -63,3 +63,7 @@ Taglines proposed, none in the content yet. Until a project has its Tagline, its
 - The store pictures are small: the squares cut from them are 222 and 166 a side, for a frame of 320, so they are soft on the sheet. Larger pictures would be sharp. Each is cut below the store's headline, to show the app alone.
 - `screenshots/held-back-la-liga-desktop.png` is the Held Case turned to its back with them. `held-back-la-liga-mobile.png` and `back-cover-la-liga-fantasy.png` are older and still show the Back cover without Screenshots.
 - Still open: the icons of Supabase and Spine. `pnpm check` is left to CI.
+
+**Agent, 2026-12-10:** Supabase and Spine have their icons, from the logos Sergio gave, both in one ink: `public/images/stack/supabase.svg` is the bolt alone, its two shades one flat shape, and `spine.svg` is the whole wordmark, its orange vertebrae in the same ink as its letters. No stack name is printed in a Requirements strip any more. `screenshots/held-back-fanship.png` is shot again with them.
+
+- Spine's is the only icon that is a wordmark, so it is wider than the others and its letters stand taller than a mark's. Its vertebrae alone would be a mark like the rest: Sergio's to choose.
