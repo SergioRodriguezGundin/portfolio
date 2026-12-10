@@ -6,17 +6,17 @@ See the spec: `.scratch/case-print/spec.md`.
 
 **Blocked by:** 02 and 03, and Sergio accepting the style there. Needs the source pictures from Sergio.
 
-**Status:** needs-info
+**Status:** needs-triage
 
 - [x] Sergio supplies the picture: an armoured giant with a gun seen from below, in the manner of a first-person shooter. No recognisable person, crest, logo or existing game character.
 - [x] The picture is composed for the Cover's illustration panel, 960 x 572.
-- [ ] Two real screens of Fanship from Sergio, for the Screenshots: each with a square of 320 a side or more worth showing.
-- [ ] The agent has checked the Cover's source for a recognisable person, crest or logo, and the two Screenshots for a real person, crest, third-party mark or private data, and reported what it found.
-- [ ] The Cover's source picture is saved in the repo.
-- [ ] The script of 01 turns the Cover's source into a PNG under `public/images/fanship/`, in `#385b8f`, night and paper.
-- [ ] The two Screenshots are cropped to squares under the same folder, not dithered.
-- [ ] `fanship.json` points at the illustration and the two Screenshots.
-- [ ] Screenshots of the Case in the Cascade, held, and turned to its back are saved in `.scratch/case-print/screenshots/`.
+- [x] Two real screens of Fanship from Sergio, for the Screenshots: each with a square of 320 a side or more worth showing.
+- [x] The agent has checked the Cover's source for a recognisable person, crest or logo, and the two Screenshots for a real person, crest, third-party mark or private data, and reported what it found.
+- [x] The Cover's source picture is saved in the repo.
+- [x] The script of 01 turns the Cover's source into a PNG under `public/images/fanship/`, in `#385b8f`, night and paper.
+- [x] The two Screenshots are cropped to squares under the same folder, not dithered.
+- [x] `fanship.json` points at the illustration and the two Screenshots.
+- [x] Screenshots of the Case in the Cascade, held, and turned to its back are saved in `.scratch/case-print/screenshots/`.
 - [ ] `pnpm check` passes.
 
 ## Comments
@@ -37,3 +37,9 @@ See the spec: `.scratch/case-print/spec.md`.
 - `pnpm check` is left to CI.
 
 **Sergio, 2026-12-10:** The rule is changed: a Screenshot is a real screen of the product, in its own colours and not dithered. Sergio will pass two of Fanship's. See the spec.
+
+**Agent, 2026-12-10:** Fanship has its two Screenshots, cut from the two screens Sergio gave: the app's Memberships page, with its side menu (`screenshot-1`), and the "With Fanship / Without Fanship" overlay panel (`screenshot-2`). `node .scratch/case-print/crop-screens.mjs <folder>` cuts them, each a square saved at 640 a side; its table says which square of which screen.
+
+- The first shows the marks of G2 and Vitality and Sergio's own user name; the second is a frame of Counter-Strike and names Vitality. The players' photographs of both screens are cut out.
+- `screenshots/cascade-fanship.png`, `held-fanship.png` and `held-back-fanship.png` are the Case in the Cascade, held and turned to its back, with them.
+- `pnpm check` is left to CI.
