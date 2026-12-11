@@ -64,6 +64,16 @@ async function mount(section: HTMLElement) {
   if (!stage || !counter || !button || !card || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
+  // On a narrow screen the Details card is folded to a strip until the visitor taps it. A wide
+  // screen has no strip, and what the section says here changes nothing there.
+  const narrow = matchMedia(MOBILE_QUERY);
+  const fold = section.querySelector<HTMLButtonElement>('[data-fold]');
+  function setFolded(folded: boolean) {
+    section.dataset.details = folded ? 'folded' : 'unfolded';
+    fold?.setAttribute('aria-expanded', String(!folded));
+  }
+  const unfolded = () => narrow.matches && section.dataset.details === 'unfolded';
+
   // The scene's code and the Case model are fetched only now that the section is going to upgrade.
   // Until both are here, and for good if either fails, the list stays.
   let scene: Scene;
@@ -105,8 +115,11 @@ async function mount(section: HTMLElement) {
     ]);
     // Pinned first, so the scene is built on a stage that already has its size and colour.
     section.dataset.cascade = '';
+    setFolded(true);
     scene = createCascadeScene(stage, model, prints, cascadeSettings, (state) => {
       button.textContent = BUTTON[state].label;
+      // A Case that leaves the Cascade has the stage: the card folds out of its way.
+      if (state !== 'cascade') setFolded(true);
     });
   } catch {
     delete section.dataset.cascade;
@@ -116,7 +129,6 @@ async function mount(section: HTMLElement) {
   // On a wide screen the open Case lies beside the Details card: the scene keeps clear of the
   // stage from the card's left edge to the stage's right one. On a narrow screen the card is at
   // the bottom, and the whole width is the Case's.
-  const narrow = matchMedia(MOBILE_QUERY);
   function keepCardClear() {
     const { right, width } = stage!.getBoundingClientRect();
     scene.keepClear(narrow.matches || !width ? 0 : (right - card!.getBoundingClientRect().left) / width);
@@ -165,7 +177,10 @@ async function mount(section: HTMLElement) {
   }
 
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') scene.putBack();
+    if (event.key === 'Escape') {
+      scene.putBack();
+      setFolded(true);
+    }
     const delta = ARROWS[event.key];
     if (!delta || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     // In a form field or editable text the arrows move the caret.
@@ -185,6 +200,12 @@ async function mount(section: HTMLElement) {
   button.addEventListener('click', () => {
     if (arrived()) BUTTON[scene.state].press(scene);
   });
+  // The strip's own button unfolds the Details card and folds it. Crossing the mobile width
+  // leaves it as it arrives.
+  fold?.addEventListener('click', () => {
+    if (arrived()) setFolded(section.dataset.details === 'unfolded');
+  });
+  narrow.addEventListener('change', () => setFolded(true));
 
   // A press on the stage, from where it began. Presses on the details card are the card's own.
   // One that began with a Case held turns that Case instead of moving the Cascade: for it, where
@@ -195,6 +216,11 @@ async function mount(section: HTMLElement) {
   stage.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest('[data-card]')) return;
+    // A press outside the unfolded Details card only folds it: it is no press on the stage.
+    if (unfolded()) {
+      setFolded(true);
+      return;
+    }
     // Keeps a mouse drag from selecting the card's text on its way.
     if (event.pointerType === 'mouse') event.preventDefault();
     const { pointerId: id, clientX: x, clientY: y } = event;
@@ -259,9 +285,10 @@ async function mount(section: HTMLElement) {
     if (event.pointerId === press?.id) press = undefined;
   });
 
-  // The scroll is never locked: it goes on, and the Held Case is put back.
+  // The scroll is never locked: it goes on, the Held Case is put back and the Details card folds.
   window.addEventListener('scroll', () => {
     scene.putBack();
+    setFolded(true);
     update();
   }, { passive: true });
   window.addEventListener('resize', update);

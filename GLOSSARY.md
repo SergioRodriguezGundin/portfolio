@@ -107,8 +107,8 @@ The paper-coloured sheet drawn inside the scene between the Cascade and the Held
 _Avoid_: overlay, backdrop, blur, scrim
 
 **Details card**:
-The block of text that describes the Active Case's project: its name, employer, role, period and what was done there.
-_Avoid_: card (on its own), panel, experience card
+The block of text that describes the Active Case's project: its name, employer, role, period and what was done there. On a narrow screen it is folded, a strip at the bottom of the screen with only the counter and the project's name, until the visitor taps it; unfolded, it shows the rest, over the Cascade. It folds again when the page scrolls, when a Case is picked up or opened, and at a tap outside it. The button that picks the Case up, opens it and puts it back is at the end of the strip, and is there folded or unfolded.
+_Avoid_: card (on its own), panel, experience card, collapsed, expanded, drawer, bottom sheet
 
 **Disc**:
 The thin graphite disc with a silver edge that sits inside a Case and is seen when the Case is open. The Disc itself is the same in every Case; what differs from one Case to the next is the Disc stickers on its Disc face.

@@ -105,7 +105,7 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     await expect(journeyOf(page).getByRole('img', { name: /^Cover of/ })).toHaveCount(0);
   });
 
-  test('the Details card lists the Active Case\x27s key ideas, and they change with it', async ({ page }) => {
+  test('the Details card lists the Active Case\x27s key ideas, and they change with it', async ({ page, isMobile }) => {
     const ideas = () => activeEntry(page).getByRole('list', { name: 'Key ideas' }).getByRole('listitem');
     // The literals are the spec's, not read from the content.
     for (const [step, expected] of [
@@ -114,6 +114,8 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     ] as const) {
       await scrollToStep(page, step);
       await expectActive(page, step);
+      // On a narrow screen the Details card is folded, and scrolling has folded it again.
+      if (isMobile) await journeyOf(page).getByRole('button', { name: 'Project details' }).click();
       await expect(ideas()).toHaveText([...expected]);
       await expect(ideas().first()).toBeVisible();
     }

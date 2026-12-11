@@ -22,6 +22,13 @@ const projects = (await getCollection('projects'))
 <section id='journey' aria-label='Journey' class='journey' style={`--cases: ${projects.length}`}>
   <div class='journey__stage' data-stage>
     <div class='journey__card' data-card>
+      {/* On a narrow screen the Details card is folded to a strip, and this is the strip's own
+          button: it lies over the whole card, under the Case's button, and unfolds and folds it. */}
+      <button type='button' class='journey__fold' data-fold aria-expanded='false' aria-label='Project details'>
+        <svg class='journey__chevrons' viewBox='0 0 16 18' aria-hidden='true'>
+          <path d='M2 8l6-6 6 6M2 16l6-6 6 6'></path>
+        </svg>
+      </button>
       <p class='journey__counter label' data-wipe style='--i: 0'>journey · <span data-counter></span></p>
       <ol class='journey__list'>
         {
@@ -52,6 +59,8 @@ const projects = (await getCollection('projects'))
                 />
                 <div class='journey__text'>
                   <h2 class='h2' data-wipe style='--i: 1'>{project.title}</h2>
+                  {/* What a folded Details card leaves out. */}
+                  <div class='journey__more'><div class='journey__more-in'>
                   <dl class='journey__meta label' data-wipe style='--i: 2'>
                     <dt class='sr-only'>Employer</dt>
                     <dd>{project.employer}</dd>
@@ -90,6 +99,7 @@ const projects = (await getCollection('projects'))
                       ))}
                     </ul>
                   )}
+                  </div></div>
                 </div>
               </article>
             </li>
@@ -124,6 +134,11 @@ const projects = (await getCollection('projects'))
   .journey__counter { display: none; }
   .journey__action { align-self: flex-start; }
   .journey__action[hidden] { display: none; }
+  /* Only a narrow screen's Cascade folds the Details card: elsewhere there is no strip to tap, and
+     what a folded card leaves out is laid out with the rest. */
+  .journey__fold { display: none; }
+  .journey__more,
+  .journey__more-in { display: contents; }
   .journey__list {
     display: flex;
     flex-direction: column;
@@ -245,16 +260,88 @@ const projects = (await getCollection('projects'))
 
   /* Below 768px, the same width at which the scene takes its mobile settings. */
   @media (max-width: 767px) {
-    /* The card sits at the bottom of the screen, in a compact form. */
+    /* The card sits at the bottom of the screen, folded: a strip with the counter and the
+       project's name, the chevrons to their left and the Case's button at its right end. */
     .journey[data-cascade] .journey__card {
+      --chevrons: 16px;
+      --case-button: 7.5rem;
       inset: auto var(--space-4) var(--space-12) var(--space-4);
       transform: none;
-      gap: var(--space-2);
+      gap: var(--space-1);
       width: auto;
       padding: var(--space-4);
+      padding-left: calc(2 * var(--space-4) + var(--chevrons));
     }
-    .journey[data-cascade] .journey__text { gap: var(--space-2); }
-    .journey[data-cascade] .journey__entry h2 { font-size: 38px; }
+    /* The strip's button lies over the whole card, so a tap anywhere on it unfolds or folds it. */
+    .journey[data-cascade] .journey__fold {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-start;
+      padding: var(--space-4);
+      border: 0;
+      background: none;
+      color: var(--ultramarine);
+      text-align: left;
+      cursor: pointer;
+    }
+    /* Two chevrons that beckon upwards while the card is folded; unfolded they point down, still. */
+    .journey__chevrons {
+      display: block;
+      width: var(--chevrons);
+      margin-top: var(--space-2);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: square;
+      transition: rotate var(--sp-dur) var(--sp-ease);
+      animation: journey-beckon 1.4s ease-in-out infinite;
+    }
+    .journey[data-details='unfolded'] .journey__chevrons {
+      rotate: 180deg;
+      animation: none;
+    }
+    @keyframes journey-beckon {
+      50% { translate: 0 -4px; }
+    }
+    /* The Case's button is the strip's right end, over the strip's own button. */
+    .journey[data-cascade] .journey__action {
+      position: absolute;
+      top: var(--space-4);
+      right: var(--space-4);
+      z-index: 1;
+    }
+    .journey[data-cascade] .journey__counter,
+    .journey[data-cascade] .journey__entry h2 {
+      padding-right: var(--case-button);
+    }
+    /* The card is as tall as the Active Case's entry alone: the strip of a short name is not
+       kept open for a long one that wraps. */
+    .journey[data-cascade] .journey__entry:not([aria-current]) { position: absolute; }
+    .journey[data-cascade] .journey__text { gap: 0; }
+    .journey[data-cascade] .journey__entry h2 { font-size: 28px; }
+    /* The rest opens under the strip, which rises as the card grows. Folded, it is not there for
+       assistive technology either. */
+    .journey[data-cascade] .journey__more {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition: grid-template-rows var(--sp-dur) var(--sp-ease), visibility 0s var(--sp-dur);
+    }
+    .journey[data-cascade][data-details='unfolded'] .journey__more {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    /* Room at the right and the bottom for the hard shadows of the key ideas. */
+    .journey[data-cascade] .journey__more-in {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-height: 0;
+      overflow: hidden;
+      padding: var(--space-2) var(--space-1) var(--space-1) 0;
+    }
     /* Stack and milestones do not fit one screen: they stay for assistive technology only. */
     .journey[data-cascade] .journey__stack,
     .journey[data-cascade] .journey__milestones {
