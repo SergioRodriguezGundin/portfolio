@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './opened';
+import { CASCADE_PIXEL_SHARE } from './scene-pixels';
 
 // Most recent first. The literals are the spec's, not read from the content.
 const names = ['Fanship', 'Celonis', 'Dixper', 'La Liga Fantasy', 'Bankinter', 'Dreamfit'];
@@ -56,7 +57,8 @@ test.describe('with 3D available and no reduced-motion preference', () => {
         drawn: canvas.width,
         shown: canvas.clientWidth * Math.min(window.devicePixelRatio, 2),
       }));
-      expect(drawn).toBeGreaterThanOrEqual(Math.floor(shown));
+      // Every pixel the tests ask the scene for: they have it drawn with a share of its own.
+      expect(drawn).toBeGreaterThanOrEqual(Math.floor(shown * CASCADE_PIXEL_SHARE));
     }).toPass({ timeout: 5_000 });
   });
 

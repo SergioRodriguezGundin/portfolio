@@ -36,6 +36,14 @@ async function tapStrip(page: Page) {
 async function unfold(page: Page) {
   await tapStrip(page);
   await expectUnfolded(page);
+  // It grows upwards as it unfolds: a tap aimed at its button before it has stopped lands where
+  // the button no longer is.
+  let top = NaN;
+  await expect(async () => {
+    const was = top;
+    top = (await detailsCard(page).boundingBox())!.y;
+    expect(top).toBe(was);
+  }).toPass({ intervals: [200] });
 }
 
 /** Scrolls the page to a scroll step of Journey: 0 is its top, and a step is 70% of the viewport height. */
