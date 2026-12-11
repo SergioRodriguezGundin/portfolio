@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/held-case/spec.md` and the glossary (Held Case, Details card, Tray).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The Details card is in its column on the right in the Cascade, with a Case held and with it open, and does not move between them.
 - [x] The open Case is whole on screen to the left of the Details card: nothing of it is under the card or past the stage's edge.

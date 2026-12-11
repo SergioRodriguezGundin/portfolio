@@ -6,7 +6,7 @@ See the spec: `.scratch/held-case/spec.md`.
 
 **Blocked by:** 01 (One GLB with the interior), 02 (Pick the Active Case up and put it back).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] A click on the Held Case opens it; `data-case` becomes `open` when the opening ends.
 - [x] From the front, the Case makes one full turn while the lid, with the Cover booklet, opens to about 175 degrees. Starting time: 2.3 s.

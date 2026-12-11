@@ -6,7 +6,7 @@ See the spec: `.scratch/journey-cascade/spec.md` ("What the prototype settled" f
 
 **Blocked by:** 01 (Journey lists the six projects).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] With 3D available and no reduced-motion preference, Journey upgrades from the list to the pinned Cascade. The list's flat Covers give way to the canvas and the entries become the details card.
 - [x] A Case has the black plastic hinge strip on the left and glass over the front, with the "sheen" materials from the spec, and shows the same composed Cover as the list.

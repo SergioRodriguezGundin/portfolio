@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/ribbon/spec.md`.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The Grid covers the whole screen at an 8px pitch, fixed behind every section; at rest a square is 2px and paper-tint, and none is ever larger than 6px.
 - [x] The Ribbon runs from the bottom-left corner to the top-right and never leaves the Ribbon silhouette, on desktop and on mobile.

@@ -6,7 +6,7 @@ See the spec: `.scratch/held-case/spec.md`.
 
 **Blocked by:** 05 (The Details card moves left, with a button and the keyboard).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] Below 768px the Held Case, closed, is whole on screen above the Details card.
 - [x] The open Case fits the width: lid and tray are both whole on screen, above the card.

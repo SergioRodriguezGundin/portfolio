@@ -6,7 +6,7 @@ See the spec: `.scratch/disc/spec.md`.
 
 **Blocked by:** 02 (A graphite Disc face, a silver edge and a Clear ring).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] Three or four soft wedges fan out from the centre of the Disc face to its edge.
 - [x] The wedges are green, violet and blue only: no warm tones and no full rainbow.

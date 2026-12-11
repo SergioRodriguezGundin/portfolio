@@ -6,7 +6,7 @@ See the spec: `.scratch/journey-cascade/spec.md` (Modules: Project content, Cove
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] Work is on a branch cut from `v2.0`, and it carries the glossary changes, ADR 0001 and the `.scratch/journey-cascade/` directory, which are uncommitted on the prototype branch's working tree.
 - [x] The projects content is the one source for Journey: each project has its employer, role, period, at least one third-party brand colour and an optional Cover illustration. The separate collection of roles, the old colour token and the background photo field are gone.
