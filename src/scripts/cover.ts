@@ -32,7 +32,6 @@ const PANEL_TOP = COVER_HEIGHT - PANEL_HEIGHT;
 // The Cover title, between the strip and the panel.
 const TITLE_MARGIN = 30;
 const TITLE_PADDING = 22;
-const TITLE_LINE_HEIGHT = 0.92;
 // The design system's headline tracking.
 export const DISPLAY_TRACKING = -0.031;
 // Display type sits a little high of its middle line; this fraction of its strip's height sets it back.
@@ -45,7 +44,7 @@ export function printInks(): { night: string; paper: string; display: string; sa
   return { night: read('--night'), paper: read('--paper'), display: read('--font-display'), sans: read('--font-sans') };
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
@@ -55,7 +54,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /** The picture in one ink: its shape kept, every colour of its own replaced. */
-function inked(image: HTMLImageElement, width: number, height: number, ink: string): HTMLCanvasElement {
+export function inked(image: HTMLImageElement, width: number, height: number, ink: string): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(width);
   canvas.height = Math.ceil(height);
@@ -78,18 +77,54 @@ function luminance(hex: string): number {
 }
 
 /** Whichever of the two inks reads better on the ground: the one with the higher contrast. */
-function inkOn(ground: string, night: string, paper: string): string {
+export function inkOn(ground: string, night: string, paper: string): string {
   const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   const on = luminance(ground);
   return contrast(on, luminance(night)) >= contrast(on, luminance(paper)) ? night : paper;
 }
 
-/** The name on one line, and on two for each place it can be broken. */
-function settings(name: string): string[][] {
-  const words = name.trim().split(/\s+/);
+/**
+ * The text on one line, and on two for each place it can be broken: between any two words, or
+ * only between its sentences when it has more than one.
+ */
+function settings(text: string): string[][] {
+  const words = text.trim().split(/\s+/);
+  const breaks = words.map((_, i) => i).slice(1);
+  const betweenSentences = breaks.filter((i) => /[.!?]$/.test(words[i - 1]));
   const all = [[words.join(' ')]];
-  for (let i = 1; i < words.length; i++) all.push([words.slice(0, i).join(' '), words.slice(i).join(' ')]);
+  for (const i of betweenSentences.length ? betweenSentences : breaks) {
+    all.push([words.slice(0, i).join(' '), words.slice(i).join(' ')]);
+  }
   return all;
+}
+
+/** The leading of display type set on two lines, as a fraction of its size. */
+export const DISPLAY_LINE_HEIGHT = 0.92;
+
+/**
+ * The text in display type as large as fits the room, on one line or two, and no larger than
+ * `room.maxSize`: its lines, its size and the width of its widest line. Of two settings of one
+ * size, the one on a single line is taken. `ctx` is left set to that size and tracking.
+ */
+export function fitDisplay(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  room: { width: number; height: number; maxSize?: number },
+  fontOf: (size: number) => string,
+): { lines: string[]; size: number; width: number } {
+  ctx.font = fontOf(100);
+  ctx.letterSpacing = `${100 * DISPLAY_TRACKING}px`;
+  let fit = { lines: [text], size: 0, width: 0 };
+  for (const lines of settings(text)) {
+    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    const size = Math.floor(
+      Math.min((room.width / widest) * 100, room.height / (lines.length * DISPLAY_LINE_HEIGHT), room.maxSize ?? Infinity),
+    );
+    if (size > fit.size) fit = { lines, size, width: (widest * size) / 100 };
+  }
+  ctx.font = fontOf(fit.size);
+  ctx.letterSpacing = `${fit.size * DISPLAY_TRACKING}px`;
+  return fit;
 }
 
 /** Draws the Cover onto `canvas`. Resolves once it is complete; the page's fonts are awaited first. */
@@ -136,19 +171,10 @@ export async function composeCover(canvas: HTMLCanvasElement, parts: CoverParts)
 
   // Cover title: the name, as large as fits between the strip and the panel, on one line or two.
   const room = { width: COVER_WIDTH - TITLE_MARGIN * 2, height: PANEL_TOP - STRIP_HEIGHT - TITLE_PADDING * 2 };
-  ctx.font = displayFont(100);
-  ctx.letterSpacing = `${100 * DISPLAY_TRACKING}px`;
-  let title = { lines: [parts.name], size: 0 };
-  for (const lines of settings(parts.name)) {
-    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
-    const size = Math.floor(Math.min((room.width / widest) * 100, room.height / (lines.length * TITLE_LINE_HEIGHT)));
-    if (size > title.size) title = { lines, size };
-  }
+  const title = fitDisplay(ctx, parts.name, room, displayFont);
   ctx.fillStyle = onBrand;
-  ctx.font = displayFont(title.size);
-  ctx.letterSpacing = `${title.size * DISPLAY_TRACKING}px`;
   ctx.textBaseline = 'middle';
-  const lineHeight = title.size * TITLE_LINE_HEIGHT;
+  const lineHeight = title.size * DISPLAY_LINE_HEIGHT;
   const firstLine = (STRIP_HEIGHT + PANEL_TOP) / 2 - ((title.lines.length - 1) * lineHeight) / 2;
   for (const [i, line] of title.lines.entries()) {
     ctx.fillText(line, TITLE_MARGIN, firstLine + i * lineHeight + title.size * OPTICAL_DROP);

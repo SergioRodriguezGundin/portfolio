@@ -54,7 +54,7 @@ The six scenes:
 Laid out like the back of a real game, from top to bottom:
 
 - **Tagline**: three to six words in display type, in English, in the voice of a game's back. A new field on the project. The agent proposes all six together and Sergio approves them.
-- Two **Screenshots**: dithered pictures in square frames, each another moment of the same scene as the Cover illustration (for La Liga Fantasy: the pitch from above, the league table, the dressing room), in the same three inks. Never a real screen of the product.
+- Two **Screenshots**: real screens of the project's product in square frames, in their own colours and not dithered. The back of the Case is where the product itself is seen. They are the one part of a Case's print outside its three inks. (Until 2026-12-10 the rule was the opposite: a dithered picture of another moment of the Cover's scene, never a real screen. Sergio changed it.)
 - **Feature list**: the project's milestones.
 - **Requirements strip**: the project's stack as system requirements, its icons in one ink (paper on night). An icon that cannot be tinted is reported, not left in its own colours silently.
 - **Credits line**: employer, role and period.
@@ -65,9 +65,9 @@ It is printed in full on narrow screens too.
 
 ### How the pictures are made
 
-- Sergio supplies each source picture, as he did the third reference: a realistic drawing of the scene on a plain light or transparent background. A realistic figure drawn like a real person is more easily taken for one: the agent checks each source for a recognisable face, crest, kit or sponsor before dithering it and reports what it finds.
-- A script in the repo turns a source picture into the dithered PNG. The pictures are static files under `public/images/<project>/`; nothing is dithered in the browser.
-- The repo keeps the script and the source pictures, under `scripts/dither/sources/`.
+- Sergio supplies each source picture. For a Cover illustration, as he did the third reference: a realistic drawing of the scene on a plain light or transparent background. For a Screenshot: a real screen of the product. A realistic figure drawn like a real person is more easily taken for one: the agent checks each source for a recognisable face, crest, kit or sponsor before dithering it and reports what it finds. A real screen is printed as it is, so whatever it shows is shown: the agent reports any real person, crest, third-party mark or private data in a Screenshot, and Sergio decides.
+- A script in the repo turns a Cover illustration's source picture into the dithered PNG. A Screenshot is not dithered: it is the screen cropped to a square, 320 a side or more. The pictures are static files under `public/images/<project>/`; nothing is dithered in the browser.
+- The repo keeps the script and the Cover illustrations' source pictures, under `scripts/dither/sources/`. A Screenshot has no source apart from itself.
 
 ### Order
 

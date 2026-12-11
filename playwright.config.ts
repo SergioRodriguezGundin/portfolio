@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { CASCADE_PIXEL_SHARE } from './tests/e2e/scene-pixels';
 
 const port = 4322;
 
@@ -32,6 +33,7 @@ export default defineConfig({
     // Run node directly: through pnpm, Windows leaves the server running after the tests.
     command: `node node_modules/astro/astro.js dev --port ${port}`,
     url: `http://localhost:${port}`,
+    env: { PUBLIC_CASCADE_PIXEL_SHARE: String(CASCADE_PIXEL_SHARE) },
     // Always a fresh server: a reused one can serve another branch and turn tests green by accident.
     reuseExistingServer: false,
     timeout: 120_000,

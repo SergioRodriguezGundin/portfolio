@@ -78,12 +78,12 @@ const scrolledInto = (page: Page) =>
 // Points of the stage with the first Case active, as fractions of the viewport. Read off the
 // scene's framing on each screen size.
 /** On the Active Case, in the Cascade and held. */
-const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 });
+const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.2 } : { x: 0.477, y: 0.475 });
 /** On a Case behind the first one, and which Case it is. */
 const onBehind = (isMobile: boolean) => (isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 });
 /** On the open Case: its lid on a narrow screen, and on a wide one its tray, left of the Details card. */
 const onOpenCase = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.45, y: 0.5 });
-/** Clear paper above the Cascade, away from the Details card and from the Held Case. */
+/** Clear paper above the Cascade, away from the Held Case and left of the Details card, which on a wide screen is the right third. */
 const OUTSIDE = { x: 0.5, y: 0.03 };
 
 /** Which way the Held Case is turned: degrees about the vertical axis, then degrees of tilt. */
@@ -273,7 +273,7 @@ test.describe('with a Case held', () => {
     });
 
     test('a drag does not turn it', async ({ page }) => {
-      await drag(page, { x: 0.8, y: OUTSIDE.y }, { x: 0.3, y: OUTSIDE.y });
+      await drag(page, { x: 0.6, y: OUTSIDE.y }, { x: 0.1, y: OUTSIDE.y });
       await page.waitForTimeout(300);
       expect(await turnOf(page)).toEqual([0, 0]);
       await expectCase(page, 'open');
@@ -298,7 +298,7 @@ test.describe('with a Case held', () => {
   test('a drag turns it and leaves the Active Case unchanged', async ({ page }) => {
     expect(await turnOf(page)).toEqual([0, 0]);
     // Right to left: in the Cascade, the drag that brings the next Case.
-    await drag(page, { x: 0.8, y: OUTSIDE.y }, { x: 0.3, y: OUTSIDE.y });
+    await drag(page, { x: 0.6, y: OUTSIDE.y }, { x: 0.1, y: OUTSIDE.y });
     const [yaw] = await turnOf(page);
     expect(yaw).toBeLessThan(0);
     // A move to the next Case would be a smooth scroll of a step.
@@ -441,7 +441,7 @@ test.describe('with a finger', () => {
 
 test.describe('with the keyboard only', () => {
   /** The Details card's button, whatever it says. */
-  const cardButton = (page: Page) => journeyOf(page).getByRole('button');
+  const cardButton = (page: Page) => journeyOf(page).locator('[data-action]');
 
   test.beforeEach(async ({ page }) => {
     // From the top of the page, Tab reaches the button after the links before Journey.

@@ -72,6 +72,9 @@ export interface CascadeScene {
 }
 
 const MAX_PIXEL_RATIO = 2;
+// The share of its pixels the scene is drawn with. Whole on the site; the tests ask for fewer,
+// because they draw in software and a full-size scene is too slow there.
+const PIXEL_SHARE = Number(import.meta.env.PUBLIC_CASCADE_PIXEL_SHARE) || 1;
 // How fast the Cascade catches up with the progress it was asked to show, per second.
 const CATCH_UP = 6;
 // Closer to where it is going than this, the Cascade's progress or its tilt has arrived.
@@ -349,11 +352,12 @@ export function createCascadeScene(
 ): CascadeScene {
   // Clear where nothing is drawn, so the Grid shows through behind the Cascade.
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+  const pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+  renderer.setPixelRatio(pixelRatio * PIXEL_SHARE);
   // What shows through glass is read from a picture of the scene without its glass, and the read
   // softens it by about a pixel of that picture. So the picture is always taken at the highest
   // pixel ratio, and on a screen with fewer pixels a Cover behind glass stays sharp.
-  renderer.transmissionResolutionScale = MAX_PIXEL_RATIO / renderer.getPixelRatio();
+  renderer.transmissionResolutionScale = MAX_PIXEL_RATIO / pixelRatio;
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
 
@@ -906,7 +910,10 @@ export function createCascadeScene(
   stage.addEventListener('pointerleave', rest);
 
   function resize() {
-    const { width, height } = stage.getBoundingClientRect();
+    // The stage's own size, not the size it is seen at: the Passage shows it smaller while it
+    // comes up, and it would be drawn with that few pixels for good.
+    const width = stage.clientWidth;
+    const height = stage.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;

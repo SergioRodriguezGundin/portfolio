@@ -107,8 +107,8 @@ The paper-coloured sheet drawn inside the scene between the Cascade and the Held
 _Avoid_: overlay, backdrop, blur, scrim
 
 **Details card**:
-The block of text that describes the Active Case's project: its name, employer, role, period and what was done there.
-_Avoid_: card (on its own), panel, experience card
+The block of text that describes the Active Case's project: its name, employer, role, period and what was done there. On a narrow screen it is folded, a strip at the bottom of the screen with only the counter and the project's name, until the visitor taps it; unfolded, it shows the rest, over the Cascade. It folds again when the page scrolls, when a Case is picked up or opened, and at a tap outside it. The button that picks the Case up, opens it and puts it back is at the end of the strip, and is there folded or unfolded.
+_Avoid_: card (on its own), panel, experience card, collapsed, expanded, drawer, bottom sheet
 
 **Disc**:
 The thin graphite disc with a silver edge that sits inside a Case and is seen when the Case is open. The Disc itself is the same in every Case; what differs from one Case to the next is the Disc stickers on its Disc face.
@@ -151,7 +151,7 @@ The dithered picture on the paper panel that takes the lower part of a Cover, do
 _Avoid_: background, artwork, photo
 
 **Back cover**:
-The printed image seen through the back of a Case, on the opposite side from its Cover, laid out like the back of a real game: the Tagline, two Screenshots, the Feature list, the Requirements strip and the Credits line. It repeats some of what the Details card says and is not where the visitor is expected to read it. It is printed in full on every screen.
+The printed image seen through the back of a Case, on the opposite side from its Cover, laid out like the back of a real game: the Tagline, two Screenshots of the real product, the Feature list, the Requirements strip and the Credits line. It repeats some of what the Details card says and is not where the visitor is expected to read it. It is printed in full on every screen.
 _Avoid_: back artwork, inlay, rear insert
 
 **Tagline**:
@@ -159,7 +159,7 @@ The short line in display type at the top of a Back cover, three to six words in
 _Avoid_: slogan, claim, headline
 
 **Screenshot**:
-One of the two dithered pictures in square frames on a Back cover, each another moment of the same scene as the Cover illustration and in the same three inks. It is never a real screen of the project's product.
+One of the two pictures in square frames on a Back cover: a real screen of the project's product, in its own colours and not dithered. It is the one part of a Case's print outside its three inks.
 _Avoid_: capture, thumbnail, preview
 
 **Feature list**:

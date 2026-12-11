@@ -15,6 +15,16 @@ const projectsCollection = defineCollection({
     brandColours: z.array(z.string()).min(1),
     // The Cover illustration; without one its panel on the Cover is bare paper.
     illustration: z.string().optional(),
+    // The Tagline at the top of the Back cover, in the voice of a game's back.
+    tagline: z
+      .string()
+      .trim()
+      .refine((tagline) => {
+        const words = tagline.split(/\s+/).filter(Boolean).length;
+        return words >= 3 && words <= 6;
+      }, 'A Tagline has three to six words.'),
+    // The Screenshots on the Back cover; without them the Back cover closes up.
+    screenshots: z.array(z.string()).max(2).optional(),
     description: z.string(),
     // The key ideas of what the project was like to work on: the words of its Disc stickers,
     // and a list in its Details card. Never a full sentence.

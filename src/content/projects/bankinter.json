@@ -9,6 +9,11 @@
     "#ff821c"
   ],
   "illustration": "/images/bankinter/cover-illustration.png",
+  "screenshots": [
+    "/images/bankinter/screenshot-1.webp",
+    "/images/bankinter/screenshot-2.webp"
+  ],
+  "tagline": "Every product, one move away.",
   "description": "Bankinter is the second largest bank in Spain and is part of the Banco Santander group. It offers a wide range of financial services to its customers.",
   "discStickers": [
     "Design system",

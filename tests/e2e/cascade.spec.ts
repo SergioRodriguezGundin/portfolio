@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './opened';
+import { CASCADE_PIXEL_SHARE } from './scene-pixels';
 
 // Most recent first. The literals are the spec's, not read from the content.
 const names = ['Fanship', 'Celonis', 'Dixper', 'La Liga Fantasy', 'Bankinter', 'Dreamfit'];
@@ -49,6 +50,18 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     await expectActive(page, 0);
   });
 
+  test('the scene is drawn with every pixel of its stage, though it was built while the stage was still small in the Passage', async ({ page }) => {
+    await scrollToStep(page, 0);
+    await expect(async () => {
+      const { drawn, shown } = await sceneCanvas(page).evaluate((canvas: HTMLCanvasElement) => ({
+        drawn: canvas.width,
+        shown: canvas.clientWidth * Math.min(window.devicePixelRatio, 2),
+      }));
+      // Every pixel the tests ask the scene for: they have it drawn with a share of its own.
+      expect(drawn).toBeGreaterThanOrEqual(Math.floor(shown * CASCADE_PIXEL_SHARE));
+    }).toPass({ timeout: 5_000 });
+  });
+
   test('each scroll step makes the next project the Active Case, and scrolling back the previous', async ({ page }) => {
     await scrollToStep(page, 1);
     await expectActive(page, 1);
@@ -94,7 +107,7 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     await expect(journeyOf(page).getByRole('img', { name: /^Cover of/ })).toHaveCount(0);
   });
 
-  test('the Details card lists the Active Case\x27s key ideas, and they change with it', async ({ page }) => {
+  test('the Details card lists the Active Case\x27s key ideas, and they change with it', async ({ page, isMobile }) => {
     const ideas = () => activeEntry(page).getByRole('list', { name: 'Key ideas' }).getByRole('listitem');
     // The literals are the spec's, not read from the content.
     for (const [step, expected] of [
@@ -103,6 +116,8 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     ] as const) {
       await scrollToStep(page, step);
       await expectActive(page, step);
+      // On a narrow screen the Details card is folded, and scrolling has folded it again.
+      if (isMobile) await journeyOf(page).getByRole('button', { name: 'Project details' }).click();
       await expect(ideas()).toHaveText([...expected]);
       await expect(ideas().first()).toBeVisible();
     }

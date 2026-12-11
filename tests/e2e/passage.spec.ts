@@ -128,8 +128,8 @@ test.describe('with no reduced-motion preference', () => {
       });
     });
     const wipes = () => page.evaluate(() => (window as unknown as { wipes: string[] }).wipes.splice(0));
-    // On a narrow screen the stack is kept for assistive technology only, and does not wipe.
-    const order = ['counter', 'title', 'meta', 'description', ...(isMobile ? [] : ['tags']), 'button'];
+    // On a narrow screen the Details card arrives folded: only its strip is there to wipe in.
+    const order = ['counter', 'title', ...(isMobile ? [] : ['meta', 'description', 'tags']), 'button'];
 
     await scrollToPassage(page, 0.5);
     await page.waitForTimeout(1_000);

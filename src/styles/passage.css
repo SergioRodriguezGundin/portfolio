@@ -168,4 +168,8 @@ html[data-passage] #journey[data-cascade][data-wiped] [data-wipe] {
   html[data-passage] #journey[data-cascade] :is(.journey__stack, .journey__milestones)[data-wipe] {
     animation: none;
   }
+  /* What a folded Details card leaves out wipes in again each time the card is unfolded. */
+  html[data-passage] #journey[data-cascade]:not([data-details='unfolded']) .journey__more [data-wipe] {
+    animation: none;
+  }
 }
