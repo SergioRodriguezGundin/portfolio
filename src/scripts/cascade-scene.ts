@@ -906,7 +906,10 @@ export function createCascadeScene(
   stage.addEventListener('pointerleave', rest);
 
   function resize() {
-    const { width, height } = stage.getBoundingClientRect();
+    // The stage's own size, not the size it is seen at: the Passage shows it smaller while it
+    // comes up, and it would be drawn with that few pixels for good.
+    const width = stage.clientWidth;
+    const height = stage.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;

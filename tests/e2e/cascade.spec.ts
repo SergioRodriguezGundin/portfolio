@@ -49,6 +49,17 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     await expectActive(page, 0);
   });
 
+  test('the scene is drawn with every pixel of its stage, though it was built while the stage was still small in the Passage', async ({ page }) => {
+    await scrollToStep(page, 0);
+    await expect(async () => {
+      const { drawn, shown } = await sceneCanvas(page).evaluate((canvas: HTMLCanvasElement) => ({
+        drawn: canvas.width,
+        shown: canvas.clientWidth * Math.min(window.devicePixelRatio, 2),
+      }));
+      expect(drawn).toBeGreaterThanOrEqual(Math.floor(shown));
+    }).toPass({ timeout: 5_000 });
+  });
+
   test('each scroll step makes the next project the Active Case, and scrolling back the previous', async ({ page }) => {
     await scrollToStep(page, 1);
     await expectActive(page, 1);
