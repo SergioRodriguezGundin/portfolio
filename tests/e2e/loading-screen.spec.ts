@@ -32,6 +32,7 @@ test('behind the Loading screen the page is out of reach and does not scroll', a
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(screen(page)).toBeVisible();
   await expect(page.locator('main')).toHaveAttribute('inert', '');
+  await expect(page.locator('[data-connect-ring]')).toHaveAttribute('inert', '');
 
   if (!isMobile) {
     await page.mouse.move(400, 400);
@@ -43,6 +44,7 @@ test('behind the Loading screen the page is out of reach and does not scroll', a
 
   await left(page);
   await expect(page.locator('main')).not.toHaveAttribute('inert');
+  await expect(page.locator('[data-connect-ring]')).not.toHaveAttribute('inert');
   await page.keyboard.press('End');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });

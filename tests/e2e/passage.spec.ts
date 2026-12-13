@@ -154,12 +154,11 @@ test.describe('with no reduced-motion preference', () => {
     expect(await wipes()).toEqual([]);
   });
 
-  test('the Connect bubble works half-way through the Passage', async ({ page }) => {
+  test('half-way through the Passage a click on the Connect ring is a click on its link', async ({ page }) => {
     await scrollToPassage(page, 0.5);
-    const toggle = page.getByRole('button', { name: "Let's connect" });
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByRole('link', { name: 'LinkedIn' })).toBeVisible();
+    const link = page.getByRole('link', { name: 'Contact me on LinkedIn' });
+    await expect(link).toBeInViewport();
+    expect(await hitAtCentreOf(link)).toBe(true);
   });
 
   test('scrolling back up plays the Passage in reverse', async ({ page }) => {
