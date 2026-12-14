@@ -81,7 +81,7 @@ _Avoid_: cursor, follower, tooltip
 The last section: more about him.
 
 **Journey**:
-The section after Intro, with where he has worked and what he has built there, roles and projects together. It shows one Case per project, arranged in the Cascade.
+The section after Intro, with where he has worked and what he has built there, roles and projects together. It shows one Case per project, arranged in the Cascade, and names them all in the Index. It is two screens long: the Cascade first, and after the Approach the Held Case with its Details card.
 _Avoid_: work, career, projects (as the section's name)
 
 ## Journey
@@ -99,20 +99,32 @@ The black plastic piece inside a Case that holds the Disc. Its rim reaches the g
 _Avoid_: carcasa, shell, frame, insert
 
 **Active Case**:
-The Case at the front of the Cascade, whose project is the one being described in text beside it.
-_Avoid_: selected card, current slide
+The Case at the front of the Cascade: the one whose entry is filled in the Index, whose name is the Backdrop name, and the only one that floats. The visitor chooses it, in the Index, on the Cascade or with the arrow keys; scrolling the page does not change it.
+_Avoid_: selected card, current slide, selected Case
 
 **Held Case**:
-The Case the visitor has picked up out of the Cascade to turn and open. There is at most one, and it is always the Active Case.
-_Avoid_: selected Case, focused Case, zoomed Case
+The Active Case once the Approach has brought it out of the Cascade, to turn and open. There is at most one. Choosing another entry of the Index while a Case is held relieves it: it leaves by the left and the new one arrives from the right, already held.
+_Avoid_: selected Case, focused Case, zoomed Case, picked-up Case
 
-**Veil**:
-The paper-coloured sheet drawn inside the scene between the Cascade and the Held Case, so the Held Case stands out and the other Cases stay faintly in view.
-_Avoid_: overlay, backdrop, blur, scrim
+**Approach**:
+The stretch of scroll inside Journey in which the Active Case alone travels out of the Cascade, down and towards the visitor, to become the Held Case, while the Backdrop name and the other Cases leave with the page. It follows the scroll exactly and scrolling back undoes it. A click on the Active Case scrolls through it.
+_Avoid_: pick up, put back, transition, zoom, travel
+
+**Index**:
+The list of the six projects by name, one entry per Case, most recent first, that stays in place through the whole of Journey. The Active Case's entry is filled and the others are in outline; a click on an entry makes its Case the Active Case. The Active Case's entry is unfolded, showing its period and Role line, and so is an entry while the pointer is over it. On a wide screen it is a column at the left; on a narrow one, a row across the top that slides sideways, with the Active Case's period and Role line under the Backdrop name instead.
+_Avoid_: menu, nav, list (on its own), tabs, company list
+
+**Role line**:
+The line of ten words at most that says what he was in a project and for whom, shown under the project's period in the Index.
+_Avoid_: summary, subtitle, description
+
+**Backdrop name**:
+The Active Case's project name in display type, in ultramarine at one flat strength, standing behind the Active Case and in front of the Grid. It changes with the Active Case and leaves with the page during the Approach.
+_Avoid_: Name heading, Cover title, watermark, glow
 
 **Details card**:
-The block of text that describes the Active Case's project: its name, employer, role, period and what was done there. On a narrow screen it is folded, a strip at the bottom of the screen with only the counter and the project's name, until the visitor taps it; unfolded, it shows the rest, over the Cascade. It folds again when the page scrolls, when a Case is picked up or opened, and at a tap outside it. The button that picks the Case up, opens it and puts it back is at the end of the strip, and is there folded or unfolded.
-_Avoid_: card (on its own), panel, experience card, collapsed, expanded, drawer, bottom sheet
+The block of text beside the Held Case that describes its project: its name, employer, role, period and what was done there, with the button that opens and closes the Case. It is there only once the Approach has ended. On a wide screen it is at the right; on a narrow one it takes the lower half of the screen, under the Held Case, and leaves out the stack and the milestones.
+_Avoid_: card (on its own), panel, experience card, drawer, bottom sheet, folded, unfolded
 
 **Disc**:
 The thin graphite disc with a silver edge that sits inside a Case and is seen when the Case is open. The Disc itself is the same in every Case; what differs from one Case to the next is the Disc stickers on its Disc face.
@@ -183,5 +195,5 @@ The narrow printed strip on each side edge of a Case, carrying the project's nam
 _Avoid_: side label, lomo, edge
 
 **Cascade**:
-The row of Cases receding into depth, most recent project at the front, that the visitor moves through one Case at a time.
+The row of Cases receding into depth towards the right, each overlapping the one behind it, most recent project at the front, that the visitor moves through one Case at a time. A Case that has been passed leaves by the left.
 _Avoid_: slider, carousel, gallery
