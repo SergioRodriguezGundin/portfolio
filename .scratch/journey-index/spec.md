@@ -1,6 +1,6 @@
 # Journey with an Index and the Approach
 
-Status: needs-triage
+Status: ready-for-agent
 
 ## Problem Statement
 
@@ -111,4 +111,4 @@ Existing tests that assert "scrolling one step makes the next project active" de
 - Vocabulary is in `GLOSSARY.md`: Index, Role line, Backdrop name and Approach are new; Journey, Active Case, Held Case, Details card and Cascade changed; Veil is gone.
 - The reversal of the Cascade spec's navigation model is recorded in `docs/adr/0002-the-visitor-chooses-the-active-case-and-scroll-is-the-approach.md`.
 - Supersedes the navigation model and layout of `.scratch/journey-cascade/spec.md` and the pick-up gestures of `.scratch/held-case/`.
-- Not broken into issues yet.
+- Broken into eight tickets under `issues/`.
