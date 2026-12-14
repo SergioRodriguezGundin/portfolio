@@ -146,8 +146,8 @@ Not tested automatically: how the glass, plastic and reflections look, and the f
 ## Out of Scope
 
 - The final Cover illustrations. Covers ship with the flat brand-colour placeholder until they exist.
-- Clicking the Active Case to open it and show a disc and booklet. Noted in `.scratch/journey-cascade/iteration-2.md`.
-- Preset camera settings a visitor can choose between. Noted in the same file.
+- Clicking the Active Case to open it and show a disc and booklet. Opening the Case was built later, in `.scratch/held-case/` and `.scratch/disc/`.
+- Preset camera settings a visitor can choose between.
 - The About section.
 - A dark theme for the section.
 - Any change to Intro or the Connect bubble.

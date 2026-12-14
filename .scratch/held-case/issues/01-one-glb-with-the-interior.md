@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/held-case/spec.md`.
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] In Blender the lid, with the Cover booklet, turns from 0 to about 175 degrees without passing through the strip or the back shell; a screenshot shows it closed, half open and fully open.
 - [x] `public/models/case.glb` keeps the lid and the Cover booklet under the hinge node, so the web can turn them together.

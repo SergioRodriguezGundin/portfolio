@@ -6,7 +6,7 @@ See the spec: `.scratch/scroll-depth/spec.md`.
 
 Blocked by: 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The Passage is 100svh of scroll between Intro and Journey, tied to the scroll position: it reverses on scrolling up and can be stopped half-way. The scroll is never locked, snapped or smoothed.
 - [x] Half-way through, both sections are on screen, Journey at the back, small and faint.

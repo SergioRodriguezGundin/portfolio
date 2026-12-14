@@ -6,7 +6,7 @@ See the spec: `.scratch/journey-cascade/spec.md` (Navigation model; Behaviour de
 
 **Blocked by:** 02 (The Cascade of Cases, moved by scrolling).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] Each of these moves works by scrolling the page to the wanted Case's step. Nothing besides the scroll position stores the Active Case.
 - [x] Arrow right or down makes the next Case active and arrow left or up the previous one, only while the section is pinned.

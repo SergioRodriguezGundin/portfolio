@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/held-case/spec.md`.
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] A click on the Active Case brings it towards the camera and to the centre of the stage; the canvas's `data-case` goes from `cascade` to `held`.
 - [x] A click on any other Case still only moves the Cascade to it.

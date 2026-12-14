@@ -6,7 +6,7 @@ See the spec: `.scratch/disc/spec.md`.
 
 **Blocked by:** 01 (The Disc remodelled).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The Disc face is glossy graphite, a couple of steps lighter than the Tray's matte black, and softly reflects the studio's light bars.
 - [x] With the Case open, the Disc is told apart from the Tray at a glance, by its gloss and its silver edge.

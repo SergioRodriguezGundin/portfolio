@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/scroll-depth/spec.md`.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The Planet is in the same place and at the same size at every scroll position, from the top of Intro to the end of About.
 - [x] It is the rearmost layer: Intro's elements, the Details card, the Cases and the Veil are all drawn over it. Sections that were opaque paper let it show through.

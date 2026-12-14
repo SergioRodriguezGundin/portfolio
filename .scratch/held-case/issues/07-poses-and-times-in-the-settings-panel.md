@@ -6,7 +6,7 @@ See the spec: `.scratch/held-case/spec.md`.
 
 **Blocked by:** 06 (The Held Case on mobile).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] `cascade-settings.ts` holds, for desktop and for mobile: the held pose (distance and size), the open pose (size and sideways shift), the vertical tilt limit, and the times to pick up, open and close.
 - [x] The `?settings` panel shows them in their own group and a change is seen at once on a Held Case.

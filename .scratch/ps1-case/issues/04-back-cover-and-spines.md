@@ -6,7 +6,7 @@ See the spec: `.scratch/ps1-case/spec.md` and the glossary (Back cover, Spine).
 
 **Blocked by:** 02 (The Cascade draws the modelled Case).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The Back cover and both Spines are composed per project as one sheet, the same way the Cover is composed.
 - [x] The name on each Spine reads top to bottom, seen from outside the Case.

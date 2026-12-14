@@ -6,7 +6,7 @@ See the spec: `.scratch/held-case/spec.md`.
 
 **Blocked by:** 02 (Pick the Active Case up and put it back).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] With a Held Case, a drag anywhere on the stage turns it and does not move the Cascade.
 - [x] The turn is free about the vertical axis: the Case can be left showing its Back cover.

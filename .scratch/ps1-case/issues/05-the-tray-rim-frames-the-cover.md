@@ -4,7 +4,7 @@
 
 See the spec: `.scratch/ps1-case/spec.md` and the glossary (Case, Tray).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The rim is black plastic on all four sides of the Cover: a wall above, below and to the right, and a ledge under the glass on the left, between the black strip and the Cover.
 - [x] The rim reaches the lid's inner face and its top and bottom walls, with 0.1 mm to spare.

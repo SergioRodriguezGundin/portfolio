@@ -6,7 +6,7 @@ See the spec: `.scratch/disc/spec.md`.
 
 **Blocked by:** 03 (The Sheen, changing with the angle).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] With the Case open, the wedges turn about the Disc's centre as the pointer moves sideways: about 30 degrees from one side of the scene to the other.
 - [x] The wedges shift between green, violet and blue as the pointer moves up and down.

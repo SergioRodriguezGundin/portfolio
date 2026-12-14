@@ -6,7 +6,7 @@ See the spec: `.scratch/held-case/spec.md`.
 
 **Blocked by:** 04 (Open and close the Held Case).
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] While the Case is in the Cascade or held and closed, the Details card is where it is today.
 - [x] As the opening ends, the card moves to a fixed column on the left with its current size and style; it moves back as the Case closes.
