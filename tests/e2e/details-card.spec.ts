@@ -46,19 +46,19 @@ async function unfold(page: Page) {
   }).toPass({ intervals: [200] });
 }
 
-/** Scrolls the page to a scroll step of Journey: 0 is its top, and a step is 70% of the viewport height. */
-async function scrollToStep(page: Page, step: number) {
-  await page.evaluate((step) => {
+/** Scrolls the page to a point of Journey, in screens from its top: 0 puts its top at the top of the screen. */
+async function scrollToJourney(page: Page, screens = 0) {
+  await page.evaluate((screens) => {
     const top = document.querySelector('#journey')!.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, top + step * window.innerHeight * 0.7);
-  }, step);
+    window.scrollTo(0, top + screens * window.innerHeight);
+  }, screens);
 }
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   // The scene's code is fetched late, so allow it time.
   await expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
-  await scrollToStep(page, 0);
+  await scrollToJourney(page);
   await expectActive(page, 'Fanship');
   // The scene draws only what it has been seen to show.
   await page.waitForTimeout(500);

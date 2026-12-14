@@ -23,12 +23,12 @@ const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden=
 /** Waits for Journey to upgrade to the Cascade. The scene's code is fetched late, so allow it time. */
 const upgraded = (page: Page) => expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
 
-/** Scrolls the page to a scroll step of Journey: 0 is its top, and a step is 70% of the viewport height. */
-async function scrollToStep(page: Page, step: number) {
-  await page.evaluate((step) => {
+/** Scrolls the page to a point of Journey, in screens from its top: 0 puts its top at the top of the screen. */
+async function scrollToJourney(page: Page, screens = 0) {
+  await page.evaluate((screens) => {
     const top = document.querySelector('#journey')!.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, top + step * window.innerHeight * 0.7);
-  }, step);
+    window.scrollTo(0, top + screens * window.innerHeight);
+  }, screens);
 }
 
 async function expectActive(page: Page, index: number) {
@@ -36,37 +36,54 @@ async function expectActive(page: Page, index: number) {
   await expect(journeyOf(page).getByText(`0${index + 1} / 06`)).toBeVisible();
 }
 
+/** Makes a Case the Active Case with the right arrow key, from the first one. */
+async function arrowTo(page: Page, index: number) {
+  for (let i = 1; i <= index; i++) {
+    await page.keyboard.press('ArrowRight');
+    await expectActive(page, i);
+  }
+}
+
 /** How far the page has scrolled into Journey, in pixels: 0 with the section's top at the top of the screen. */
 const scrolledInto = (page: Page) =>
   page.evaluate(() => -document.querySelector('#journey')!.getBoundingClientRect().top);
 
-/** The page has come to rest on a scroll step of Journey. */
-async function expectAtStep(page: Page, step: number) {
-  const wanted = step * page.viewportSize()!.height * 0.7;
-  await expect(async () => {
-    expect(Math.abs((await scrolledInto(page)) - wanted)).toBeLessThanOrEqual(1);
-  }).toPass();
+/** The page is where `scrollToJourney` left it: nothing has scrolled it. */
+async function expectNotScrolled(page: Page) {
+  expect(Math.abs(await scrolledInto(page))).toBeLessThanOrEqual(1);
+}
+
+/** Has the page note, for each key press, whether its own listeners left it to the browser. */
+async function watchKeys(page: Page) {
+  await page.evaluate(() => {
+    const seen = ((window as unknown as { leftAlone: boolean[] }).leftAlone = [] as boolean[]);
+    // Added after the page's own listeners, so it sees what they decided.
+    window.addEventListener('keydown', (event) => seen.push(!event.defaultPrevented));
+  });
+  return async (key: string) => {
+    await page.keyboard.press(key);
+    return page.evaluate(() => (window as unknown as { leftAlone: boolean[] }).leftAlone.pop());
+  };
 }
 
 test.describe('with 3D available and no reduced-motion preference', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await upgraded(page);
+    await scrollToJourney(page);
+    await expectActive(page, 0);
   });
 
-  test('on arrival the first project is the Active Case', async ({ page }) => {
-    await scrollToStep(page, 0);
+  test('on arrival the most recent project is the Active Case, in the Cascade', async ({ page }) => {
     await expectActive(page, 0);
+    await expect(sceneCanvas(page)).toHaveAttribute('data-case', 'cascade');
   });
 
   test('the Details card does not show the Role line', async ({ page }) => {
-    await scrollToStep(page, 0);
-    await expectActive(page, 0);
     await expect(activeEntry(page).getByText(roleLines[0], { exact: true })).toBeHidden();
   });
 
   test('the scene is drawn with every pixel of its stage, though it was built while the stage was still small in the Passage', async ({ page }) => {
-    await scrollToStep(page, 0);
     await expect(async () => {
       const { drawn, shown } = await sceneCanvas(page).evaluate((canvas: HTMLCanvasElement) => ({
         drawn: canvas.width,
@@ -77,43 +94,30 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     }).toPass({ timeout: 5_000 });
   });
 
-  test('each scroll step makes the next project the Active Case, and scrolling back the previous', async ({ page }) => {
-    await scrollToStep(page, 1);
-    await expectActive(page, 1);
-    await scrollToStep(page, 2);
-    await expectActive(page, 2);
-    await scrollToStep(page, 1);
-    await expectActive(page, 1);
+  test('scrolling through Journey, past it and back leaves the Active Case as it was', async ({ page }) => {
+    await arrowTo(page, 2);
+    // Part of the way through, past its end, back above its start and back to it.
+    for (const screens of [0.4, 1.5, -1, 0]) {
+      await scrollToJourney(page, screens);
+      await page.waitForTimeout(200);
+      await expectActive(page, 2);
+    }
   });
 
-  test('the section stays pinned through its steps and lets go after the last', async ({ page }) => {
-    const journey = journeyOf(page);
-    const viewport = page.viewportSize()!;
-
-    await scrollToStep(page, 3);
+  test('Journey is one screen tall, and scrolling a screen on reaches the next section', async ({ page }) => {
+    const { height } = page.viewportSize()!;
+    expect(Math.abs((await journeyOf(page).boundingBox())!.height - height)).toBeLessThanOrEqual(1);
     await expect(sceneCanvas(page)).toBeInViewport({ ratio: 0.99 });
 
-    // At the last step the section ends exactly at the bottom of the screen: the page carries on from here.
-    await scrollToStep(page, LAST);
-    await expectActive(page, LAST);
+    await scrollToJourney(page, 1);
     await expect(async () => {
-      const box = (await journey.boundingBox())!;
-      expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1);
+      const about = (await page.getByRole('region', { name: 'About' }).boundingBox())!;
+      expect(Math.abs(about.y)).toBeLessThanOrEqual(1);
     }).toPass();
   });
 
-  test('scrolling back above the section leaves it, with the first project the Active Case', async ({ page }) => {
-    await scrollToStep(page, 2);
-    await expectActive(page, 2);
-    await scrollToStep(page, -1);
-    await expectActive(page, 0);
-    const box = (await journeyOf(page).boundingBox())!;
-    expect(box.y).toBeGreaterThan(page.viewportSize()!.height * 0.5);
-  });
-
   test('the details card shows only the Active Case\x27s entry', async ({ page }) => {
-    await scrollToStep(page, 1);
-    await expectActive(page, 1);
+    await arrowTo(page, 1);
     const entries = journeyOf(page).getByRole('article');
     for (const i of names.keys()) {
       await expect(entries.nth(i)).toHaveCSS('opacity', i === 1 ? '1' : '0');
@@ -124,91 +128,66 @@ test.describe('with 3D available and no reduced-motion preference', () => {
 
   test('the Details card lists the Active Case\x27s key ideas, and they change with it', async ({ page, isMobile }) => {
     const ideas = () => activeEntry(page).getByRole('list', { name: 'Key ideas' }).getByRole('listitem');
+    // On a narrow screen the Details card arrives folded.
+    if (isMobile) await journeyOf(page).getByRole('button', { name: 'Project details' }).click();
     // The literals are the spec's, not read from the content.
-    for (const [step, expected] of [
-      [0, ['Real-time game events', 'Custom game UI', 'Lead Engineer']],
-      [2, ['Squad Lead', 'Tech startup', 'Payments & subscriptions']],
-    ] as const) {
-      await scrollToStep(page, step);
-      await expectActive(page, step);
-      // On a narrow screen the Details card is folded, and scrolling has folded it again.
-      if (isMobile) await journeyOf(page).getByRole('button', { name: 'Project details' }).click();
-      await expect(ideas()).toHaveText([...expected]);
-      await expect(ideas().first()).toBeVisible();
-    }
+    await expect(ideas()).toHaveText(['Real-time game events', 'Custom game UI', 'Lead Engineer']);
+    await expect(ideas().first()).toBeVisible();
+    await arrowTo(page, 2);
+    await expect(ideas()).toHaveText(['Squad Lead', 'Tech startup', 'Payments & subscriptions']);
+    await expect(ideas().first()).toBeVisible();
   });
 
   test('every entry stays in the accessibility tree and the canvas is hidden from it', async ({ page }) => {
     const journey = journeyOf(page);
-    for (const step of [0, 3]) {
-      await scrollToStep(page, step);
-      await expectActive(page, step);
-      await expect(journey.getByRole('heading')).toHaveText(names);
-      await expect(journey.getByRole('article')).toHaveCount(names.length);
-    }
+    await expect(journey.getByRole('heading')).toHaveText(names);
+    await arrowTo(page, 3);
+    await expect(journey.getByRole('heading')).toHaveText(names);
+    await expect(journey.getByRole('article')).toHaveCount(names.length);
     await expect(sceneCanvas(page)).toHaveCount(1);
     await expect(journey.locator('canvas:not([aria-hidden="true"]):not([role="img"])')).toHaveCount(0);
   });
 
-  test('the arrow keys move one Case forward or back, by scrolling the page to its step', async ({ page }) => {
-    await scrollToStep(page, 0);
-    await expectActive(page, 0);
-
+  test('the left and right arrow keys move one Case back or forward, without scrolling the page', async ({ page }) => {
     await page.keyboard.press('ArrowRight');
     await expectActive(page, 1);
-    await expectAtStep(page, 1);
-    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
     await expectActive(page, 2);
-    await expectAtStep(page, 2);
-
     await page.keyboard.press('ArrowLeft');
     await expectActive(page, 1);
-    await expectAtStep(page, 1);
-    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowLeft');
     await expectActive(page, 0);
-    await expectAtStep(page, 0);
+    await expectNotScrolled(page);
   });
 
-  test('before the section is pinned, the arrow keys scroll the page as usual', async ({ page }) => {
-    // Half a step short of the section's top: Journey is on screen, but not pinned yet.
-    await scrollToStep(page, -0.5);
-
-    await page.keyboard.press('ArrowDown');
-    // An ordinary key scroll is a few lines at most; a move to the next Case would be a step and a half.
-    await page.waitForTimeout(700);
-    expect(await scrolledInto(page)).toBeLessThan(0);
-    await expectActive(page, 0);
-  });
-
-  test('at the first and last Case the arrow keys are left to the browser', async ({ page }) => {
-    // Whether a key press was left to the browser, as the page itself can tell.
-    await page.evaluate(() => {
-      const seen = ((window as unknown as { leftAlone: boolean[] }).leftAlone = [] as boolean[]);
-      // Added after the page's own listeners, so it sees what they decided.
-      window.addEventListener('keydown', (event) => seen.push(!event.defaultPrevented));
-    });
-    const press = async (key: string) => {
-      await page.keyboard.press(key);
-      return page.evaluate(() => (window as unknown as { leftAlone: boolean[] }).leftAlone.pop());
-    };
-
-    await scrollToStep(page, 0);
-    await expectActive(page, 0);
-    expect(await press('ArrowRight')).toBe(false);
-    await expectAtStep(page, 1);
-    await scrollToStep(page, 0);
-    await expectActive(page, 0);
-    for (const key of ['ArrowLeft', 'ArrowUp']) expect(await press(key)).toBe(true);
+  test('the up and down arrow keys are left to the browser, and do not move the Cascade', async ({ page }) => {
+    const press = await watchKeys(page);
+    await arrowTo(page, 1);
+    for (const key of ['ArrowDown', 'ArrowUp']) expect(await press(key)).toBe(true);
     // The scroll that follows is the browser's own and is not asserted. The emulated phone does not
     // scroll on key presses, and headless Chrome, drawing the Cascade's float in software, drops key
     // scrolls when several tests run at once.
+    await page.waitForTimeout(300);
+    await expectActive(page, 1);
+  });
+
+  test('at the first and last Case the arrow key that leads no further does nothing', async ({ page }) => {
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(300);
     await expectActive(page, 0);
 
-    await scrollToStep(page, LAST);
+    await arrowTo(page, LAST);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(300);
     await expectActive(page, LAST);
-    for (const key of ['ArrowRight', 'ArrowDown']) expect(await press(key)).toBe(true);
-    await page.waitForTimeout(700);
-    await expectActive(page, LAST);
+    await expectNotScrolled(page);
+  });
+
+  test('with most of Journey scrolled off the screen, the arrow keys do not move the Cascade', async ({ page }) => {
+    await scrollToJourney(page, 0.8);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(300);
+    await expectActive(page, 0);
   });
 
   test('with focus in a form field or editable text, the arrow keys are left alone', async ({ page }) => {
@@ -221,31 +200,28 @@ test.describe('with 3D available and no reduced-motion preference', () => {
          <p contenteditable="true" aria-label="Editable text" style="position: absolute; top: 2em; left: 0">text</p>`,
       );
     });
-    await scrollToStep(page, 1);
-    await expectActive(page, 1);
+    await arrowTo(page, 1);
+    const press = await watchKeys(page);
 
     for (const name of ['A field', 'Editable text']) {
       await page.getByLabel(name).focus();
-      for (const key of ['ArrowRight', 'ArrowLeft']) await page.keyboard.press(key);
-      await page.waitForTimeout(700);
-      await expectAtStep(page, 1);
+      for (const key of ['ArrowRight', 'ArrowLeft']) expect(await press(key)).toBe(true);
+      await page.waitForTimeout(300);
       await expectActive(page, 1);
     }
   });
 
-  test('a click on a Case further back brings it to the front', async ({ page, isMobile }) => {
+  test('a click on a Case further back makes it the Active Case, without scrolling the page', async ({ page, isMobile }) => {
     // A point where a Case behind the first one shows with the first Case active, as fractions
     // of the viewport, and which Case it is. Read off the scene's framing on each screen size.
     const behind = isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 };
     const { width, height } = page.viewportSize()!;
-    await scrollToStep(page, 0);
-    await expectActive(page, 0);
     // The scene draws only what it has been seen to show.
     await page.waitForTimeout(500);
 
     await page.mouse.click(width * behind.x, height * behind.y);
     await expectActive(page, behind.index);
-    await expectAtStep(page, behind.index);
+    await expectNotScrolled(page);
   });
 
   test('a Cover seen through the glass keeps its brand colour, untinted', async ({ page, isMobile }) => {
@@ -254,8 +230,6 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     const brand = [0x38, 0x5b, 0x8f];
     const clear = isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 };
     const { width, height } = page.viewportSize()!;
-    await scrollToStep(page, 0);
-    await expectActive(page, 0);
     // The scene draws only what it has been seen to show.
     await page.waitForTimeout(500);
     await expect(sceneCanvas(page)).toHaveAttribute('data-glass', 'physical');
@@ -286,23 +260,20 @@ test.describe('with 3D available and no reduced-motion preference', () => {
       await page.mouse.move(from.x + dx, from.y + 10, { steps: 5 });
       await page.mouse.up();
     };
-    await scrollToStep(page, 0);
-    await expectActive(page, 0);
 
     await drag(-120);
     await expectActive(page, 1);
-    await expectAtStep(page, 1);
     await drag(120);
     await expectActive(page, 0);
-    await expectAtStep(page, 0);
 
     await drag(-30);
-    await page.waitForTimeout(700);
-    await expectAtStep(page, 0);
+    await page.waitForTimeout(300);
+    await expectActive(page, 0);
+    await expectNotScrolled(page);
   });
 });
 
-test('a link to #journey lands on the section with the first project the Active Case', async ({ page }) => {
+test('a link to #journey lands on the section with the most recent project the Active Case', async ({ page }) => {
   await page.goto('/#journey');
   await upgraded(page);
   await expectActive(page, 0);
@@ -331,12 +302,12 @@ async function expectTheList(page: Page) {
   }
 
   // Not pinned: the first entry scrolls away with the page.
-  await scrollToStep(page, 0);
+  await scrollToJourney(page);
   const first = journey.getByRole('heading', { name: 'Fanship', exact: true });
   const before = (await first.boundingBox())!.y;
-  await scrollToStep(page, 1);
+  await page.evaluate(() => window.scrollBy(0, 200));
   const after = (await first.boundingBox())!.y;
-  expect(before - after).toBeCloseTo(page.viewportSize()!.height * 0.7, 0);
+  expect(before - after).toBeCloseTo(200, 0);
 }
 
 test('with reduced motion, Journey is the list', async ({ page }) => {

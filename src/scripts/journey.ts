@@ -1,10 +1,11 @@
 // Journey section: composes each entry's flat Cover, and, when the browser can draw 3D and
-// the visitor has not asked for reduced motion, upgrades the list to the pinned Cascade.
-// The page's scroll position alone decides the Active Case: the arrow keys, a drag and a
-// click all move through the Cascade by scrolling the page. A click on the Active Case picks
-// it up, as the Held Case; a drag then turns it, a click on it opens or closes it, and Esc, a
-// click outside it, scrolling or an arrow key puts it back. The Details card's button does the
-// same without a pointer. The Details card stays where it is, and the open Case lies beside it.
+// the visitor has not asked for reduced motion, upgrades the list to the Cascade.
+// The Active Case is state the section keeps, and the visitor chooses it: by a click on a Case
+// further back, a sideways drag on the Cascade or the left and right arrow keys. Scrolling the
+// page does not change it (ADR-0002). A click on the Active Case picks it up, as the Held Case; a
+// drag then turns it, a click on it opens or closes it, and Esc, a click outside it, scrolling or
+// choosing another Case puts it back. The Details card's button does the same without a pointer.
+// The Details card stays where it is, and the open Case lies beside it.
 
 import { cascadeSettings, discStickerSeeds, MOBILE_QUERY } from './cascade-settings';
 import { composeCover } from './cover';
@@ -16,8 +17,8 @@ import { settle } from './loading';
  * it has moved in all, so a turn that ends where it began is still a drag.
  */
 const DRAG_DISTANCE = 50;
-/** How many Cases each arrow key moves by. */
-const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+/** How many Cases each arrow key moves by. The up and down arrows scroll the page, as anywhere: they move none. */
+const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 0, ArrowUp: 0 };
 
 type Scene = import('./cascade-scene').CascadeScene;
 /**
@@ -113,7 +114,7 @@ async function mount(section: HTMLElement) {
       ),
       composed,
     ]);
-    // Pinned first, so the scene is built on a stage that already has its size and colour.
+    // Upgraded first, so the scene is built on a stage that already has its size and colour.
     section.dataset.cascade = '';
     setFolded(true);
     scene = createCascadeScene(stage, model, prints, cascadeSettings, (state) => {
@@ -140,40 +141,31 @@ async function mount(section: HTMLElement) {
   const pad = (n: number) => String(n).padStart(2, '0');
   let active = -1;
 
-  // The section is one stage tall plus one scroll step per further Case.
-  const stepHeight = () => (section.offsetHeight - stage!.offsetHeight) / last;
-
-  /** Every move besides scrolling is a smooth scroll of the page to the wanted Case's step. */
-  function goTo(index: number) {
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + index * stepHeight(), behavior: 'smooth' });
-  }
-
-  /** The stage is pinned while the section covers the whole screen. A pixel of slack absorbs fractional scroll positions. */
-  function pinned(): boolean {
-    const { top, bottom } = section.getBoundingClientRect();
-    return top <= 1 && bottom >= stage!.offsetHeight - 1;
+  /** Makes a Case the Active Case: the Cascade brings it to the front, and the Details card and its counter follow. */
+  function choose(index: number) {
+    if (index === active) return;
+    active = index;
+    // A Held Case is always the Active Case: the scene puts another one back.
+    scene.show(index);
+    entries.forEach((entry, i) => {
+      if (i === index) entry.setAttribute('aria-current', 'true');
+      else entry.removeAttribute('aria-current');
+    });
+    counter!.textContent = `${pad(index + 1)} / ${pad(entries.length)}`;
   }
 
   /** Moves `delta` Cases from the Active Case. False at either end, where there is no such Case. */
   function move(delta: number): boolean {
     const wanted = active + delta;
     if (wanted < 0 || wanted > last) return false;
-    goTo(wanted);
+    choose(wanted);
     return true;
   }
 
-  function update() {
-    const scrolled = -section.getBoundingClientRect().top;
-    const index = Math.max(0, Math.min(last, Math.round(scrolled / stepHeight())));
-    scene.show(index);
-    if (index === active) return;
-    active = index;
-    entries.forEach((entry, i) => {
-      if (i === index) entry.setAttribute('aria-current', 'true');
-      else entry.removeAttribute('aria-current');
-    });
-    counter!.textContent = `${pad(index + 1)} / ${pad(entries.length)}`;
+  /** Journey fills the screen while more than half of the screen is the section's. */
+  function fillsScreen(): boolean {
+    const { top, bottom } = section.getBoundingClientRect();
+    return Math.min(bottom, window.innerHeight) - Math.max(top, 0) > window.innerHeight / 2;
   }
 
   window.addEventListener('keydown', (event) => {
@@ -182,16 +174,16 @@ async function mount(section: HTMLElement) {
       setFolded(true);
     }
     const delta = ARROWS[event.key];
-    if (!delta || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (delta === undefined || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     // In a form field or editable text the arrows move the caret.
     const focused = event.target instanceof HTMLElement ? event.target : null;
     if (focused?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if (!pinned() || !arrived()) return;
-    // Where the key is left to the browser, the page may not scroll at all.
-    scene.putBack();
-    // A held key moves one Case: restarting the smooth scroll on every repeat would stall it.
-    // At the first and last Case the key is left alone, so the page scrolls on.
-    if (event.repeat ? active + delta >= 0 && active + delta <= last : move(delta)) event.preventDefault();
+    if (!fillsScreen() || !arrived()) return;
+    // The up and down arrows are the browser's. Where it does not scroll the page on them, the
+    // scroll would not put the Held Case back.
+    if (!delta) scene.putBack();
+    // A held key moves one Case. At the first and last Case the key does nothing.
+    else if (!event.repeat && move(delta)) event.preventDefault();
   });
 
   // The button takes the Case through its states, so none of them needs a pointer.
@@ -272,7 +264,7 @@ async function mount(section: HTMLElement) {
       else if (state === 'open') scene.close();
       else scene.open();
     } else if (clicked === active) scene.pickUp();
-    else if (clicked !== null) goTo(clicked);
+    else if (clicked !== null) choose(clicked);
   });
   // Over the Active Case the cursor is a hand, unless the details card is in the way.
   stage.addEventListener('pointermove', (event) => {
@@ -286,13 +278,13 @@ async function mount(section: HTMLElement) {
   });
 
   // The scroll is never locked: it goes on, the Held Case is put back and the Details card folds.
+  // The Active Case stays as it is.
   window.addEventListener('scroll', () => {
     scene.putBack();
     setFolded(true);
-    update();
   }, { passive: true });
-  window.addEventListener('resize', update);
-  update();
+  // On arrival the most recent project is the Active Case.
+  choose(0);
 
   // The settings panel: in a development build only, and only when the address asks for it
   // (`?settings`). The condition is false at build time, so a production build drops the panel's code.

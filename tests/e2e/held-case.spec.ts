@@ -32,7 +32,7 @@ async function clickCard(page: Page) {
 }
 /**
  * Where the Case that is out of the Cascade is drawn, all of it, lid and tray: the edges of the
- * box around it, in pixels of the viewport. The stage is pinned, so the canvas fills the viewport.
+ * box around it, in pixels of the viewport. Journey is at the top of the screen, so the canvas fills the viewport.
  */
 async function caseBox(page: Page) {
   const [left, top, right, bottom] = ((await sceneCanvas(page).getAttribute('data-case-box')) ?? '')
@@ -63,12 +63,12 @@ async function expectCaseWholeAboveCard(page: Page) {
 const expectActive = (page: Page, index: number) =>
   expect(activeEntry(page).getByRole('heading')).toHaveText(names[index]);
 
-/** Scrolls the page to a scroll step of Journey: 0 is its top, and a step is 70% of the viewport height. */
-async function scrollToStep(page: Page, step: number) {
-  await page.evaluate((step) => {
+/** Scrolls the page to a point of Journey, in screens from its top: 0 puts its top at the top of the screen. */
+async function scrollToJourney(page: Page, screens = 0) {
+  await page.evaluate((screens) => {
     const top = document.querySelector('#journey')!.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, top + step * window.innerHeight * 0.7);
-  }, step);
+    window.scrollTo(0, top + screens * window.innerHeight);
+  }, screens);
 }
 
 /** How far the page has scrolled into Journey, in pixels. */
@@ -108,7 +108,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   // The scene's code is fetched late, so allow it time.
   await expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
-  await scrollToStep(page, 0);
+  await scrollToJourney(page);
   await expectActive(page, 0);
   // The scene draws only what it has been seen to show.
   await page.waitForTimeout(500);
@@ -245,9 +245,10 @@ test.describe('with a Case held', () => {
     });
 
     test('scrolling puts it back, and the page scrolls', async ({ page }) => {
-      await scrollToStep(page, 1);
+      await scrollToJourney(page, 0.3);
       await expectCase(page, 'cascade');
-      await expectActive(page, 1);
+      await expectActive(page, 0);
+      expect(await scrolledInto(page)).toBeGreaterThan(1);
     });
 
     test('on a narrow screen its Disc carries no Disc stickers', async ({ page, isMobile }) => {
@@ -263,7 +264,7 @@ test.describe('with a Case held', () => {
       await expect(sceneCanvas(page)).toHaveAttribute('data-disc-stickers', '0');
       await page.keyboard.press('Escape');
       await expectCase(page, 'cascade');
-      await scrollToStep(page, 1);
+      await page.keyboard.press('ArrowRight');
       await expectActive(page, 1);
       // The scene draws only what it has been seen to show.
       await page.waitForTimeout(500);
@@ -289,10 +290,8 @@ test.describe('with a Case held', () => {
   test('a click on another Case puts it back and does not move the Cascade', async ({ page, isMobile }) => {
     await click(page, onBehind(isMobile));
     await expectCase(page, 'cascade');
-    // A move to that Case would be a smooth scroll of a step or more.
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(300);
     await expectActive(page, 0);
-    expect(Math.abs(await scrolledInto(page))).toBeLessThanOrEqual(1);
   });
 
   test('a drag turns it and leaves the Active Case unchanged', async ({ page }) => {
@@ -301,11 +300,9 @@ test.describe('with a Case held', () => {
     await drag(page, { x: 0.6, y: OUTSIDE.y }, { x: 0.1, y: OUTSIDE.y });
     const [yaw] = await turnOf(page);
     expect(yaw).toBeLessThan(0);
-    // A move to the next Case would be a smooth scroll of a step.
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(300);
     await expectCase(page, 'held');
     await expectActive(page, 0);
-    expect(Math.abs(await scrolledInto(page))).toBeLessThanOrEqual(1);
     // It stays where it was left.
     expect((await turnOf(page))[0]).toBe(yaw);
   });
@@ -339,15 +336,22 @@ test.describe('with a Case held', () => {
   });
 
   test('scrolling puts it back, and the page scrolls', async ({ page }) => {
-    await scrollToStep(page, 1);
+    await scrollToJourney(page, 0.3);
+    await expectCase(page, 'cascade');
+    await expectActive(page, 0);
+    expect(await scrolledInto(page)).toBeGreaterThan(1);
+  });
+
+  test('the left or right arrow key puts it back and moves the Cascade', async ({ page }) => {
+    await page.keyboard.press('ArrowRight');
     await expectCase(page, 'cascade');
     await expectActive(page, 1);
   });
 
-  test('an arrow key puts it back and moves the Cascade', async ({ page }) => {
-    await page.keyboard.press('ArrowRight');
+  test('the up or down arrow key puts it back and leaves the Active Case as it was', async ({ page }) => {
+    await page.keyboard.press('ArrowDown');
     await expectCase(page, 'cascade');
-    await expectActive(page, 1);
+    await expectActive(page, 0);
   });
 
   test('crossing the mobile width puts it back', async ({ page, isMobile }) => {

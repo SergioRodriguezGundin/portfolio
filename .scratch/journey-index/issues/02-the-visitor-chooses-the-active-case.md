@@ -8,14 +8,14 @@ The tests that assert one scroll step per Case describe behaviour this ticket re
 
 **Status:** ready-for-agent
 
-- [ ] On arrival the most recent project is the Active Case, also when following a link to `#journey`
-- [ ] Scrolling through Journey leaves the Active Case as it was
-- [ ] Journey's height does not depend on the number of Cases
-- [ ] A click on a Case further back makes it the Active Case, without scrolling the page
-- [ ] A sideways drag on the Cascade moves one Case
-- [ ] The left and right arrow keys move one Case while Journey fills the screen, and do nothing at the first and last Case
-- [ ] The up and down arrow keys scroll the page as usual
-- [ ] In a form field the arrow keys are left alone
-- [ ] The Details card and its counter follow the Active Case
-- [ ] The Active Case is not changed before the Passage into Journey has ended
-- [ ] The flat list is unchanged
+- [x] On arrival the most recent project is the Active Case, also when following a link to `#journey`
+- [x] Scrolling through Journey leaves the Active Case as it was
+- [x] Journey's height does not depend on the number of Cases
+- [x] A click on a Case further back makes it the Active Case, without scrolling the page
+- [x] A sideways drag on the Cascade moves one Case
+- [x] The left and right arrow keys move one Case while Journey fills the screen, and do nothing at the first and last Case
+- [x] The up and down arrow keys scroll the page as usual
+- [x] In a form field the arrow keys are left alone
+- [x] The Details card and its counter follow the Active Case
+- [x] The Active Case is not changed before the Passage into Journey has ended
+- [x] The flat list is unchanged

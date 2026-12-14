@@ -3,7 +3,7 @@
 // so the Grid shows through it; only the Details card is paper.
 // Each entry shows its Cover flat beside the project's text. This is what ships to every
 // visitor; where 3D can be drawn and motion is welcome, the script upgrades it to the
-// pinned Cascade, with the entries as the details card (`data-cascade` on the section).
+// Cascade, with the entries as the Details card (`data-cascade` on the section).
 import { getCollection } from 'astro:content';
 import { existsSync } from 'node:fs';
 import { COVER_HEIGHT, COVER_WIDTH } from '../scripts/cover';
@@ -19,7 +19,7 @@ const projects = (await getCollection('projects'))
   .sort((a, b) => a.sortOrder - b.sortOrder);
 ---
 
-<section id='journey' aria-label='Journey' class='journey' style={`--cases: ${projects.length}`}>
+<section id='journey' aria-label='Journey' class='journey'>
   <div class='journey__stage' data-stage>
     <div class='journey__card' data-card>
       {/* On a narrow screen the Details card is folded to a strip, and this is the strip's own
@@ -198,10 +198,11 @@ const projects = (await getCollection('projects'))
     .journey__cover { max-width: 280px; }
   }
 
-  /* The Cascade. The section is one screen tall plus one scroll step per further Case,
-     and its stage stays pinned while the page scrolls through the steps. */
+  /* The Cascade. For now the section is one screen tall, whatever the number of Cases: the visitor
+     chooses the Active Case, and scrolling carries on to the next section. The stage is sticky for the
+     Passage, which holds it at the top of the screen while the section comes up (`passage.css`). */
   .journey[data-cascade] {
-    height: calc(100svh + (var(--cases) - 1) * 70svh);
+    height: 100svh;
     padding: 0;
   }
   .journey[data-cascade] .journey__stage {
