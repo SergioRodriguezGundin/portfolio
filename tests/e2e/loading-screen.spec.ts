@@ -66,6 +66,29 @@ test('Intro makes its entrance only once the Loading screen has left', async ({ 
     .toBe('none');
 });
 
+/** How much of the Connect ring is wiped away, as the page draws it. */
+const ringWipe = (page: Page) =>
+  page.locator('[data-connect-ring]').evaluate((el) => getComputedStyle(el).clipPath);
+
+test('the Connect ring wipes in only once the Loading screen has left', async ({ page }) => {
+  await neverAnswerForTheCaseModel(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(screen(page)).toBeVisible();
+  // Wiped away whole, from the right.
+  expect(await ringWipe(page)).toMatch(/^inset\(0(px)? 100%/);
+
+  await left(page);
+  await expect.poll(() => ringWipe(page)).toBe('none');
+});
+
+test('with reduced motion the Connect ring is there with no wipe', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await neverAnswerForTheCaseModel(page);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(screen(page)).toBeVisible();
+  expect(await ringWipe(page)).toBe('none');
+});
+
 test('a page opened further down is uncovered where it is', async ({ page }) => {
   await page.goto('/#journey');
   await left(page);

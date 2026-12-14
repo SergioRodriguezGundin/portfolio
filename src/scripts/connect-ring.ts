@@ -1,6 +1,10 @@
 // Moves the Connect bubble: it appears as the pointer comes near the Connect ring, trails after
 // the pointer, sits still at the ring's centre while the pointer is inside the ring (aligned),
 // and fades away as the pointer leaves. Without this script there is no bubble.
+//
+// It also has the Connect ring step aside on a narrow screen while Journey is on screen.
+
+import { MOBILE_QUERY } from './cascade-settings';
 
 /** How far beyond the ring's outer edge the bubble starts to appear, in px. */
 const REACH = 180;
@@ -102,9 +106,32 @@ function mount(ring: HTMLElement, link: HTMLElement, bubble: HTMLElement) {
   wake();
 }
 
+/**
+ * On a mobile viewport the Details card takes the foot of the screen in Journey, so the ring
+ * steps aside there: from Journey's arrival at the top of the screen until its end has gone up
+ * past the ring's place. `ConnectRing.astro` draws the leaving and the coming back; the link is
+ * out of reach of the keyboard and of assistive technology from the moment the ring leaves.
+ */
+function stepAsideInJourney(ring: HTMLElement, link: HTMLElement, journey: HTMLElement) {
+  const narrow = matchMedia(MOBILE_QUERY);
+  const update = () => {
+    const { top, bottom } = journey.getBoundingClientRect();
+    // A pixel of slack absorbs fractional scroll positions.
+    const aside = narrow.matches && top <= 1 && bottom > ring.getBoundingClientRect().top;
+    ring.toggleAttribute('data-aside', aside);
+    link.inert = aside;
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+
 for (const ring of document.querySelectorAll<HTMLElement>('[data-connect-ring]')) {
+
   const link = ring.querySelector<HTMLElement>('a');
   const bubble = ring.querySelector<HTMLElement>('[data-connect-bubble]');
+  const journey = document.querySelector<HTMLElement>('#journey');
+  if (link && journey) stepAsideInJourney(ring, link, journey);
   if (link && bubble) mount(ring, link, bubble);
 }
 

@@ -2,6 +2,8 @@
 // The Connect ring: a tennis-ball band with "feel free to contact me" turning on it, fixed at
 // the bottom right of the screen over every section. The whole circle is one link to LinkedIn.
 // The Connect bubble, "Let's go!", fills its hole when the pointer or the focus is in the ring.
+// The ring wipes in once the Loading screen has left. On a narrow screen it steps aside while
+// Journey is on screen, where the Details card takes the foot of the screen.
 const href = 'https://www.linkedin.com/in/sergio-rodr%C3%ADguez-gundin-435a6713b';
 const phrase = 'feel free to contact me';
 
@@ -33,7 +35,7 @@ const faceSquares = [
 const faceSize = 5 * FACE_SQUARE;
 ---
 
-<div class='connect-ring' data-connect-ring>
+<div class='connect-ring sp-wipe-in' data-connect-ring>
   <a class='connect-ring__link' href={href} target='_blank' rel='noopener' aria-label='Contact me on LinkedIn'>
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden='true'>
       <circle class='connect-ring__band' cx={CENTRE} cy={CENTRE} r={HOLE + BAND / 2} stroke-width={BAND} />
@@ -83,6 +85,18 @@ const faceSize = 5 * FACE_SQUARE;
     z-index: 50;
     width: var(--size);
     height: var(--size);
+  }
+
+  /* Aside (the script says when): wiped away from left to right, as the Loading screen leaves,
+     and taking no tap from the first moment. Back, it wipes in again as it first did. */
+  .connect-ring[data-aside] {
+    visibility: hidden;
+    pointer-events: none;
+    animation: connect-ring-wipe-out var(--sp-dur) var(--sp-ease) forwards;
+  }
+  @keyframes connect-ring-wipe-out {
+    from { clip-path: inset(0 0 0 0); visibility: visible; }
+    to { clip-path: inset(0 0 0 100%); visibility: hidden; }
   }
 
   /* Round, so the corners of its box take no click. */
@@ -148,5 +162,7 @@ const faceSize = 5 * FACE_SQUARE;
   }
   @media (prefers-reduced-motion: reduce) {
     .connect-ring__turn { animation: none; }
+    /* It leaves and comes back with a cut. */
+    .connect-ring[data-aside] { animation: none; }
   }
 </style>

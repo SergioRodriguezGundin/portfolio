@@ -43,11 +43,47 @@ test('the Connect ring says "feel free to contact me" twice, to the eye only', a
   await expect(ring.locator('svg')).toHaveAttribute('aria-hidden', 'true');
 });
 
-test('the Connect ring stays on screen in every section', async ({ page }) => {
-  for (const name of ['Intro', 'Journey', 'About']) {
-    await page.getByRole('region', { name }).scrollIntoViewIfNeeded();
+/** Scrolls until a section's top is at the top of the screen. */
+const scrollToSection = (page: Page, id: string) =>
+  page.evaluate(
+    (id) => window.scrollTo({ top: document.getElementById(id)!.offsetTop, behavior: 'instant' }),
+    id,
+  );
+
+test('on a wide screen the Connect ring stays on screen in every section', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the mobile project is a narrow screen');
+  for (const id of ['intro', 'journey', 'about']) {
+    await scrollToSection(page, id);
+    await expect(connectLink(page)).toBeVisible();
     await expect(connectLink(page)).toBeInViewport();
   }
+});
+
+test('on a narrow screen the Connect ring steps aside in Journey and is back in About', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the desktop project is a wide screen');
+  const ring = page.locator('[data-connect-ring]');
+  await expect(connectLink(page)).toBeVisible();
+  /** Where the ring is on the screen when it is there. */
+  const place = (await ring.boundingBox())!;
+
+  await scrollToSection(page, 'journey');
+  // Out of reach from the moment it leaves: no link for the keyboard or for assistive technology,
+  // and a tap on its band is not a tap on it.
+  await expect(connectLink(page)).toHaveCount(0);
+  await expect(ring.locator('a')).toHaveAttribute('inert', '');
+  const ringUnderATap = await page.evaluate(
+    ({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-connect-ring]') ?? null,
+    { x: place.x + place.width / 2, y: place.y + 8 },
+  );
+  expect(ringUnderATap).toBeNull();
+  await expect(ring).toBeHidden();
+
+  await scrollToSection(page, 'about');
+  await expect(connectLink(page)).toBeVisible();
+  await expect(connectLink(page)).toBeInViewport();
+
+  await scrollToSection(page, 'intro');
+  await expect(connectLink(page)).toBeVisible();
 });
 
 test("the Connect ring's text turns", async ({ page }) => {

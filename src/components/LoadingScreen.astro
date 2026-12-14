@@ -1,8 +1,9 @@
 ---
 // The Loading screen: it covers the page from the moment it opens until everything the page needs
 // has arrived (see `loading.ts`), and then leaves, wiped away from left to right. While it is up
-// the root carries `data-loading` and Intro's entrance waits at its first frame; the script keeps
-// the page from being scrolled. The attribute is set by a script, so without JavaScript there is no Loading screen.
+// the root carries `data-loading`, and the entrances of Intro and of the Connect ring wait at their
+// first frame; the script keeps the page from being scrolled. The attribute is set by a script, so
+// without JavaScript there is no Loading screen.
 ---
 
 <script is:inline define:vars={{ skippable: import.meta.env.DEV }}>
@@ -22,7 +23,8 @@
 
 <style is:global>
   html[data-loading] .sp-portrait,
-  html[data-loading] .intro .sp-wipe-in {
+  html[data-loading] .intro .sp-wipe-in,
+  html[data-loading] .connect-ring {
     animation-play-state: paused;
   }
 

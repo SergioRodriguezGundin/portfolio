@@ -70,7 +70,7 @@ The word "Engineer" beside the portrait in Intro, on a tilted ultramarine block.
 _Avoid_: badge, tag, highlight
 
 **Connect ring**:
-The ring of text, "Feel free to contact me", that turns without stopping around an empty circle at the bottom right of the screen, over every section. A small smiling face drawn in squares stands between one repetition of the phrase and the next. A click inside it opens his LinkedIn. On a narrow screen it steps aside while Journey is on screen, where the Details card takes the foot of the screen.
+The ring of text, "Feel free to contact me", that turns without stopping around an empty circle at the bottom right of the screen, over every section. A small smiling face drawn in squares stands between one repetition of the phrase and the next. A click inside it opens his LinkedIn. It wipes in once the Loading screen has left. On a narrow screen it steps aside while Journey is on screen, where the Details card takes the foot of the screen.
 _Avoid_: CTA, floating button, contact button, badge
 
 **Connect bubble**:
