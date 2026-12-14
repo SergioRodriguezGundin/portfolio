@@ -116,7 +116,7 @@ test.describe('with no reduced-motion preference', () => {
         counter: '.journey__counter',
         title: 'article[aria-current] h2',
         meta: 'article[aria-current] dl',
-        description: 'article[aria-current] p',
+        description: 'article[aria-current] p[data-wipe]',
         tags: 'article[aria-current] [aria-label="Stack"]',
         button: '[data-action]',
       };
