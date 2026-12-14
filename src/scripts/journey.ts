@@ -2,11 +2,13 @@
 // the visitor has not asked for reduced motion, upgrades the list to the Cascade.
 // The Active Case is state the section keeps, and the visitor chooses it: by a click on an entry
 // of the Index or on a Case further back, a sideways drag on the Cascade or the left and right
-// arrow keys. Scrolling the
-// page does not change it (ADR-0002). A click on the Active Case picks it up, as the Held Case; a
-// drag then turns it, a click on it opens or closes it, and Esc, a click outside it, scrolling or
-// choosing another Case puts it back. The Details card's button does the same without a pointer.
-// The Details card stays where it is, and the open Case lies beside it.
+// arrow keys. Scrolling the page does not change it (ADR-0002): the section is two screens long,
+// and the scroll from the first to the second is the Approach, which brings the Active Case out
+// of the Cascade to be the Held Case, exactly as far as the page has scrolled. A click on the
+// Active Case scrolls through it. Only once the Case is held is the Details card shown; a drag
+// then turns the Case and a click on it opens or closes it, as the card's button does without a
+// pointer. Esc, a click outside it and scrolling close an open Case, and none of them returns it
+// to the Cascade: only scrolling back does.
 
 import { cascadeSettings, discStickerSeeds, MOBILE_QUERY } from './cascade-settings';
 import { composeCover } from './cover';
@@ -18,19 +20,19 @@ import { settle } from './loading';
  * it has moved in all, so a turn that ends where it began is still a drag.
  */
 const DRAG_DISTANCE = 50;
-/** How many Cases each arrow key moves by. The up and down arrows scroll the page, as anywhere: they move none. */
-const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 0, ArrowUp: 0 };
+/** How many Cases each arrow key moves by. */
+const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
 
 type Scene = import('./cascade-scene').CascadeScene;
 /**
  * The Details card's button in each state of the scene: what it says, and what a press does. It
- * always says what the next press does, so it goes ahead of `data-case`: it says "Put back" from
- * the start of the opening, when a press reverses it, and "Open" from the start of the closing.
+ * always says what the next press does, so it goes ahead of `data-case`: it says "Close" from
+ * the start of the opening, when a press is kept until the opening ends, and "Open" from the
+ * start of the closing. With the Case in the Cascade there is no card, and no button.
  */
-const PICK_UP = { label: 'Pick up', press: (scene: Scene) => scene.pickUp() };
 const OPEN = { label: 'Open', press: (scene: Scene) => scene.open() };
-const PUT_BACK = { label: 'Put back', press: (scene: Scene) => scene.putBack() };
-const BUTTON = { cascade: PICK_UP, held: OPEN, closing: OPEN, opening: PUT_BACK, open: PUT_BACK };
+const CLOSE = { label: 'Close', press: (scene: Scene) => scene.close() };
+const BUTTON = { cascade: OPEN, held: OPEN, closing: OPEN, opening: CLOSE, open: CLOSE };
 
 /**
  * Whether Journey has arrived: always, unless the Passage into it is on (`passage.ts`) and the
@@ -68,15 +70,7 @@ async function mount(section: HTMLElement) {
   if (!stage || !counter || !button || !card || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
-  // On a narrow screen the Details card is folded to a strip until the visitor taps it. A wide
-  // screen has no strip, and what the section says here changes nothing there.
   const narrow = matchMedia(MOBILE_QUERY);
-  const fold = section.querySelector<HTMLButtonElement>('[data-fold]');
-  function setFolded(folded: boolean) {
-    section.dataset.details = folded ? 'folded' : 'unfolded';
-    fold?.setAttribute('aria-expanded', String(!folded));
-  }
-  const unfolded = () => narrow.matches && section.dataset.details === 'unfolded';
 
   // The scene's code and the Case model are fetched only now that the section is going to upgrade.
   // Until both are here, and for good if either fails, the list stays.
@@ -91,7 +85,7 @@ async function mount(section: HTMLElement) {
           return model;
         }),
       // The sheet at the back of each Case is composed only here: the list never shows it. The
-      // Disc stickers are composed later still, by the scene, when the Case is first held.
+      // Disc stickers are composed later still, by the scene, when the Case first leaves the Cascade.
       import('./back-cover').then(({ composeBackCover }) =>
         Promise.all(
           covers.map(async (cover, i) => {
@@ -119,11 +113,11 @@ async function mount(section: HTMLElement) {
     ]);
     // Upgraded first, so the scene is built on a stage that already has its size and colour.
     section.dataset.cascade = '';
-    setFolded(true);
     scene = createCascadeScene(stage, model, prints, cascadeSettings, (state) => {
       button.textContent = BUTTON[state].label;
-      // A Case that leaves the Cascade has the stage: the card folds out of its way.
-      if (state !== 'cascade') setFolded(true);
+      // The Details card and its button are there only while the Case is held (`data-held`).
+      section.toggleAttribute('data-held', state !== 'cascade');
+      button.hidden = state === 'cascade';
     });
   } catch {
     delete section.dataset.cascade;
@@ -131,8 +125,8 @@ async function mount(section: HTMLElement) {
   }
 
   // On a wide screen the open Case lies beside the Details card: the scene keeps clear of the
-  // stage from the card's left edge to the stage's right one. On a narrow screen the card is at
-  // the bottom, and the whole width is the Case's.
+  // stage from the card's left edge to the stage's right one. On a narrow screen the card has the
+  // lower half, and the whole width is the Case's.
   function keepCardClear() {
     const { right, width } = stage!.getBoundingClientRect();
     scene.keepClear(narrow.matches || !width ? 0 : (right - card!.getBoundingClientRect().left) / width);
@@ -148,7 +142,7 @@ async function mount(section: HTMLElement) {
   function choose(index: number) {
     if (index === active) return;
     active = index;
-    // A Held Case is always the Active Case: the scene puts another one back.
+    // The Case that is out of the Cascade is always the Active Case: the scene swaps it.
     scene.show(index);
     for (const list of [entries, indexEntries]) {
       list.forEach((entry, i) => {
@@ -167,28 +161,42 @@ async function mount(section: HTMLElement) {
     return true;
   }
 
-  /** Journey fills the screen while more than half of the screen is the section's. */
-  function fillsScreen(): boolean {
-    const { top, bottom } = section.getBoundingClientRect();
-    return Math.min(bottom, window.innerHeight) - Math.max(top, 0) > window.innerHeight / 2;
+  /** How far the page has scrolled into Journey, in pixels: negative before its top reaches the top of the screen. */
+  const scrolledInto = () => -section.getBoundingClientRect().top;
+  /**
+   * How much scroll the Approach takes: what the stage stays on screen for, a stage's height. Not
+   * the window's, which on a phone grows as the browser's bars fold away.
+   */
+  const approachLength = () => section.offsetHeight - stage!.offsetHeight;
+
+  /**
+   * How far through the Approach the page has scrolled: 0 until Journey's top reaches the top of
+   * the screen, 1 from the second screen on. A pixel of slack at either end absorbs fractional
+   * scroll positions.
+   */
+  function approached(): number {
+    const scrolled = scrolledInto();
+    const length = approachLength();
+    return scrolled <= 1 ? 0 : scrolled >= length - 1 ? 1 : scrolled / length;
   }
 
+  /**
+   * The first screen is on screen while more than half of the screen is the Cascade's. Only
+   * there does the visitor choose the Active Case on the Cascade or with the arrow keys.
+   */
+  const onFirstScreen = () => Math.abs(scrolledInto()) < approachLength() / 2;
+
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      scene.putBack();
-      setFolded(true);
-    }
+    // Esc closes the open Case, and leaves it held.
+    if (event.key === 'Escape') scene.close();
     const delta = ARROWS[event.key];
     if (delta === undefined || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     // In a form field or editable text the arrows move the caret.
     const focused = event.target instanceof HTMLElement ? event.target : null;
     if (focused?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if (!fillsScreen() || !arrived()) return;
-    // The up and down arrows are the browser's. Where it does not scroll the page on them, the
-    // scroll would not put the Held Case back.
-    if (!delta) scene.putBack();
+    if (!onFirstScreen() || !arrived()) return;
     // A held key moves one Case. At the first and last Case the key does nothing.
-    else if (!event.repeat && move(delta)) event.preventDefault();
+    if (!event.repeat && move(delta)) event.preventDefault();
   });
 
   // A press on an entry of the Index chooses its Case. Hovering one changes nothing here.
@@ -198,38 +206,25 @@ async function mount(section: HTMLElement) {
     });
   });
 
-  // The button takes the Case through its states, so none of them needs a pointer.
+  // The button opens the Held Case and closes it, so neither needs a pointer.
   button.textContent = BUTTON[scene.state].label;
-  button.hidden = false;
   button.addEventListener('click', () => {
     if (arrived()) BUTTON[scene.state].press(scene);
   });
-  // The strip's own button unfolds the Details card and folds it. Crossing the mobile width
-  // leaves it as it arrives.
-  fold?.addEventListener('click', () => {
-    if (arrived()) setFolded(section.dataset.details === 'unfolded');
-  });
-  narrow.addEventListener('change', () => setFolded(true));
 
   /** Whether a pointer event is on the Details card or the Index, and so not on the stage itself. */
   const overText = (event: PointerEvent) =>
     event.target instanceof Element && event.target.closest('[data-card], [data-index]') !== null;
 
   // A press on the stage, from where it began. Presses on the Details card and on the Index are
-  // their own.
-  // One that began with a Case held turns that Case instead of moving the Cascade: for it, where
-  // the press was last seen and how far it has moved in all.
+  // their own. One that began with a Case held turns that Case instead of moving the Cascade:
+  // for it, where the press was last seen and how far it has moved in all.
   let press:
     | { id: number; x: number; y: number; turns?: { lastX: number; lastY: number; travel: number } }
     | undefined;
   stage.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     if (overText(event)) return;
-    // A press outside the unfolded Details card only folds it: it is no press on the stage.
-    if (unfolded()) {
-      setFolded(true);
-      return;
-    }
     // Keeps a mouse drag from selecting the card's text on its way.
     if (event.pointerType === 'mouse') event.preventDefault();
     const { pointerId: id, clientX: x, clientY: y } = event;
@@ -259,12 +254,12 @@ async function mount(section: HTMLElement) {
     press = undefined;
     if (turns) {
       // A drag has turned the Case already, and does not move the Cascade. A press that outlived
-      // the Held Case, put back with a key or by scrolling, is no click either.
+      // the Held Case, which set off back as the page scrolled, is no click either.
       if (turns.travel > DRAG_DISTANCE || scene.state === 'cascade') return;
     } else {
       if (Math.abs(dx) > DRAG_DISTANCE) {
         // The Cascade runs off to the left, so pulling it right-to-left brings the next Case.
-        if (Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+        if (Math.abs(dx) > Math.abs(dy) && onFirstScreen()) move(dx < 0 ? 1 : -1);
         return;
       }
       if (Math.abs(dy) > DRAG_DISTANCE) return;
@@ -276,12 +271,13 @@ async function mount(section: HTMLElement) {
       // Any click during the opening is kept: mid-turn, the Case is too thin to aim at.
       scene.close();
     } else if (state !== 'cascade') {
-      // A click outside the Held Case only puts it back, even on another Case.
-      if (clicked !== active) scene.putBack();
-      else if (state === 'open') scene.close();
+      // A click outside the Held Case closes it if it is open, and that is all: it stays held.
+      if (clicked !== active || state === 'open') scene.close();
       else scene.open();
-    } else if (clicked === active) scene.pickUp();
-    else if (clicked !== null) choose(clicked);
+    } else if (clicked === active) {
+      // Through the Approach, to the second screen.
+      window.scrollBy({ top: approachLength() - scrolledInto(), behavior: 'smooth' });
+    } else if (clicked !== null) choose(clicked);
   });
   // Over the Active Case the cursor is a hand, unless the Details card or the Index is in the way.
   stage.addEventListener('pointermove', (event) => {
@@ -293,14 +289,17 @@ async function mount(section: HTMLElement) {
     if (event.pointerId === press?.id) press = undefined;
   });
 
-  // The scroll is never locked: it goes on, the Held Case is put back and the Details card folds.
-  // The Active Case stays as it is.
+  // The scroll is the Approach: the scene is told how far through it the page is. It is never
+  // locked: with the Case open it goes on, and the Case closes. The Active Case stays as it is.
+  const approach = () => scene.approach(approached());
   window.addEventListener('scroll', () => {
-    scene.putBack();
-    setFolded(true);
+    scene.close();
+    approach();
   }, { passive: true });
+  window.addEventListener('resize', approach);
   // On arrival the most recent project is the Active Case.
   choose(0);
+  approach();
 
   // The settings panel: in a development build only, and only when the address asks for it
   // (`?settings`). The condition is false at build time, so a production build drops the panel's code.

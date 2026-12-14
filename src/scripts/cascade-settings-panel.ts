@@ -24,10 +24,10 @@ const RANGES: { [Group in keyof SceneSettings]: Record<keyof SceneSettings[Group
     openShift: [-2, 2, 0.01],
     tiltLimit: [0, 90, 1],
     // Never zero: a move takes some time.
-    pickUpTime: [0.1, 3, 0.05],
     openTime: [0.1, 6, 0.05],
     closeTime: [0.1, 6, 0.05],
   },
+  approach: { from: [0, 1, 0.01], to: [0, 1, 0.01] },
   sheen: { travel: [0, 180, 1], strength: [0, 1, 0.01] },
 };
 
@@ -139,7 +139,7 @@ export function mountSettingsPanel(stage: HTMLElement, settings: CascadeSettings
   }
   toggle.addEventListener('click', () => setOpen(body.hidden));
   // A press on the panel is the panel's own, never a drag or a click on the Cascade. So is a key
-  // pressed in it, but for Esc, which puts the Held Case back from anywhere.
+  // pressed in it, but for Esc, which closes the open Case from anywhere.
   panel.addEventListener('pointerdown', (event) => event.stopPropagation());
   panel.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') event.stopPropagation();

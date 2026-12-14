@@ -23,7 +23,7 @@ const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden=
 /** Waits for Journey to upgrade to the Cascade. The scene's code is fetched late, so allow it time. */
 const upgraded = (page: Page) => expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
 
-/** Scrolls the page to a point of Journey, in screens from its top: 0 puts its top at the top of the screen. */
+/** Scrolls the page to a point of Journey, in screens from its top: 0 is the first screen, 1 the second. */
 async function scrollToJourney(page: Page, screens = 0) {
   await page.evaluate((screens) => {
     const top = document.querySelector('#journey')!.getBoundingClientRect().top + window.scrollY;
@@ -95,24 +95,13 @@ test.describe('with 3D available and no reduced-motion preference', () => {
 
   test('scrolling through Journey, past it and back leaves the Active Case as it was', async ({ page }) => {
     await arrowTo(page, 2);
-    // Part of the way through, past its end, back above its start and back to it.
-    for (const screens of [0.4, 1.5, -1, 0]) {
+    // Part of the way through the Approach, to the second screen, past the section's end, back
+    // above its start and back to it.
+    for (const screens of [0.4, 1, 2.5, -1, 0]) {
       await scrollToJourney(page, screens);
       await page.waitForTimeout(200);
       await expectActive(page, 2);
     }
-  });
-
-  test('Journey is one screen tall, and scrolling a screen on reaches the next section', async ({ page }) => {
-    const { height } = page.viewportSize()!;
-    expect(Math.abs((await journeyOf(page).boundingBox())!.height - height)).toBeLessThanOrEqual(1);
-    await expect(sceneCanvas(page)).toBeInViewport({ ratio: 0.99 });
-
-    await scrollToJourney(page, 1);
-    await expect(async () => {
-      const about = (await page.getByRole('region', { name: 'About' }).boundingBox())!;
-      expect(Math.abs(about.y)).toBeLessThanOrEqual(1);
-    }).toPass();
   });
 
   test('the details card shows only the Active Case\x27s entry', async ({ page }) => {
@@ -125,16 +114,16 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     await expect(journeyOf(page).getByRole('img', { name: /^Cover of/ })).toHaveCount(0);
   });
 
-  test('the Details card lists the Active Case\x27s key ideas, and they change with it', async ({ page, isMobile }) => {
+  test('the Details card lists the Active Case\x27s key ideas, and they change with it', async ({ page }) => {
     const ideas = () => activeEntry(page).getByRole('list', { name: 'Key ideas' }).getByRole('listitem');
-    // On a narrow screen the Details card arrives folded.
-    if (isMobile) await journeyOf(page).getByRole('button', { name: 'Project details' }).click();
     // The literals are the spec's, not read from the content.
     await expect(ideas()).toHaveText(['Real-time game events', 'Custom game UI', 'Lead Engineer']);
-    await expect(ideas().first()).toBeVisible();
     await arrowTo(page, 2);
     await expect(ideas()).toHaveText(['Squad Lead', 'Tech startup', 'Payments & subscriptions']);
-    await expect(ideas().first()).toBeVisible();
+    // The card is there on the second screen.
+    await scrollToJourney(page, 1);
+    await expect(journeyOf(page).locator('[data-card]')).toHaveCSS('opacity', '1');
+    await expect(ideas().first()).toBeInViewport();
   });
 
   test('every entry stays in the accessibility tree and the canvas is hidden from it', async ({ page }) => {
@@ -182,7 +171,7 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     await expectNotScrolled(page);
   });
 
-  test('with most of Journey scrolled off the screen, the arrow keys do not move the Cascade', async ({ page }) => {
+  test('with most of the first screen scrolled away, the arrow keys do not move the Cascade', async ({ page }) => {
     await scrollToJourney(page, 0.8);
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(300);
