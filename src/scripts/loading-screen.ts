@@ -49,7 +49,7 @@ function mount(screen: HTMLElement, canvas: HTMLCanvasElement, percentage: HTMLE
   const ctx = still ? null : canvas.getContext('2d');
 
   // Behind the screen the page is out of reach of the keyboard and of assistive technology.
-  const behind = [...document.querySelectorAll<HTMLElement>('main, [data-connect-bubble]')];
+  const behind = [...document.querySelectorAll<HTMLElement>('main, [data-connect-ring]')];
   for (const element of behind) element.inert = true;
 
   // The page stays where it is: the wheel, a swipe and the keys do not scroll it. The root keeps

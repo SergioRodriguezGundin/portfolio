@@ -7,7 +7,7 @@ A y2k arcade design system for Sergio's portfolio: chrome dreams and neon. A bol
 - **Voice:** electric, weird, nostalgic, online. It sounds like someone who learned to code on a CRT and still keeps the save files: quick, a bit strange, warm about old games and old web, fluent in the stack.
 - **Not:** grown-up, boring or offline. No corporate filler ("innovative solutions", "passionate about"), no apologetic hedging, no long throat-clearing intros.
 - **Say it like this:** "Built after midnight." · "Save point: Supabase." · "This battle pass has more states than my router." · "Continue? Y/N" · "Last seen online: just now."
-- **Not like this:** "Experienced engineer delivering robust solutions." · "Welcome to my portfolio." · "Feel free to reach out."
+- **Not like this:** "Experienced engineer delivering robust solutions." · "Welcome to my portfolio."
 - **Words to lean on:** real tech nouns (Supabase RPCs, NgRx Signals, PL/pgSQL), arcade verbs (press start, load level, respawn, save), web-1.0 nods (guestbook, under construction, hit counter) used sparingly.
 - **Case:** headlines and the wordmark in sentence case ("Selected work", not "SELECTED WORK"). Labels, buttons and metadata all lowercase via the `label` style ("view projects").
 - **Length:** a headline is one idea, ideally under six words. Body paragraphs stay under four lines on desktop.

@@ -69,9 +69,13 @@ _Avoid_: title, tagline
 The word "Engineer" beside the portrait in Intro, on a tilted ultramarine block. With the Role word it reads "Software Engineer".
 _Avoid_: badge, tag, highlight
 
+**Connect ring**:
+The ring of text, "Feel free to contact me", that turns without stopping around an empty circle at the bottom right of the screen, over every section. A small smiling face drawn in squares stands between one repetition of the phrase and the next. A click inside it opens his LinkedIn. It wipes in once the Loading screen has left. On a narrow screen it steps aside while Journey is on screen, where the Details card takes the foot of the screen.
+_Avoid_: CTA, floating button, contact button, badge
+
 **Connect bubble**:
-The floating circle, "Let's connect", that stays on screen over every section and opens into his contact links (LinkedIn, email).
-_Avoid_: CTA, floating button, contact button
+The disc, "Let's go!", that fills the Connect ring. It appears when the pointer comes near the ring, trails after the pointer, sits centred in the ring while the pointer is inside it, and fades away as the pointer leaves. On a screen without a pointer it is always in the ring.
+_Avoid_: cursor, follower, tooltip
 
 **About**:
 The last section: more about him.
