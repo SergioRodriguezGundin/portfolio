@@ -80,7 +80,7 @@ const scrolledInto = (page: Page) =>
 /** On the Active Case, in the Cascade and held. */
 const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.2 } : { x: 0.477, y: 0.475 });
 /** On a Case behind the first one, and which Case it is. */
-const onBehind = (isMobile: boolean) => (isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 });
+const onBehind = (isMobile: boolean) => (isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.7, index: 1 });
 /** On the open Case: its lid on a narrow screen, and on a wide one its tray, left of the Details card. */
 const onOpenCase = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.45, y: 0.5 });
 /** Clear paper above the Cascade, away from the Held Case and left of the Details card, which on a wide screen is the right third. */

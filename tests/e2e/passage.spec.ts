@@ -113,7 +113,6 @@ test.describe('with no reduced-motion preference', () => {
       const log: string[] = [];
       (window as unknown as { wipes: string[] }).wipes = log;
       const parts = {
-        counter: '.journey__counter',
         title: 'article[aria-current] h2',
         meta: 'article[aria-current] dl',
         description: 'article[aria-current] p[data-wipe]',
@@ -129,7 +128,7 @@ test.describe('with no reduced-motion preference', () => {
     });
     const wipes = () => page.evaluate(() => (window as unknown as { wipes: string[] }).wipes.splice(0));
     // On a narrow screen the Details card arrives folded: only its strip is there to wipe in.
-    const order = ['counter', 'title', ...(isMobile ? [] : ['meta', 'description', 'tags']), 'button'];
+    const order = ['title', ...(isMobile ? [] : ['meta', 'description', 'tags']), 'button'];
 
     await scrollToPassage(page, 0.5);
     await page.waitForTimeout(1_000);

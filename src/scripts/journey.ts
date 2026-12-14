@@ -1,7 +1,8 @@
 // Journey section: composes each entry's flat Cover, and, when the browser can draw 3D and
 // the visitor has not asked for reduced motion, upgrades the list to the Cascade.
-// The Active Case is state the section keeps, and the visitor chooses it: by a click on a Case
-// further back, a sideways drag on the Cascade or the left and right arrow keys. Scrolling the
+// The Active Case is state the section keeps, and the visitor chooses it: by a click on an entry
+// of the Index or on a Case further back, a sideways drag on the Cascade or the left and right
+// arrow keys. Scrolling the
 // page does not change it (ADR-0002). A click on the Active Case picks it up, as the Held Case; a
 // drag then turns it, a click on it opens or closes it, and Esc, a click outside it, scrolling or
 // choosing another Case puts it back. The Details card's button does the same without a pointer.
@@ -62,6 +63,8 @@ async function mount(section: HTMLElement) {
   const entries = [...section.querySelectorAll<HTMLElement>('article')];
   const button = section.querySelector<HTMLButtonElement>('[data-action]');
   const card = section.querySelector<HTMLElement>('[data-card]');
+  // The Index's entries, one per Case, in the Cases' order.
+  const indexEntries = [...section.querySelectorAll<HTMLButtonElement>('[data-index] button')];
   if (!stage || !counter || !button || !card || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
@@ -141,16 +144,18 @@ async function mount(section: HTMLElement) {
   const pad = (n: number) => String(n).padStart(2, '0');
   let active = -1;
 
-  /** Makes a Case the Active Case: the Cascade brings it to the front, and the Details card and its counter follow. */
+  /** Makes a Case the Active Case: the Cascade brings it to the front, and the Details card, the Index and its counter follow. */
   function choose(index: number) {
     if (index === active) return;
     active = index;
     // A Held Case is always the Active Case: the scene puts another one back.
     scene.show(index);
-    entries.forEach((entry, i) => {
-      if (i === index) entry.setAttribute('aria-current', 'true');
-      else entry.removeAttribute('aria-current');
-    });
+    for (const list of [entries, indexEntries]) {
+      list.forEach((entry, i) => {
+        if (i === index) entry.setAttribute('aria-current', 'true');
+        else entry.removeAttribute('aria-current');
+      });
+    }
     counter!.textContent = `${pad(index + 1)} / ${pad(entries.length)}`;
   }
 
@@ -186,6 +191,13 @@ async function mount(section: HTMLElement) {
     else if (!event.repeat && move(delta)) event.preventDefault();
   });
 
+  // A press on an entry of the Index chooses its Case. Hovering one changes nothing here.
+  indexEntries.forEach((entry, i) => {
+    entry.addEventListener('click', () => {
+      if (arrived()) choose(i);
+    });
+  });
+
   // The button takes the Case through its states, so none of them needs a pointer.
   button.textContent = BUTTON[scene.state].label;
   button.hidden = false;
@@ -199,7 +211,12 @@ async function mount(section: HTMLElement) {
   });
   narrow.addEventListener('change', () => setFolded(true));
 
-  // A press on the stage, from where it began. Presses on the details card are the card's own.
+  /** Whether a pointer event is on the Details card or the Index, and so not on the stage itself. */
+  const overText = (event: PointerEvent) =>
+    event.target instanceof Element && event.target.closest('[data-card], [data-index]') !== null;
+
+  // A press on the stage, from where it began. Presses on the Details card and on the Index are
+  // their own.
   // One that began with a Case held turns that Case instead of moving the Cascade: for it, where
   // the press was last seen and how far it has moved in all.
   let press:
@@ -207,7 +224,7 @@ async function mount(section: HTMLElement) {
     | undefined;
   stage.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
-    if (event.target instanceof Element && event.target.closest('[data-card]')) return;
+    if (overText(event)) return;
     // A press outside the unfolded Details card only folds it: it is no press on the stage.
     if (unfolded()) {
       setFolded(true);
@@ -266,11 +283,10 @@ async function mount(section: HTMLElement) {
     } else if (clicked === active) scene.pickUp();
     else if (clicked !== null) choose(clicked);
   });
-  // Over the Active Case the cursor is a hand, unless the details card is in the way.
+  // Over the Active Case the cursor is a hand, unless the Details card or the Index is in the way.
   stage.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse') return;
-    const onCard = event.target instanceof Element && event.target.closest('[data-card]');
-    stage.style.cursor = !onCard && scene.caseAt(event.clientX, event.clientY) === active ? 'pointer' : '';
+    stage.style.cursor = !overText(event) && scene.caseAt(event.clientX, event.clientY) === active ? 'pointer' : '';
   });
   // The browser takes a touch over once it turns into a vertical scroll.
   window.addEventListener('pointercancel', (event) => {

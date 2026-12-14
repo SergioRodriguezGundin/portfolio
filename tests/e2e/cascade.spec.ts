@@ -33,7 +33,6 @@ async function scrollToJourney(page: Page, screens = 0) {
 
 async function expectActive(page: Page, index: number) {
   await expect(activeEntry(page).getByRole('heading')).toHaveText(names[index]);
-  await expect(journeyOf(page).getByText(`0${index + 1} / 06`)).toBeVisible();
 }
 
 /** Makes a Case the Active Case with the right arrow key, from the first one. */
@@ -213,8 +212,8 @@ test.describe('with 3D available and no reduced-motion preference', () => {
 
   test('a click on a Case further back makes it the Active Case, without scrolling the page', async ({ page, isMobile }) => {
     // A point where a Case behind the first one shows with the first Case active, as fractions
-    // of the viewport, and which Case it is. Read off the scene's framing on each screen size.
-    const behind = isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 };
+    // of the viewport, and which Case it is. On a wide screen it is under the Index, clear of it. Read off the scene's framing on each screen size.
+    const behind = isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.7, index: 1 };
     const { width, height } = page.viewportSize()!;
     // The scene draws only what it has been seen to show.
     await page.waitForTimeout(500);

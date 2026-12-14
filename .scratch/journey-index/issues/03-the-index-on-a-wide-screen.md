@@ -8,13 +8,13 @@ The Index is in palette colours and the design system's type. Every entry can be
 
 **Status:** ready-for-agent
 
-- [ ] The Index lists the six project titles in order, most recent first
-- [ ] The Active Case's entry is marked as current, and is the only one filled
-- [ ] A click on an entry makes its Case the Active Case and moves the mark
-- [ ] Changing the Active Case on the Cascade or with the arrow keys moves the mark too
-- [ ] The Active Case's entry shows its period and Role line
-- [ ] Hovering another entry shows that entry's period and Role line and leaves the Active Case as it was
-- [ ] Each entry can be focused and pressed with the keyboard
-- [ ] The counter is at the head of the Index and no longer in the Details card
-- [ ] The flat list has no Index
-- [ ] The Index does not answer before the Passage into Journey has ended
+- [x] The Index lists the six project titles in order, most recent first
+- [x] The Active Case's entry is marked as current, and is the only one filled
+- [x] A click on an entry makes its Case the Active Case and moves the mark
+- [x] Changing the Active Case on the Cascade or with the arrow keys moves the mark too
+- [x] The Active Case's entry shows its period and Role line
+- [x] Hovering another entry shows that entry's period and Role line and leaves the Active Case as it was
+- [x] Each entry can be focused and pressed with the keyboard
+- [x] The counter is at the head of the Index and no longer in the Details card
+- [x] The flat list has no Index
+- [x] The Index does not answer before the Passage into Journey has ended

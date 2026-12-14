@@ -67,9 +67,8 @@ test.beforeEach(async ({ page }) => {
 test.describe('on a narrow screen', () => {
   test.skip(({ isMobile }) => !isMobile, 'on a wide screen the Details card does not fold');
 
-  test('it arrives folded: a strip at the bottom with the counter, the name and the Case\x27s button', async ({ page }) => {
+  test('it arrives folded: a strip at the bottom with the name and the Case\x27s button', async ({ page }) => {
     await expectFolded(page);
-    await expect(journeyOf(page).getByText('01 / 06')).toBeVisible();
     await expect(activeEntry(page).getByRole('heading')).toBeVisible();
     await expect(caseButton(page)).toBeVisible();
     await expect(caseButton(page)).toHaveAccessibleName('Pick up');
