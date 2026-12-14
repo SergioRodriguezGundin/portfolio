@@ -4,6 +4,15 @@ import { CASCADE_PIXEL_SHARE } from './scene-pixels';
 // Most recent first. The literals are the spec's, not read from the content.
 const names = ['Fanship', 'Celonis', 'Dixper', 'La Liga Fantasy', 'Bankinter', 'Dreamfit'];
 const LAST = names.length - 1;
+// Each project's Role line, in the same order. The literals are the spec's too.
+const roleLines = [
+  'Lead Software Engineer at Dixper, on its e-sports fan platform.',
+  'Software Engineer on the process mining platform.',
+  'Software Engineer and Squad Lead on live streaming interactions.',
+  'Frontend Developer at Secture, on the fantasy football app.',
+  "Frontend Developer at Sopra Steria, on the bank's web products.",
+  'Frontend Developer at Webtools, on a survey and insights tool.',
+];
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
 /** The entry the section marks as the Active Case's. */
@@ -48,6 +57,12 @@ test.describe('with 3D available and no reduced-motion preference', () => {
   test('on arrival the first project is the Active Case', async ({ page }) => {
     await scrollToStep(page, 0);
     await expectActive(page, 0);
+  });
+
+  test('the Details card does not show the Role line', async ({ page }) => {
+    await scrollToStep(page, 0);
+    await expectActive(page, 0);
+    await expect(activeEntry(page).getByText(roleLines[0], { exact: true })).toBeHidden();
   });
 
   test('the scene is drawn with every pixel of its stage, though it was built while the stage was still small in the Passage', async ({ page }) => {
@@ -296,7 +311,7 @@ test('a link to #journey lands on the section with the first project the Active 
   }).toPass();
 });
 
-/** Journey as the list from ticket 01: no canvas, nothing pinned, every project and Cover on show. */
+/** Journey as the list: no canvas, nothing pinned, every project, Cover and Role line on show. */
 async function expectTheList(page: Page) {
   const journey = journeyOf(page);
   const covers = journey.getByRole('img', { name: /^Cover of/ });
@@ -309,8 +324,10 @@ async function expectTheList(page: Page) {
   await expect(journey.getByRole('button')).toHaveCount(0);
   await expect(journey.getByRole('heading')).toHaveText(names);
   for (const i of names.keys()) {
-    await expect(journey.getByRole('article').nth(i)).toHaveCSS('opacity', '1');
+    const entry = journey.getByRole('article').nth(i);
+    await expect(entry).toHaveCSS('opacity', '1');
     await expect(covers.nth(i)).toBeVisible();
+    await expect(entry.getByText(roleLines[i], { exact: true })).toBeVisible();
   }
 
   // Not pinned: the first entry scrolls away with the page.

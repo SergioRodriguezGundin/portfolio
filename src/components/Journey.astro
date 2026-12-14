@@ -69,6 +69,8 @@ const projects = (await getCollection('projects'))
                     <dt class='sr-only'>Period</dt>
                     <dd>{project.period}</dd>
                   </dl>
+                  {/* The Details card leaves the Role line out. */}
+                  <p class='journey__role-line body-bold'>{project.roleLine}</p>
                   <p data-wipe style='--i: 3'>{project.description}</p>
                   {/* The same words as the Disc stickers on this Case's Disc, as text for every visitor. */}
                   <ul class='journey__ideas' aria-label='Key ideas' data-key-ideas data-wipe style='--i: 4'>
@@ -254,7 +256,8 @@ const projects = (await getCollection('projects'))
     opacity: 1;
     pointer-events: auto;
   }
-  .journey[data-cascade] .journey__cover { display: none; }
+  .journey[data-cascade] .journey__cover,
+  .journey[data-cascade] .journey__role-line { display: none; }
   .journey[data-cascade] .journey__entry h2 { font-size: 51px; }
   .journey[data-cascade] .journey__meta { color: var(--ultramarine); }
 

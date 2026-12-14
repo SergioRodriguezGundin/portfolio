@@ -1,5 +1,11 @@
 import { defineCollection, z } from 'astro:content';
 
+/** Whether a text has from `min` to `max` words. */
+const hasWords = (min: number, max: number) => (text: string) => {
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return words >= min && words <= max;
+};
+
 // The one source for Journey: one entry per project, each carrying the role it was built in.
 const projectsCollection = defineCollection({
   type: 'data',
@@ -10,6 +16,11 @@ const projectsCollection = defineCollection({
     employer: z.string(),
     role: z.string(),
     period: z.string(),
+    // The Role line: what he was in the project and for whom.
+    roleLine: z
+      .string()
+      .trim()
+      .refine(hasWords(1, 10), 'A Role line has one to ten words.'),
     logo: z.string(),
     // Third-party brand colours: they appear only on the print of this project's Case.
     brandColours: z.array(z.string()).min(1),
@@ -19,10 +30,7 @@ const projectsCollection = defineCollection({
     tagline: z
       .string()
       .trim()
-      .refine((tagline) => {
-        const words = tagline.split(/\s+/).filter(Boolean).length;
-        return words >= 3 && words <= 6;
-      }, 'A Tagline has three to six words.'),
+      .refine(hasWords(3, 6), 'A Tagline has three to six words.'),
     // The Screenshots on the Back cover; without them the Back cover closes up.
     screenshots: z.array(z.string()).max(2).optional(),
     description: z.string(),
@@ -34,10 +42,7 @@ const projectsCollection = defineCollection({
           .string()
           .trim()
           .max(24)
-          .refine((idea) => {
-            const words = idea.split(/\s+/).filter(Boolean).length;
-            return words >= 1 && words <= 4;
-          }, 'A Disc sticker carries one to four words.'),
+          .refine(hasWords(1, 4), 'A Disc sticker carries one to four words.'),
       )
       .min(1)
       .max(3),
