@@ -65,9 +65,10 @@ async function mount(section: HTMLElement) {
   const entries = [...section.querySelectorAll<HTMLElement>('article')];
   const button = section.querySelector<HTMLButtonElement>('[data-action]');
   const card = section.querySelector<HTMLElement>('[data-card]');
+  const backdropName = section.querySelector<HTMLElement>('[data-backdrop-name]');
   // The Index's entries, one per Case, in the Cases' order.
   const indexEntries = [...section.querySelectorAll<HTMLButtonElement>('[data-index] button')];
-  if (!stage || !counter || !button || !card || entries.length < 2) return;
+  if (!stage || !counter || !button || !card || !backdropName || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
   const narrow = matchMedia(MOBILE_QUERY);
@@ -134,11 +135,13 @@ async function mount(section: HTMLElement) {
   new ResizeObserver(keepCardClear).observe(stage);
   keepCardClear();
 
+  // Each project's name, as its entry of the Details card says it: the Backdrop name is the Active Case's.
+  const names = entries.map((entry) => entry.querySelector('h2')?.textContent ?? '');
   const last = entries.length - 1;
   const pad = (n: number) => String(n).padStart(2, '0');
   let active = -1;
 
-  /** Makes a Case the Active Case: the Cascade brings it to the front, and the Details card, the Index and its counter follow. */
+  /** Makes a Case the Active Case: the Cascade brings it to the front, and the Details card, the Index, its counter and the Backdrop name follow. */
   function choose(index: number) {
     if (index === active) return;
     active = index;
@@ -151,6 +154,7 @@ async function mount(section: HTMLElement) {
       });
     }
     counter!.textContent = `${pad(index + 1)} / ${pad(entries.length)}`;
+    backdropName!.textContent = names[index];
   }
 
   /** Moves `delta` Cases from the Active Case. False at either end, where there is no such Case. */
@@ -291,7 +295,12 @@ async function mount(section: HTMLElement) {
 
   // The scroll is the Approach: the scene is told how far through it the page is. It is never
   // locked: with the Case open it goes on, and the Case closes. The Active Case stays as it is.
-  const approach = () => scene.approach(approached());
+  // The Backdrop name goes up with the page by the same share (`--approached`).
+  const approach = () => {
+    const through = approached();
+    scene.approach(through);
+    stage.style.setProperty('--approached', String(through));
+  };
   window.addEventListener('scroll', () => {
     scene.close();
     approach();

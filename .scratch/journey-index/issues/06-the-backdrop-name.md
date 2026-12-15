@@ -8,10 +8,17 @@ It is decoration: the project's name is already read in the Index and the Detail
 
 **Status:** ready-for-agent
 
-- [ ] On the first screen the Backdrop name reads the Active Case's project title
-- [ ] Changing the Active Case changes it
-- [ ] It is in ultramarine, with the same opacity across the whole word
-- [ ] It is hidden from assistive technology
-- [ ] On the second screen it is out of view
-- [ ] The Active Case is drawn over it, never under it
-- [ ] The flat list has no Backdrop name
+- [x] On the first screen the Backdrop name reads the Active Case's project title
+- [x] Changing the Active Case changes it
+- [x] It is in ultramarine, with the same opacity across the whole word
+- [x] It is hidden from assistive technology
+- [x] On the second screen it is out of view
+- [x] The Active Case is drawn over it, never under it
+- [x] The flat list has no Backdrop name
+
+## Comments
+
+- It is text on the page, behind the scene's picture, so the Active Case and every other Case are drawn over it; the Index and the Details card are over it too.
+- At full strength: ultramarine with no transparency. A lighter strength is one value to change.
+- Starting size and place, to be tuned by eye. On a wide screen it is one line, centred on the stage, sized so the longest title fits the screen: the Active Case covers its middle, and a long title passes behind the Index. On a narrow screen the Case is nearly as wide as the screen, so the name stands lower and shows under the Case's foot, larger, with a line for each word that does not fit.
+- During the Approach it goes up by the same share of the stage as the Cascade does in the scene.

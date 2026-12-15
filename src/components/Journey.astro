@@ -24,6 +24,9 @@ const projects = (await getCollection('projects'))
 
 <section id='journey' aria-label='Journey' class='journey'>
   <div class='journey__stage' data-stage>
+    {/* The Backdrop name: the Active Case's project title, behind the scene. Only the Cascade has
+        it, and the script writes it. It is decoration: the Index and the Details card say the name. */}
+    <p class='journey__backdrop-name' aria-hidden='true' data-backdrop-name></p>
     {/* The Index: one entry per Case. Only the Cascade has it, and for now only on a wide screen.
         The script marks the Active Case's entry as current. */}
     <nav class='journey__index' aria-label='Index' data-index>
@@ -148,7 +151,8 @@ const projects = (await getCollection('projects'))
     padding: var(--space-12);
     color: var(--night);
   }
-  .journey__index { display: none; }
+  .journey__index,
+  .journey__backdrop-name { display: none; }
   .journey__action { align-self: flex-start; }
   .journey__action[hidden] { display: none; }
   .journey__list {
@@ -230,6 +234,27 @@ const projects = (await getCollection('projects'))
     display: block;
     width: 100%;
     height: 100%;
+  }
+  /* The Backdrop name: behind the scene, so the Active Case is drawn over it, and in front of the
+     Grid. One flat ultramarine. It belongs to the first screen: through the Approach it goes up
+     with the page, as the Cascade does in the scene, by as much as the script says in `--approached`.
+     Its size and place are starting values, to be tuned by eye: the longest title fits the screen. */
+  .journey[data-cascade] .journey__backdrop-name {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    display: block;
+    transform: translate(-50%, -50%);
+    translate: 0 calc(var(--approached, 0) * -100svh);
+    font-family: var(--font-display);
+    font-size: 11vw;
+    line-height: 1.02;
+    letter-spacing: -0.031em;
+    white-space: nowrap;
+    color: var(--ultramarine);
+    pointer-events: none;
+    user-select: none;
   }
   /* The Details card: on the right, beside the Held Case. The open Case lies in what is left of
      the stage beside it. Until the Case is held it is not shown, and takes no press; its text
@@ -350,6 +375,15 @@ const projects = (await getCollection('projects'))
 
   /* Below 768px, the same width at which the scene takes its mobile settings. */
   @media (max-width: 767px) {
+    /* The Case is nearly as wide as the screen, so the Backdrop name stands lower than it and
+       shows under its foot, larger, and a title of several words takes a line for each. */
+    .journey[data-cascade] .journey__backdrop-name {
+      top: 60%;
+      width: 100%;
+      font-size: 15vw;
+      text-align: center;
+      white-space: normal;
+    }
     /* The Held Case has the upper half of the screen and the card the lower one. A project with
        more to say than fits there is read by scrolling the card. */
     .journey[data-cascade] .journey__card {
