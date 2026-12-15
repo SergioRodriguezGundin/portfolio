@@ -200,9 +200,10 @@ test.describe('with 3D available and no reduced-motion preference', () => {
   });
 
   test('a click on a Case further back makes it the Active Case, without scrolling the page', async ({ page, isMobile }) => {
-    // A point where a Case behind the first one shows with the first Case active, as fractions
-    // of the viewport, and which Case it is. On a wide screen it is under the Index, clear of it. Read off the scene's framing on each screen size.
-    const behind = isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.7, index: 1 };
+    // A point to the right of the Active Case where a Case behind the first one shows with the
+    // first Case active, as fractions of the viewport, and which Case it is. Read off the scene's
+    // framing on each screen size.
+    const behind = isMobile ? { x: 0.893, y: 0.38, index: 1 } : { x: 0.827, y: 0.7, index: 1 };
     const { width, height } = page.viewportSize()!;
     // The scene draws only what it has been seen to show.
     await page.waitForTimeout(500);
@@ -216,7 +217,7 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     // Fanship's brand colour, and a point of its Cover's flat fill that no reflection falls on with
     // the first Case active, as fractions of the viewport. Read off the scene's framing on each screen size.
     const brand = [0x38, 0x5b, 0x8f];
-    const clear = isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 };
+    const clear = isMobile ? { x: 0.4, y: 0.233 } : { x: 0.6, y: 0.338 };
     const { width, height } = page.viewportSize()!;
     // The scene draws only what it has been seen to show.
     await page.waitForTimeout(500);

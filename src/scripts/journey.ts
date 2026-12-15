@@ -258,7 +258,7 @@ async function mount(section: HTMLElement) {
       if (turns.travel > DRAG_DISTANCE || scene.state === 'cascade') return;
     } else {
       if (Math.abs(dx) > DRAG_DISTANCE) {
-        // The Cascade runs off to the left, so pulling it right-to-left brings the next Case.
+        // The Cases behind stand to the right: pulling the Cascade right-to-left brings the next.
         if (Math.abs(dx) > Math.abs(dy) && onFirstScreen()) move(dx < 0 ? 1 : -1);
         return;
       }

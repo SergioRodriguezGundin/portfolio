@@ -126,7 +126,7 @@ test('moving a slider changes its value, and reset returns the set to the values
 
 test('moving a slider changes the Cascade at once', async ({ page, isMobile }) => {
   // A point where a Case behind the first one shows, as in the Cascade's own click test.
-  const behind = isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.7, index: 1 };
+  const behind = isMobile ? { x: 0.893, y: 0.38, index: 1 } : { x: 0.827, y: 0.7, index: 1 };
   const { width, height } = page.viewportSize()!;
   const heading = journeyOf(page).locator('article[aria-current="true"]').getByRole('heading');
   // The panel opens with the stage at the top of the screen, so the point is where the Cascade's
@@ -134,8 +134,8 @@ test('moving a slider changes the Cascade at once', async ({ page, isMobile }) =
   await openPanel(page);
   await expect(heading).toHaveText('Fanship');
 
-  // With the Cascade running off to the right, no Case is left under that point: a click there moves nothing.
-  await slider(page, 'right').fill('2');
+  // With the Cascade running off to the left, no Case is under that point: a click there moves nothing.
+  await slider(page, 'right').fill('-2');
   await toggleOf(page).click();
   await page.waitForTimeout(500);
   await page.mouse.click(width * behind.x, height * behind.y);

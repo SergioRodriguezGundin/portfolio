@@ -1,11 +1,11 @@
 // Cascade scene: everything 3D in Journey. It is given a stage element, the Case model, each
 // Case's composed print and the scene settings, draws the Cases at a progress through the
 // Cascade, and tells which Case is under a point. The ambient motion is its own too: the Cascade
-// tilts toward the cursor and the Cases float. It also brings the front Case out of the Cascade
-// as far through the Approach as it is told, to be the Held Case, while the rest of the Cascade
-// goes up and away; it turns the Held Case, and opens and closes it. It knows nothing about
-// scrolling or content, and of the details card only that the Held Case's pose is chosen to stand
-// clear of it, and that the open Case lies in the part of the stage it is told is free.
+// tilts toward the cursor and the front Case floats. It also brings the front Case out of the
+// Cascade as far through the Approach as it is told, to be the Held Case, while the rest of the
+// Cascade goes up and away; it turns the Held Case, and opens and closes it. It knows nothing
+// about scrolling or content, and of the details card only that the Held Case's pose is chosen to
+// stand clear of it, and that the open Case lies in the part of the stage it is told is free.
 
 import * as THREE from 'three';
 import type { CaseMaterial, CaseModel } from './case-model';
@@ -98,9 +98,8 @@ const TILT_CATCH_UP = 4;
 // them.
 const SHEEN_CATCH_UP = 4;
 const SHEEN_COLOUR_SHIFT = 0.5;
-// The float: radians per second, and how far each Case is out of step with the one before.
+// The float: radians per second.
 const FLOAT_SPEED = 0.9;
-const FLOAT_OFFSET = 1.3;
 // The Case's clear plastic: polystyrene, 1.2 mm thick, in scene units.
 const GLASS_IOR = 1.58;
 const GLASS_THICKNESS = 0.012;
@@ -110,10 +109,10 @@ const GLASS_STUDIO_BRIGHTNESS = 2.5;
 const STUDIO_DARK = '#0b0c0d';
 // The strips of light the Glass reflects over a Cover: where each is across the picture of the
 // glass's studio, how wide, and how bright against white. The Active Case's Cover reflects
-// 0.53 to 0.60 of the way across at rest in the Cascade, and the cursor's tilt moves that by
-// 0.035 either way: the first two strips stand just outside it, one on each side. The Held
+// 0.90 to 0.97 of the way across at rest in the Cascade, and the cursor's tilt moves that by
+// 0.035 either way: the last two strips stand just outside it, one on each side. The Held
 // Case's reflects 0.72 to 0.80 at rest, and turned it sweeps past all three.
-const STRIPS = [0.515, 0.625, 0.86];
+const STRIPS = [0.64, 0.875, 0.985];
 const STRIP_WIDTH = 0.01;
 const STRIP_LIGHT = 0.4;
 // Whether the Cascade is smooth with physical glass is judged on the device, while the Cascade
@@ -202,7 +201,7 @@ function glassStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
     for (const at of STRIPS) {
       ctx.save();
       ctx.translate(at * width, height / 2);
-      ctx.rotate(0.15);
+      ctx.rotate(-0.15);
       ctx.fillRect(-wide / 2, -height / 2, wide, height);
       ctx.restore();
     }
@@ -768,7 +767,9 @@ export function createCascadeScene(
       group.visible = behind > PASSED_AT || i === lifted;
       if (behind >= 0) group.position.set(behind * right, behind * rise, -behind * depth);
       else group.position.set(-behind * exit, 0, -behind * EXIT_TOWARDS_CAMERA);
-      group.position.y += Math.sin(time * FLOAT_SPEED + i * FLOAT_OFFSET) * float;
+      // Only the front Case floats. One on its way to the front or away from it floats by as
+      // much as it is there, so the float neither starts nor stops with a jump.
+      group.position.y += Math.sin(time * FLOAT_SPEED) * float * Math.max(0, 1 - Math.abs(behind));
       group.rotation.set(0, rad(yaw), rad(roll));
       group.scale.setScalar(size);
     });

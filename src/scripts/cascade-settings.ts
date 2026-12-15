@@ -54,9 +54,9 @@ export const MOBILE_QUERY = '(max-width: 767px)';
 
 export const cascadeSettings: CascadeSettings = {
   desktop: {
-    camera: { posX: 0.45, posY: 0.1, dolly: 3.25, fov: 50 },
-    case: { yaw: 37, roll: 1, size: 1.3 },
-    cascade: { right: -0.86, rise: 0.06, depth: 0.6 },
+    camera: { posX: -0.45, posY: 0.1, dolly: 3.25, fov: 50 },
+    case: { yaw: -37, roll: -1, size: 1.3 },
+    cascade: { right: 0.86, rise: 0.06, depth: 0.6 },
     parallax: { pushX: 6.9, pushY: 4, float: 0.01 },
     // A little to the left, clear of the Details card. Open, a little to the right: the lid slants
     // towards the camera and is drawn larger than the tray, so with the hinge in the middle of
@@ -66,9 +66,9 @@ export const cascadeSettings: CascadeSettings = {
     sheen: { travel: 30, strength: 0.62 },
   },
   mobile: {
-    camera: { posX: -0.25, posY: -0.55, dolly: 3.9, fov: 56 },
-    case: { yaw: 26, roll: 4, size: 1.28 },
-    cascade: { right: -0.38, rise: 0.3, depth: 1.08 },
+    camera: { posX: 0.25, posY: -0.55, dolly: 3.9, fov: 56 },
+    case: { yaw: -26, roll: -4, size: 1.28 },
+    cascade: { right: 0.38, rise: 0.3, depth: 1.08 },
     parallax: { pushX: 2, pushY: 2, float: 0.01 },
     // In the upper half, clear of the Details card, which has the lower one.
     held: { x: 0, y: 0.91, z: 0.9, heldSize: 0.76, openSize: 0.76, openFill: 0.82, openShift: 0, tiltLimit: 35, openTime: 2.3, closeTime: 1.95 },
