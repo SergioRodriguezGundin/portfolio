@@ -57,16 +57,17 @@ export const MOBILE_QUERY = '(max-width: 767px)';
 
 export const cascadeSettings: CascadeSettings = {
   desktop: {
-    camera: { posX: -0.45, posY: 0.1, dolly: 3.25, fov: 50 },
-    case: { yaw: -37, roll: -1, size: 1.3 },
-    cascade: { right: 0.86, rise: 0.06, depth: 0.6 },
-    parallax: { pushX: 6.9, pushY: 4, float: 0.01 },
-    // In the middle of the free part, between the Index and the Details card. Open, a little to the right: the lid slants
-    // towards the camera and is drawn larger than the tray, so with the hinge in the middle of
-    // the free part the Case would be seen left of the middle.
-    held: { x: 0, y: 0, z: 0.9, heldSize: 0.92, openSize: 0.92, openFill: 0.82, openShift: 0.09, tiltLimit: 35, openTime: 2.3, closeTime: 1.95, reliefTime: 0.8 },
-    approach: { from: 0, to: 0.9 },
-    sheen: { travel: 30, strength: 0.62 },
+    camera: { posX: 0.7, posY: 0, dolly: 3.55, fov: 51 },
+    case: { yaw: -21, roll: -1, size: 1.3 },
+    cascade: { right: 0.86, rise: 0.06, depth: 1 },
+    parallax: { pushX: 12.5, pushY: 4, float: 0.01 },
+    // Closed, a little left of the middle of the free part, between the Index and the Details
+    // card, and a little above the middle of the pane. Open, its hinge is a little right of the
+    // middle of the free part: the lid slants towards the camera and is drawn larger than the
+    // tray, so with the hinge in the middle the Case would be seen left of it.
+    held: { x: -0.11, y: 0.07, z: 0.9, heldSize: 0.9, openSize: 0.92, openFill: 0.79, openShift: 0.09, tiltLimit: 35, openTime: 2.3, closeTime: 1.95, reliefTime: 0.8 },
+    approach: { from: 0.01, to: 0.9 },
+    sheen: { travel: 2, strength: 0.62 },
   },
   mobile: {
     camera: { posX: 0.25, posY: -0.55, dolly: 3.9, fov: 56 },
