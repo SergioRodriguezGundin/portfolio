@@ -30,7 +30,7 @@ const projects = (await getCollection('projects'))
     <div class='journey__backdrop'>
       <p class='journey__backdrop-name' aria-hidden='true' data-backdrop-name></p>
       {/* On a narrow screen the Index's entries do not unfold: the Active Case's period and Role
-          line are shown under the Backdrop name instead. The script marks the Active Case's. */}
+          line are shown under the Backdrop name instead. The script marks the Active Case's (`data-active`). */}
       <div class='journey__caption' data-caption>
         {
           projects.map((project) => (
@@ -319,8 +319,8 @@ const projects = (await getCollection('projects'))
     opacity: 0;
     pointer-events: none;
   }
-  .journey[data-cascade] .journey__entry[aria-current] { opacity: 1; }
-  .journey[data-cascade][data-held] .journey__entry[aria-current] { pointer-events: auto; }
+  .journey[data-cascade] .journey__entry[data-active] { opacity: 1; }
+  .journey[data-cascade][data-held] .journey__entry[data-active] { pointer-events: auto; }
   .journey[data-cascade] .journey__cover,
   .journey[data-cascade] .journey__role-line { display: none; }
   .journey[data-cascade] .journey__entry h2 { font-size: 51px; }
@@ -371,14 +371,15 @@ const projects = (await getCollection('projects'))
     -webkit-text-stroke: 0;
   }
   /* The period and the Role line open under the title of the Active Case's entry, and of any
-     other while the pointer is over it. Folded, they are not there for assistive technology either. */
+     other while the pointer is over it or the keyboard's focus is on it. Folded, they are not
+     there for assistive technology either. */
   .journey__index-more {
     display: grid;
     grid-template-rows: 0fr;
     visibility: hidden;
     transition: grid-template-rows var(--sp-dur) var(--sp-ease), visibility 0s var(--sp-dur);
   }
-  .journey__index-entry:is([aria-current], :hover) .journey__index-more {
+  .journey__index-entry:is([aria-current], :hover, :focus-visible) .journey__index-more {
     grid-template-rows: 1fr;
     visibility: visible;
     transition-delay: 0s;
@@ -426,7 +427,7 @@ const projects = (await getCollection('projects'))
       text-align: center;
     }
     .journey__caption > p { display: none; }
-    .journey__caption > p[aria-current] {
+    .journey__caption > p[data-active] {
       display: flex;
       flex-direction: column;
     }
@@ -456,7 +457,8 @@ const projects = (await getCollection('projects'))
     .journey__index-title { white-space: nowrap; }
     .journey__index-more { display: none; }
     /* The Held Case has the upper half of the screen and the card the lower one. A project with
-       more to say than fits there is read by scrolling the card. */
+       more to say than fits there is read by scrolling the card, and a swipe that reaches the
+       card's end stops there: it does not go on to scroll the page, which would close the Case. */
     .journey[data-cascade] .journey__card {
       inset: auto var(--space-4) var(--space-4) var(--space-4);
       transform: none;
@@ -465,12 +467,13 @@ const projects = (await getCollection('projects'))
       max-height: calc(50svh - var(--space-4));
       padding: var(--space-4);
       overflow-y: auto;
+      overscroll-behavior: contain;
     }
     .journey[data-cascade] .journey__text { gap: var(--space-2); }
     .journey[data-cascade] .journey__entry h2 { font-size: 28px; }
     /* The card is as tall as the Active Case's entry alone: a short project's card is not kept
        tall for a longer one, nor does it scroll for one. */
-    .journey[data-cascade] .journey__entry:not([aria-current]) {
+    .journey[data-cascade] .journey__entry:not([data-active]) {
       position: absolute;
       inset: 0 0 auto 0;
       max-height: 100%;

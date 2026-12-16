@@ -16,7 +16,7 @@ const roleLines = [
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
 /** The entry the section marks as the Active Case's. */
-const activeEntry = (page: Page) => journeyOf(page).locator('article[aria-current="true"]');
+const activeEntry = (page: Page) => journeyOf(page).locator('article[data-active]');
 /** The 3D scene's canvas; the flat Covers are canvases too, but they are images to assistive technology. */
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
 

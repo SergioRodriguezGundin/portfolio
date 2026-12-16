@@ -128,7 +128,7 @@ test('moving a slider changes the Cascade at once', async ({ page, isMobile }) =
   // A point where a Case behind the first one shows, as in the Cascade's own click test.
   const behind = isMobile ? { x: 0.893, y: 0.38, index: 1 } : { x: 0.827, y: 0.7, index: 1 };
   const { width, height } = page.viewportSize()!;
-  const heading = journeyOf(page).locator('article[aria-current="true"]').getByRole('heading');
+  const heading = journeyOf(page).locator('article[data-active]').getByRole('heading');
   // The panel opens with the stage at the top of the screen, so the point is where the Cascade's
   // test read it.
   await openPanel(page);

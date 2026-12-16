@@ -11,7 +11,7 @@ const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
 const indexOf = (page: Page) => journeyOf(page).getByRole('navigation', { name: 'Index' });
 const entry = (page: Page, i: number) => indexOf(page).getByRole('button').nth(i);
 const detailsCard = (page: Page) => journeyOf(page).locator('[data-card]');
-const activeEntry = (page: Page) => detailsCard(page).locator('article[aria-current="true"]');
+const activeEntry = (page: Page) => detailsCard(page).locator('article[data-active]');
 const button = (page: Page) => detailsCard(page).getByRole('button');
 /** The 3D scene's canvas, which says where the Active Case is: in the Cascade, held or open. */
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
@@ -98,6 +98,16 @@ test('the left and right arrow keys relieve the Held Case, and do nothing at the
   await expectActive(page, names.length - 1);
   await expectCase(page, 'held');
   await expectOnSecondScreen(page);
+});
+
+test('once Journey has left the screen the arrow keys relieve nothing', async ({ page }) => {
+  // On to About: the Case is held still, and has gone up with the page.
+  await scrollToJourney(page, 2);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(300);
+  await scrollToJourney(page, 1);
+  await expectCase(page, 'held');
+  await expectActive(page, 0);
 });
 
 test('a relief with the Case open leaves the new Case closed, and the button reads "Open"', async ({ page, isMobile }) => {

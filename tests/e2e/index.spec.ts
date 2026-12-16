@@ -21,7 +21,7 @@ const detailsCard = (page: Page) => journeyOf(page).locator('[data-card]');
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
 const backdropName = (page: Page) => journeyOf(page).locator('[data-backdrop-name]');
 /** The period and Role line shown under the Backdrop name on a narrow screen: the Active Case's, and no other. */
-const caption = (page: Page) => journeyOf(page).locator('[data-caption] > [aria-current="true"]');
+const caption = (page: Page) => journeyOf(page).locator('[data-caption] > [data-active]');
 
 /** Waits for Journey to upgrade to the Cascade. The scene's code is fetched late, so allow it time. */
 const upgraded = (page: Page) => expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
@@ -38,7 +38,9 @@ async function scrollToJourney(page: Page, screens = 0) {
 async function expectActive(page: Page, i: number) {
   await expect(currentEntry(page)).toHaveCount(1);
   await expect(entry(page, i)).toHaveAttribute('aria-current', 'true');
-  await expect(detailsCard(page).locator('article[aria-current="true"]').getByRole('heading')).toHaveText(projects[i].name);
+  // Only the Index says which is current: the Details card and the caption are not lists to choose from.
+  await expect(journeyOf(page).locator('[aria-current]')).toHaveCount(1);
+  await expect(detailsCard(page).locator('article[data-active]').getByRole('heading')).toHaveText(projects[i].name);
   await expect(indexOf(page).getByText(`journey · 0${i + 1} / 06`)).toBeVisible();
 }
 
@@ -122,6 +124,18 @@ test.describe('on a wide screen', () => {
     await page.mouse.move(page.viewportSize()!.width * 0.5, 10);
     await expectFolded(page, 4);
     await expectActive(page, 0);
+  });
+
+  test('focusing another entry with the keyboard shows its period and Role line, until the focus moves on', async ({ page }) => {
+    await entry(page, 0).focus();
+    await page.keyboard.press('Tab');
+    await expect(entry(page, 1)).toBeFocused();
+    await expectUnfolded(page, 1);
+    await expectActive(page, 0);
+
+    await page.keyboard.press('Tab');
+    await expectUnfolded(page, 2);
+    await expectFolded(page, 1);
   });
 
   test('each entry can be focused and pressed with the keyboard', async ({ page }) => {

@@ -101,7 +101,7 @@ test.describe('with no reduced-motion preference', () => {
 
     await expect(scene).toHaveAttribute('data-case', 'cascade');
     expect(await page.evaluate(() => scrollY)).toBe(before);
-    await expect(journeyOf(page).locator('article[aria-current="true"]').getByRole('heading')).toHaveText('Fanship');
+    await expect(journeyOf(page).locator('article[data-active]').getByRole('heading')).toHaveText('Fanship');
   });
 
   test('half-way through the Passage a click on the Connect ring is a click on its link', async ({ page }) => {
@@ -126,7 +126,7 @@ test.describe('with no reduced-motion preference', () => {
 test('a link to #journey lands on Journey fully arrived, with the first Case active', async ({ page }) => {
   await page.goto('/#journey');
   await expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
-  await expect(journeyOf(page).locator('article[aria-current="true"]').getByRole('heading')).toHaveText('Fanship');
+  await expect(journeyOf(page).locator('article[data-active]').getByRole('heading')).toHaveText('Fanship');
   await expect(async () => {
     expect(Math.abs((await journeyOf(page).boundingBox())!.y)).toBeLessThanOrEqual(1);
     expect(await presence(sceneCanvas(page))).toBe(1);

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './opened';
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
-const activeEntry = (page: Page) => journeyOf(page).locator('article[aria-current="true"]');
+const activeEntry = (page: Page) => journeyOf(page).locator('article[data-active]');
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
 const detailsCard = (page: Page) => journeyOf(page).locator('[data-card]');
 /** The button that opens the Held Case and closes it, whatever it says. */
@@ -79,11 +79,11 @@ test('it wipes in, in order, each time the Case arrives', async ({ page, isMobil
     const log: string[] = [];
     (window as unknown as { wipes: string[] }).wipes = log;
     const parts = {
-      title: 'article[aria-current] h2',
-      meta: 'article[aria-current] dl',
-      description: 'article[aria-current] p[data-wipe]',
-      ideas: 'article[aria-current] [aria-label="Key ideas"]',
-      stack: 'article[aria-current] [aria-label="Stack"]',
+      title: 'article[data-active] h2',
+      meta: 'article[data-active] dl',
+      description: 'article[data-active] p[data-wipe]',
+      ideas: 'article[data-active] [aria-label="Key ideas"]',
+      stack: 'article[data-active] [aria-label="Stack"]',
       button: '[data-action]',
     };
     document.addEventListener('animationstart', (event) => {
@@ -150,6 +150,19 @@ test.describe('on a narrow screen', () => {
     const card = (await detailsCard(page).boundingBox())!;
     const button = (await caseButton(page).boundingBox())!;
     expect(button.y + button.height).toBeLessThanOrEqual(card.y + card.height);
+  });
+
+  test('scrolling a long project\x27s card past its end does not scroll the page, which would close an open Case', async ({ page }) => {
+    const before = await page.evaluate(() => window.scrollY);
+    const card = (await detailsCard(page).boundingBox())!;
+    await page.mouse.move(card.x + card.width / 2, card.y + card.height / 2);
+    // The first turn of the wheel takes the card to its end; the ones after find it there.
+    for (let i = 0; i < 4; i++) {
+      await page.mouse.wheel(0, 600);
+      await page.waitForTimeout(400);
+    }
+    expect(await detailsCard(page).evaluate((card) => card.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
   });
 
   test('a short project\x27s card does not scroll', async ({ page }) => {

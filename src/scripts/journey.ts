@@ -156,11 +156,14 @@ async function mount(section: HTMLElement) {
     // The Case that is out of the Cascade is always the Active Case: the scene swaps it, and
     // relieves a Held Case.
     scene.show(index);
-    for (const list of [entries, indexEntries, captions]) {
-      list.forEach((entry, i) => {
-        if (i === index) entry.setAttribute('aria-current', 'true');
-        else entry.removeAttribute('aria-current');
-      });
+    // Only the Index says which is current: it is the list the visitor chooses from. The Details
+    // card's entry and the caption are marked for the styles alone.
+    indexEntries.forEach((entry, i) => {
+      if (i === index) entry.setAttribute('aria-current', 'true');
+      else entry.removeAttribute('aria-current');
+    });
+    for (const list of [entries, captions]) {
+      list.forEach((entry, i) => entry.toggleAttribute('data-active', i === index));
     }
     counter!.textContent = `${pad(index + 1)} / ${pad(entries.length)}`;
     backdropName!.textContent = names[index];
@@ -214,8 +217,13 @@ async function mount(section: HTMLElement) {
    * there does the visitor choose the Active Case on the Cascade.
    */
   const onFirstScreen = () => Math.abs(scrolledInto()) < approachLength() / 2;
-  /** Whether a Case is held, open or closed: another project then relieves it. */
-  const holding = () => scene.state !== 'cascade';
+  /**
+   * Whether a Case is held, open or closed, with more than half of the stage still on screen:
+   * another project then relieves it. Past the second screen the Case is held still, and leaves
+   * with the page.
+   */
+  const holding = () =>
+    scene.state !== 'cascade' && scrolledInto() - approachLength() < stage.offsetHeight / 2;
 
   window.addEventListener('keydown', (event) => {
     // Esc closes the open Case, and leaves it held.

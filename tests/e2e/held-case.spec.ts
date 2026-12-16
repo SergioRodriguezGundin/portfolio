@@ -4,7 +4,7 @@ import { expect, test, type Page } from './opened';
 const names = ['Fanship', 'Celonis', 'Dixper', 'La Liga Fantasy', 'Bankinter', 'Dreamfit'];
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
-const activeEntry = (page: Page) => journeyOf(page).locator('article[aria-current="true"]');
+const activeEntry = (page: Page) => journeyOf(page).locator('article[data-active]');
 /** The 3D scene's canvas, which says where the Active Case is: in the Cascade, held or open. */
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
 const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
