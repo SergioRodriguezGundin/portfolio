@@ -64,9 +64,9 @@ export const cascadeSettings: CascadeSettings = {
     // In the middle of the free part, between the Index and the Details card. Open, a little to the right: the lid slants
     // towards the camera and is drawn larger than the tray, so with the hinge in the middle of
     // the free part the Case would be seen left of the middle.
-    held: { x: 0, y: -0.3, z: 0.9, heldSize: 0.92, openSize: 0.92, openFill: 0.82, openShift: 0.09, tiltLimit: 35, openTime: 2.3, closeTime: 1.95, reliefTime: 0.8 },
+    held: { x: -0.11, y: 0.07, z: 0.9, heldSize: 0.9, openSize: 0.92, openFill: 0.79, openShift: 0.09, tiltLimit: 35, openTime: 2.3, closeTime: 1.95, reliefTime: 0.8 },
     approach: { from: 0.01, to: 0.9 },
-    sheen: { travel: 30, strength: 0.62 },
+    sheen: { travel: 2, strength: 0.62 },
   },
   mobile: {
     camera: { posX: 0.25, posY: -0.55, dolly: 3.9, fov: 56 },
