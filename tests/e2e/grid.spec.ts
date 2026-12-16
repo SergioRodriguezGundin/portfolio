@@ -125,6 +125,43 @@ test('the Pointer halo wakes the squares under the pointer', async ({ page, hasT
   await expect.poll(() => awakeIn(page, box)).toBeGreaterThan(0);
 });
 
+test('the Pointer halo keeps out of the Index, a Quiet zone, and grows back away from it', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Screens without a pointer have no Pointer halo.');
+  await page.goto('/');
+  await expect(grid(page)).toHaveAttribute('data-grid', 'ready');
+  const journey = page.getByRole('region', { name: 'Journey' });
+  await expect(journey.locator('canvas[aria-hidden="true"]')).toBeAttached({ timeout: 20_000 });
+  await page.evaluate(() => {
+    const top = document.querySelector('#journey')!.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top, behavior: 'instant' });
+  });
+  const index = journey.getByRole('navigation', { name: 'Index' });
+  await expect(index).toBeVisible();
+  const zone = (await index.boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+
+  // The head of the Index is above the Ribbon silhouette, so only the halo could wake its squares.
+  const head = { x: zone.x, y: zone.y, width: zone.width, height: 96 };
+  const { top } = silhouetteAt((zone.x + zone.width) / width, width, height);
+  expect(head.y + head.height).toBeLessThan(top - CELL);
+
+  // From outside, right up to the Index's edge, and then inside it.
+  const y = head.y + 48;
+  await page.mouse.move(zone.x + zone.width + 200, y);
+  await page.mouse.move(zone.x + zone.width + 4, y, { steps: 10 });
+  await page.waitForTimeout(700);
+  expect(await awakeIn(page, head)).toBe(0);
+  await page.mouse.move(zone.x + zone.width / 2, y, { steps: 10 });
+  await page.waitForTimeout(700);
+  expect(await awakeIn(page, head)).toBe(0);
+
+  // A full halo's radius away it is itself again, and still not in the Index.
+  const away = { x: zone.x + zone.width + 160, y };
+  await page.mouse.move(away.x, away.y, { steps: 10 });
+  await expect.poll(() => awakeIn(page, { x: away.x - 24, y: away.y - 24, width: 48, height: 48 })).toBeGreaterThan(0);
+  expect(await awakeIn(page, head)).toBe(0);
+});
+
 test('with reduced motion the Grid is part of Intro, still, and scrolls away with it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
