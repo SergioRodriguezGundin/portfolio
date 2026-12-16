@@ -25,8 +25,8 @@ const upgraded = (page: Page) =>
   expect(journeyOf(page).locator('canvas[aria-hidden="true"]')).toBeAttached({ timeout: 20_000 });
 
 /**
- * Scrolls Journey's stage to the top of the screen. Until the page has passed the Passage into
- * Journey, Intro is drawn over the stage and takes its clicks, the panel's included.
+ * Scrolls Journey's pane to the top of the screen. Until the page has passed the Passage into
+ * Journey, Intro is drawn over the pane and takes its clicks, the panel's included.
  */
 const toJourney = (page: Page) => page.evaluate(() => document.querySelector('#journey')!.scrollIntoView());
 
@@ -129,7 +129,7 @@ test('moving a slider changes the Cascade at once', async ({ page, isMobile }) =
   const behind = isMobile ? { x: 0.893, y: 0.38, index: 1 } : { x: 0.827, y: 0.7, index: 1 };
   const { width, height } = page.viewportSize()!;
   const heading = journeyOf(page).locator('article[data-active]').getByRole('heading');
-  // The panel opens with the stage at the top of the screen, so the point is where the Cascade's
+  // The panel opens with the pane at the top of the screen, so the point is where the Cascade's
   // test read it.
   await openPanel(page);
   await expect(heading).toHaveText('Fanship');
@@ -331,7 +331,7 @@ test.describe('with a Case held', () => {
       const smaller = await restingBox(page, before);
       expect(smaller.right - smaller.left).toBeLessThan((before.right - before.left) * 0.9);
 
-      // No wider than its share of the stage, however large it is asked to be.
+      // No wider than its share of the pane, however large it is asked to be.
       await slider(page, 'openFill').fill('0.4');
       await slider(page, 'openSize').fill('2');
       const filling = await restingBox(page, smaller);

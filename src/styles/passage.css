@@ -51,15 +51,15 @@ html[data-passage] #intro {
   z-index: 1;
 }
 
-/* Journey's stage is pinned from the start of the Passage, not only once the section has come up:
+/* Journey's pane is pinned from the start of the Passage, not only once the section has come up:
    it starts one Passage above its section, under Intro, and the browser holds it at the top of the
    screen from there on. So nothing has to hold it in place as the page scrolls. The section itself
-   stays where it is, and so does a link to it. `flow-root` keeps the stage's margin its own. The
+   stays where it is, and so does a link to it. `flow-root` keeps the pane's margin its own. The
    flat list is long and is read as it scrolls, so it comes up as it always has. */
 html[data-passage] #journey[data-cascade] {
   display: flow-root;
 }
-html[data-passage] #journey[data-cascade] [data-stage] {
+html[data-passage] #journey[data-cascade] [data-pane] {
   margin-top: calc(-1 * var(--passage-length));
 }
 
@@ -79,13 +79,13 @@ html[data-passage] #intro [data-layer='far'] {
   --to: var(--passage-far-to);
   --grow: var(--passage-far-grow);
 }
-html[data-passage] #journey [data-stage] {
+html[data-passage] #journey [data-pane] {
   --from: var(--passage-journey-from);
   --to: var(--passage-journey-to);
 }
 
 /* Each Intro layer grows as it goes, faster towards the end, and fades. Journey fades in as it
-   comes, and the Cascade's stage grows from the back towards its own size.
+   comes, and the Cascade's pane grows from the back towards its own size.
 
    Where the browser can, the page's scroll position drives all of it by itself, as animations on
    the scroll's own timeline: every frame shows exactly where the scroll is, however busy the
@@ -107,16 +107,16 @@ html[data-passage] #journey [data-stage] {
   html[data-passage] #intro [data-layer] {
     animation: passage-grow var(--passage-squared) both, passage-leave linear both;
   }
-  html[data-passage] #journey [data-stage] {
+  html[data-passage] #journey [data-pane] {
     animation: passage-appear var(--passage-squared) both;
   }
-  html[data-passage] #journey[data-cascade] [data-stage] {
+  html[data-passage] #journey[data-cascade] [data-pane] {
     animation: passage-appear var(--passage-squared) both, passage-approach linear both;
   }
   /* After each `animation`, and as specific, or it would reset them. */
   html[data-passage] #intro [data-layer],
-  html[data-passage] #journey [data-stage],
-  html[data-passage] #journey[data-cascade] [data-stage] {
+  html[data-passage] #journey [data-pane],
+  html[data-passage] #journey[data-cascade] [data-pane] {
     animation-timeline: scroll(root block);
     animation-range: calc(var(--from) * var(--passage-length)) calc(var(--to) * var(--passage-length));
   }
@@ -127,20 +127,20 @@ html[data-passage] #journey [data-stage] {
    `--t` is each part's own progress, from 0 to 1 over its stretch. */
 @supports not (animation-timeline: scroll()) {
   html[data-passage] #intro [data-layer],
-  html[data-passage] #journey [data-stage] {
+  html[data-passage] #journey [data-pane] {
     --t: clamp(0, (var(--passage-intro, 0) - var(--from)) / (var(--to) - var(--from)), 1);
   }
   html[data-passage] #intro [data-layer] {
     scale: calc(1 + (var(--grow) - 1) * var(--t) * var(--t));
     opacity: calc(1 - var(--t));
   }
-  html[data-passage] #journey [data-stage] {
+  html[data-passage] #journey [data-pane] {
     opacity: calc(var(--t) * var(--t));
   }
-  html[data-passage] #journey[data-cascade] [data-stage] {
+  html[data-passage] #journey[data-cascade] [data-pane] {
     scale: calc(var(--passage-journey-scale) + (1 - var(--passage-journey-scale)) * var(--t));
   }
-  html[data-passage='journey'] #journey [data-stage] {
+  html[data-passage='journey'] #journey [data-pane] {
     scale: none;
     opacity: 1;
   }

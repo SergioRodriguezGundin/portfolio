@@ -52,8 +52,8 @@ function asCode(viewport: Viewport, set: SceneSettings): string {
   return [`  ${viewport}: {`, ...groups, '  },'].join('\n');
 }
 
-/** Mounts the panel on the Cascade's stage. `settings` is edited in place. */
-export function mountSettingsPanel(stage: HTMLElement, settings: CascadeSettings): void {
+/** Mounts the panel on the Cascade's pane. `settings` is edited in place. */
+export function mountSettingsPanel(pane: HTMLElement, settings: CascadeSettings): void {
   // The values in the code, for the reset.
   const coded = structuredClone(settings);
   const mobile = matchMedia(MOBILE_QUERY);
@@ -151,5 +151,5 @@ export function mountSettingsPanel(stage: HTMLElement, settings: CascadeSettings
   setOpen(!mobile.matches);
   sync();
   panel.append(toggle, body);
-  stage.append(panel);
+  pane.append(panel);
 }

@@ -8,7 +8,9 @@
 
 import { settle } from './loading';
 import { silhouetteAt } from './ribbon-silhouette';
+import { pitchScale } from './scale';
 
+// Sizes in design pixels: the canvas is drawn at the scale, so on a large screen each is larger.
 const CELL = 8; // the design system's pixel pitch
 const REST = 2; // a square away from the Ribbon and the pointer
 const MAX = 6; // the largest square: 2px of paper always shows between neighbours
@@ -117,15 +119,18 @@ function mount(canvas: HTMLCanvasElement) {
 
   // Every square at rest, drawn once for the screen's size and copied under each frame.
   const rest = document.createElement('canvas');
+  // The canvas's size in design pixels, and how many pixels of the page one of them is.
   let width = 0;
   let height = 0;
   let cols = 0;
   let rows = 0;
+  let scale = 1;
 
   const resize = () => {
-    const dpr = window.devicePixelRatio || 1;
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
+    scale = pitchScale();
+    const dpr = (window.devicePixelRatio || 1) * scale;
+    width = canvas.clientWidth / scale;
+    height = canvas.clientHeight / scale;
     cols = Math.ceil(width / CELL);
     rows = Math.ceil(height / CELL);
     for (const layer of [canvas, rest]) {
@@ -228,8 +233,8 @@ function mount(canvas: HTMLCanvasElement) {
   window.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
     const box = canvas.getBoundingClientRect();
-    halo.targetX = event.clientX - box.left;
-    halo.targetY = event.clientY - box.top;
+    halo.targetX = (event.clientX - box.left) / scale;
+    halo.targetY = (event.clientY - box.top) / scale;
     if (!halo.present && halo.strength <= 0) {
       halo.x = halo.targetX;
       halo.y = halo.targetY;

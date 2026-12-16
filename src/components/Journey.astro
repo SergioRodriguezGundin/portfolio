@@ -24,7 +24,7 @@ const projects = (await getCollection('projects'))
 ---
 
 <section id='journey' aria-label='Journey' class='journey'>
-  <div class='journey__stage' data-stage>
+  <div class='journey__pane' data-pane>
     {/* The Backdrop name: the Active Case's project title, behind the scene. Only the Cascade has
         it, and the script writes it. It is decoration: the Index and the Details card say the name. */}
     <div class='journey__backdrop'>
@@ -177,7 +177,7 @@ const projects = (await getCollection('projects'))
     display: flex;
     flex-direction: column;
     gap: var(--space-12);
-    max-width: 960px;
+    max-width: calc(960 * var(--u));
     margin: 0 auto;
   }
   .journey__entry {
@@ -230,7 +230,7 @@ const projects = (await getCollection('projects'))
     .journey__cover { max-width: 280px; }
   }
 
-  /* Journey as the Cascade. The section is two screens long, whatever the number of Cases: the stage is
+  /* Journey as the Cascade. The section is two screens long, whatever the number of Cases: the pane is
      sticky, so it stays on screen while the page scrolls from the first to the second, which is the
      Approach, and leaves with the page after that. It is sticky for the Passage too, which holds it
      at the top of the screen while the section comes up (`passage.css`). */
@@ -238,7 +238,7 @@ const projects = (await getCollection('projects'))
     height: 200svh;
     padding: 0;
   }
-  .journey[data-cascade] .journey__stage {
+  .journey[data-cascade] .journey__pane {
     position: sticky;
     top: 0;
     height: 100svh;
@@ -246,7 +246,7 @@ const projects = (await getCollection('projects'))
     /* A vertical swipe scrolls the page; a sideways one is left to the Cascade. */
     touch-action: pan-y pinch-zoom;
   }
-  .journey__stage > :global(canvas[aria-hidden]) {
+  .journey__pane > :global(canvas[aria-hidden]) {
     position: absolute;
     inset: 0;
     display: block;
@@ -266,7 +266,7 @@ const projects = (await getCollection('projects'))
     transform: translate(-50%, -50%);
     translate: 0 calc(var(--approached, 0) * -100svh);
     font-family: var(--font-display);
-    font-size: 11vw;
+    font-size: calc(0.11 * var(--stage-width));
     line-height: 1.02;
     letter-spacing: -0.031em;
     white-space: nowrap;
@@ -275,12 +275,12 @@ const projects = (await getCollection('projects'))
     user-select: none;
   }
   /* The Details card: on the right, beside the Held Case. The open Case lies in what is left of
-     the stage beside it. Until the Case is held it is not shown, and takes no press; its text
+     the pane beside it. Until the Case is held it is not shown, and takes no press; its text
      stays in the accessibility tree all the while. */
   .journey[data-cascade] .journey__card {
-    --card-width: min(24rem, 34vw);
+    --card-width: min(calc(384 * var(--u)), calc(0.34 * var(--stage-width)));
     position: absolute;
-    right: var(--space-12);
+    right: calc(var(--stage-gutter) + var(--space-12));
     top: 50%;
     transform: translateY(-50%);
     display: flex;
@@ -323,20 +323,20 @@ const projects = (await getCollection('projects'))
   .journey[data-cascade][data-held] .journey__entry[data-active] { pointer-events: auto; }
   .journey[data-cascade] .journey__cover,
   .journey[data-cascade] .journey__role-line { display: none; }
-  .journey[data-cascade] .journey__entry h2 { font-size: 51px; }
+  .journey[data-cascade] .journey__entry h2 { font-size: calc(51 * var(--u)); }
   .journey[data-cascade] .journey__meta { color: var(--ultramarine); }
 
-  /* The Index: a column at the left of the stage, over the scene. It hangs from its top, so an
+  /* The Index: a column at the left of the pane, over the scene. It hangs from its top, so an
      entry that unfolds under the pointer stays under it and moves only the entries below. */
   @media (min-width: 768px) {
     .journey[data-cascade] .journey__index {
       position: absolute;
-      left: var(--space-12);
+      left: calc(var(--stage-gutter) + var(--space-12));
       top: max(var(--space-12), 15svh);
       display: flex;
       flex-direction: column;
       gap: var(--space-6);
-      width: min(18rem, 24vw);
+      width: min(calc(288 * var(--u)), calc(0.24 * var(--stage-width)));
       color: var(--night);
     }
   }
@@ -357,14 +357,14 @@ const projects = (await getCollection('projects'))
     cursor: pointer;
   }
   .journey__index-entry:focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: 4px;
+    outline: calc(2 * var(--u)) solid var(--link);
+    outline-offset: calc(4 * var(--u));
   }
   /* In outline, but for the Active Case's entry, which is filled. */
   .journey__index-title {
     display: block;
     -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 1px currentColor;
+    -webkit-text-stroke: calc(1 * var(--u)) currentColor;
   }
   .journey__index-entry[aria-current] .journey__index-title {
     -webkit-text-fill-color: currentColor;
@@ -431,7 +431,7 @@ const projects = (await getCollection('projects'))
       display: flex;
       flex-direction: column;
     }
-    /* The Index: a row across the top of the stage, over the scene, with the titles side by side.
+    /* The Index: a row across the top of the pane, over the scene, with the titles side by side.
        It slides sideways, and the script keeps the Active Case's entry in view. No entry unfolds:
        there is no hover. */
     .journey[data-cascade] .journey__index {

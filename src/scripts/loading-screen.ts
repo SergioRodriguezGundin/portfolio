@@ -7,6 +7,7 @@
 // leaves at a cut.
 
 import { settle, shareSettled } from './loading';
+import { pitchScale } from './scale';
 
 const MIN = 1200; // the least the screen stays up, in ms
 const CAP = 6000; // after this the page opens with whatever has arrived
@@ -17,6 +18,7 @@ const EASING = 0.22; // seconds the percentage trails the arrivals by
 /** The keys that scroll a page. */
 const SCROLL_KEYS = new Set([' ', 'PageDown', 'PageUp', 'End', 'Home', 'ArrowDown', 'ArrowUp']);
 
+// In design pixels, as the Grid's are: the canvas is drawn at the scale.
 const CELL = 8; // the Grid's pitch, and its squares at rest and at their largest
 const REST = 2;
 const MAX = 6;
@@ -91,12 +93,14 @@ function mount(screen: HTMLElement, canvas: HTMLCanvasElement, percentage: HTMLE
   let height = 0;
   let cols = 0;
   let rows = 0;
+  let scale = 1;
 
   function resize() {
     if (!ctx) return;
-    const dpr = window.devicePixelRatio || 1;
-    width = screen.clientWidth;
-    height = screen.clientHeight;
+    scale = pitchScale();
+    const dpr = (window.devicePixelRatio || 1) * scale;
+    width = screen.clientWidth / scale;
+    height = screen.clientHeight / scale;
     cols = Math.ceil(width / CELL);
     rows = Math.ceil(height / CELL);
     for (const layer of [canvas, rest]) {
@@ -164,9 +168,11 @@ function mount(screen: HTMLElement, canvas: HTMLCanvasElement, percentage: HTMLE
     }
 
     // The percentage rides the stream's head, and stays on the screen at either end.
-    const left = Math.max(margin * CELL, head * CELL - percentage.offsetWidth);
-    const top = (middle - half) * CELL - percentage.offsetHeight - 12;
-    percentage.style.transform = `translate(${left}px, ${top}px)`;
+    // Worked out in design pixels, as the stream is, and placed in the page's.
+    const percentageWidth = percentage.offsetWidth / scale;
+    const left = Math.max(margin * CELL, head * CELL - percentageWidth);
+    const top = (middle - half) * CELL - percentage.offsetHeight / scale - 12;
+    percentage.style.transform = `translate(${left * scale}px, ${top * scale}px)`;
 
     if (leaving <= 0) return;
     const front = easeOut(leaving) * 1.2 - 0.1;
@@ -179,7 +185,7 @@ function mount(screen: HTMLElement, canvas: HTMLCanvasElement, percentage: HTMLE
         }
       }
     }
-    const cut = clamp((front * width - left) / Math.max(1, percentage.offsetWidth));
+    const cut = clamp((front * width - left) / Math.max(1, percentageWidth));
     percentage.style.clipPath = `inset(0 0 0 ${cut * 100}%)`;
   }
 

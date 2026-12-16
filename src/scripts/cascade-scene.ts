@@ -1,4 +1,4 @@
-// Cascade scene: everything 3D in Journey. It is given a stage element, the Case model, each
+// Cascade scene: everything 3D in Journey. It is given a pane element, the Case model, each
 // Case's composed print and the scene settings, draws the Cases at a progress through the
 // Cascade, and tells which Case is under a point. The ambient motion is its own too: the Cascade
 // tilts toward the cursor and the front Case floats. It also brings the front Case out of the
@@ -6,7 +6,7 @@
 // Cascade goes up and away; it turns the Held Case, opens and closes it, and relieves it with
 // another. It knows nothing
 // about scrolling or content, and of the details card only that the Held Case's pose is chosen to
-// stand clear of it, and that the open Case lies in the part of the stage it is told is free.
+// stand clear of it, and that the open Case lies in the part of the pane it is told is free.
 
 import * as THREE from 'three';
 import type { CaseMaterial, CaseModel } from './case-model';
@@ -37,8 +37,8 @@ export interface CascadeScene {
   caseAt(clientX: number, clientY: number): number | null;
   /**
    * Has the scene this far through the Approach: 0 is the Cascade, 1 the front Case held and the
-   * rest of the Cascade a whole stage higher, out of sight. In between, the Cascade is that share
-   * of the stage's height on its way up, and the front Case alone travels from its place in it to
+   * rest of the Cascade a whole pane higher, out of sight. In between, the Cascade is that share
+   * of the pane's height on its way up, and the front Case alone travels from its place in it to
    * the held pose, over the stretch of the Approach the settings give it. It is drawn exactly
    * where it is told, with no catching up. The canvas's `data-case` says `held` once the Case has
    * arrived, and `cascade` again as soon as it sets off back; an open Case closes on its way.
@@ -66,13 +66,13 @@ export interface CascadeScene {
   /**
    * Where the front Case is: in the Cascade (or on its way out of it or back), or at the end of
    * the Approach as the Held Case, which is closed (`held`), `opening`, `open` or `closing`. Only
-   * a closed one turns. An open one is closed at once when the stage leaves the screen or the
+   * a closed one turns. An open one is closed at once when the pane leaves the screen or the
    * window crosses the mobile width.
    */
   readonly state: 'cascade' | 'held' | 'opening' | 'open' | 'closing';
   /**
-   * Has the Held Case stand clear of these shares of the stage's width, one counted from the
-   * stage's left edge and one from its right: 0 for none of it, and the two together a share
+   * Has the Held Case stand clear of these shares of the pane's width, one counted from the
+   * pane's left edge and one from its right: 0 for none of it, and the two together a share
    * short of all of it at most. What is left between them is the free part. Closed, the Held Case
    * stands at the middle of it, smaller if it would not fit; open, it lies in the middle of it, as wide as
    * it is let fill of it.
@@ -133,7 +133,7 @@ const WORTH_FALLING_BACK = 0.8;
 // How far a drag turns the Held Case, in radians per pixel. How far it can tilt is a scene
 // setting, as are its poses and its times.
 const TURN_PER_PIXEL = 0.008;
-// The closed Held Case takes no more than this share of the width of the stage's free part, so
+// The closed Held Case takes no more than this share of the width of the pane's free part, so
 // it stands clear of what is on either side of it.
 const HELD_FILL = 0.9;
 // The opening: how far the lid turns about the hinge.
@@ -353,7 +353,7 @@ const SHEEN = /* glsl */ `
 
 /** Throws if the browser cannot draw 3D. */
 export function createCascadeScene(
-  stage: HTMLElement,
+  pane: HTMLElement,
   model: CaseModel,
   prints: CasePrint[],
   settings: CascadeSettings,
@@ -373,7 +373,7 @@ export function createCascadeScene(
 
   const scene = new THREE.Scene();
   // The page's paper, wholly clear: what the scene is cleared to.
-  const pagePaper = new THREE.Color(getComputedStyle(stage).getPropertyValue('--surface').trim());
+  const pagePaper = new THREE.Color(getComputedStyle(pane).getPropertyValue('--surface').trim());
   renderer.setClearColor(pagePaper, 0);
   scene.environment = studioEnvironment(renderer);
   const key = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -575,15 +575,15 @@ export function createCascadeScene(
   let target = 0;
   // Unset until the first `show`, which is drawn as it is rather than animated to.
   let progress: number | undefined;
-  // Nothing is drawn while the stage is off screen.
+  // Nothing is drawn while the pane is off screen.
   let visible = false;
-  // Seconds of motion drawn so far: the float stands still while the stage is off screen.
+  // Seconds of motion drawn so far: the float stands still while the pane is off screen.
   let time = 0;
-  // Where the cursor is over the stage, from -1 to 1 each way and 0 at the centre, where it
+  // Where the cursor is over the pane, from -1 to 1 each way and 0 at the centre, where it
   // also counts as being once it leaves. The tilt follows it.
   const cursor = new THREE.Vector2();
   const tilt = new THREE.Vector2();
-  // The Sheen follows the cursor too, anywhere over the stage, but only while the Case is open:
+  // The Sheen follows the cursor too, anywhere over the pane, but only while the Case is open:
   // as if the visitor tilted the Disc in the hand. At any other time it is at rest.
   const sheenTilt = new THREE.Vector2();
   const AT_REST = new THREE.Vector2();
@@ -602,12 +602,12 @@ export function createCascadeScene(
   // Whether the Held Case is to be open, and how far open it is: 0 closed, 1 open.
   let wantOpen = false;
   let openness = 0;
-  // The shares of the stage's width, from its left edge and from its right, that the Held Case stands clear of.
+  // The shares of the pane's width, from its left edge and from its right, that the Held Case stands clear of.
   const kept = { left: 0, right: 0 };
   // Whether it was asked to close during the opening.
   let closeAfterOpening = false;
   // The relief under way: the Case that is leaving, how it was left turned, where it set off
-  // from, in stage widths to the right of the held pose, and how far through the relief is.
+  // from, in pane widths to the right of the held pose, and how far through the relief is.
   let relief: { leaving: number; yaw: number; tilt: number; from: number; through: number } | undefined;
   canvas.dataset.case = 'cascade';
   /** Has the Case that is out of the Cascade turned this way, as far as its tilt goes, and says so in `data-turn`. */
@@ -637,7 +637,7 @@ export function createCascadeScene(
       for (const tray of plainTrays[index]) tray.visible = false;
     }
   }
-  /** How far to the right of the held pose the arriving Case is, in stage widths: none but during a relief. */
+  /** How far to the right of the held pose the arriving Case is, in pane widths: none but during a relief. */
   const arriving = () => (relief ? 1 - THREE.MathUtils.smootherstep(relief.through, 0, 1) : 0);
   /** Ends the relief at once: the Case that was leaving is in the Cascade again. */
   function endRelief() {
@@ -655,7 +655,7 @@ export function createCascadeScene(
     const { yaw, tilt: heldTilt } = turned;
     endRelief();
     takeOut(front);
-    // It is drawn with the Held Case, over the stage, until it has left.
+    // It is drawn with the Held Case, over the pane, until it has left.
     cases[leaving].traverse((part) => part.layers.set(HELD_LAYER));
     relief = { leaving, yaw, tilt: heldTilt, from, through: 0 };
   }
@@ -824,15 +824,15 @@ export function createCascadeScene(
       if (Math.abs(turned.tilt) > rad(held.tiltLimit)) setTurn(turned.yaw, turned.tilt);
       const out = THREE.MathUtils.smootherstep(lift, 0, 1);
       // The held pose itself goes from closed to open: the lid turns about the hinge while the
-      // Case makes one full turn, moves until its hinge is at the centre of the stage's free
+      // Case makes one full turn, moves until its hinge is at the centre of the pane's free
       // part, or as far from it as the settings shift it, and shrinks as much as its spread
       // needs to fit its share of that part's width. The open lid slants towards the camera, so
       // it is drawn larger than its share of the spread.
       const eased = THREE.MathUtils.smootherstep(openness, 0, 1);
       lids[lifted].rotation.y = -LID_OPEN * eased;
-      const stageWidth = 2 * (camera.position.z - held.z) * Math.tan(rad(camera.fov / 2)) * camera.aspect;
-      const freeWidth = stageWidth * (1 - kept.left - kept.right);
-      const freeCentre = ((kept.left - kept.right) * stageWidth) / 2;
+      const paneWidth = 2 * (camera.position.z - held.z) * Math.tan(rad(camera.fov / 2)) * camera.aspect;
+      const freeWidth = paneWidth * (1 - kept.left - kept.right);
+      const freeCentre = ((kept.left - kept.right) * paneWidth) / 2;
       // Closed and facing the front, it fits the free part.
       const closedSize = Math.min(held.heldSize, (HELD_FILL * freeWidth) / closedWidth);
       const openSize = Math.min(held.openSize, (held.openFill * freeWidth) / spread);
@@ -842,13 +842,13 @@ export function createCascadeScene(
       cascade.updateMatrixWorld(true);
       intoCascade.copy(cascade.matrixWorld).invert();
       if (relief) {
-        // The relieved Case goes from the held pose, as it was left turned, a whole stage to the
+        // The relieved Case goes from the held pose, as it was left turned, a whole pane to the
         // left, where none of it is on screen.
         const leaving = cases[relief.leaving];
         const gone = THREE.MathUtils.smootherstep(relief.through, 0, 1);
         const along = relief.from - gone * (1 + relief.from);
         leaving.visible = true;
-        position.set(camera.position.x + closedX + along * stageWidth, camera.position.y + held.y, held.z);
+        position.set(camera.position.x + closedX + along * paneWidth, camera.position.y + held.y, held.z);
         facing.setFromEuler(heldTurn.set(relief.tilt, relief.yaw, 0));
         pose
           .compose(position, facing, scale.setScalar(closedSize))
@@ -856,8 +856,8 @@ export function createCascadeScene(
           .decompose(leaving.position, leaving.quaternion, leaving.scale);
       }
       group.matrixWorld.decompose(position, facing, scale);
-      // In a relief the new Case arrives from a whole stage to the right.
-      position.lerp(heldPosition.set(camera.position.x + x + arriving() * stageWidth, camera.position.y + held.y, held.z), out);
+      // In a relief the new Case arrives from a whole pane to the right.
+      position.lerp(heldPosition.set(camera.position.x + x + arriving() * paneWidth, camera.position.y + held.y, held.z), out);
       // Turned about the vertical axis first, then tilted towards the camera or away from it.
       // The opening's full turn is about the Case's own vertical axis, and is made on top of
       // that: on the way back to the Cascade it is unmade as a turn, not cut short.
@@ -874,7 +874,7 @@ export function createCascadeScene(
     } else delete canvas.dataset.caseBox;
     // The Cascade goes up with the page: it is drawn through a window on the scene that is as
     // far down as the Approach has got, so it leaves by the top exactly as the page would take
-    // it. At the end of the Approach none of it is left on the stage, and it is not drawn.
+    // it. At the end of the Approach none of it is left on the pane, and it is not drawn.
     renderer.clear();
     if (approached < 1) {
       const { clientWidth: width, clientHeight: height } = canvas;
@@ -885,7 +885,7 @@ export function createCascadeScene(
       camera.clearViewOffset();
     }
     if (lifted !== undefined) {
-      // Over what is drawn already, and in front of all of it, where the stage itself has it.
+      // Over what is drawn already, and in front of all of it, where the pane itself has it.
       camera.layers.set(HELD_LAYER);
       renderer.autoClear = false;
       renderer.clearDepth();
@@ -895,7 +895,7 @@ export function createCascadeScene(
     }
   }
 
-  // Frames run only while the stage is on screen. The float never rests, so there they run on,
+  // Frames run only while the pane is on screen. The float never rests, so there they run on,
   // at the resting rate once the Cascade has caught up with its progress and the cursor.
   let frame = 0;
   let last = 0;
@@ -980,24 +980,24 @@ export function createCascadeScene(
     frame = requestAnimationFrame(tick);
   }
 
-  // Only a mouse has a cursor to tilt toward; a finger on the stage is a drag or a scroll.
+  // Only a mouse has a cursor to tilt toward; a finger on the pane is a drag or a scroll.
   function followCursor(event: PointerEvent) {
     if (event.pointerType !== 'mouse') return;
-    const box = stage.getBoundingClientRect();
+    const box = pane.getBoundingClientRect();
     cursor.set(
       ((event.clientX - box.left) / box.width) * 2 - 1,
       ((event.clientY - box.top) / box.height) * 2 - 1,
     );
   }
   const rest = () => cursor.set(0, 0);
-  stage.addEventListener('pointermove', followCursor);
-  stage.addEventListener('pointerleave', rest);
+  pane.addEventListener('pointermove', followCursor);
+  pane.addEventListener('pointerleave', rest);
 
   function resize() {
-    // The stage's own size, not the size it is seen at: the Passage shows it smaller while it
+    // The pane's own size, not the size it is seen at: the Passage shows it smaller while it
     // comes up, and it would be drawn with that few pixels for good.
-    const width = stage.clientWidth;
-    const height = stage.clientHeight;
+    const width = pane.clientWidth;
+    const height = pane.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -1010,9 +1010,9 @@ export function createCascadeScene(
     draw();
     wake();
   });
-  onScreen.observe(stage);
+  onScreen.observe(pane);
   const resized = new ResizeObserver(resize);
-  resized.observe(stage);
+  resized.observe(pane);
   // Crossing the mobile width swaps the settings in use: the Case that is out of the Cascade is
   // shut and faces the front again, and its Disc is laid anew.
   function swapSettings() {
@@ -1024,7 +1024,7 @@ export function createCascadeScene(
   }
   mobile.addEventListener('change', swapSettings);
   // Last, so a scene that failed to build leaves no canvas behind.
-  stage.prepend(canvas);
+  pane.prepend(canvas);
 
   return {
     show(next) {
@@ -1055,7 +1055,7 @@ export function createCascadeScene(
       // The Cases stand where the last frame drew them.
       const box = canvas.getBoundingClientRect();
       if (!visible || !box.width || !box.height) return null;
-      /** The nearest of these Cases under the point, once they have gone up this share of the stage's height. */
+      /** The nearest of these Cases under the point, once they have gone up this share of the pane's height. */
       const under = (groups: THREE.Group[], risen: number) => {
         const point = new THREE.Vector2(
           ((clientX - box.left) / box.width) * 2 - 1,
@@ -1064,8 +1064,8 @@ export function createCascadeScene(
         raycaster.setFromCamera(point, camera);
         return raycaster.intersectObjects(groups)[0];
       };
-      // The Case that is out of the Cascade is drawn over the rest, where the stage has it. The
-      // Cascade is as far up as the Approach has got, until none of it is left on the stage. A
+      // The Case that is out of the Cascade is drawn over the rest, where the pane has it. The
+      // Cascade is as far up as the Approach has got, until none of it is left on the pane. A
       // Case that has been passed is not there to be pressed.
       const inCascade = cases.filter((group, i) => group.visible && i !== lifted);
       const hit =
@@ -1124,8 +1124,8 @@ export function createCascadeScene(
       onScreen.disconnect();
       resized.disconnect();
       mobile.removeEventListener('change', swapSettings);
-      stage.removeEventListener('pointermove', followCursor);
-      stage.removeEventListener('pointerleave', rest);
+      pane.removeEventListener('pointermove', followCursor);
+      pane.removeEventListener('pointerleave', rest);
       for (const item of disposables) item.dispose();
       renderer.dispose();
       canvas.remove();
