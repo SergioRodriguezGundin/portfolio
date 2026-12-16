@@ -8,7 +8,8 @@
 // Active Case scrolls through it. Only once the Case is held is the Details card shown; a drag
 // then turns the Case and a click on it opens or closes it, as the card's button does without a
 // pointer. Esc, a click outside it and scrolling close an open Case, and none of them returns it
-// to the Cascade: only scrolling back does.
+// to the Cascade: only scrolling back does. Choosing another project while a Case is held, in the
+// Index or with the arrow keys, relieves the Held Case with that project's.
 
 import { cascadeSettings, discStickerSeeds, MOBILE_QUERY } from './cascade-settings';
 import { composeCover } from './cover';
@@ -66,6 +67,7 @@ async function mount(section: HTMLElement) {
   const button = section.querySelector<HTMLButtonElement>('[data-action]');
   const card = section.querySelector<HTMLElement>('[data-card]');
   const backdropName = section.querySelector<HTMLElement>('[data-backdrop-name]');
+  const indexColumn = section.querySelector<HTMLElement>('[data-index]');
   // The Index's entries, one per Case, in the Cases' order.
   const indexEntries = [...section.querySelectorAll<HTMLButtonElement>('[data-index] button')];
   if (!stage || !counter || !button || !card || !backdropName || entries.length < 2) return;
@@ -125,15 +127,19 @@ async function mount(section: HTMLElement) {
     return;
   }
 
-  // On a wide screen the open Case lies beside the Details card: the scene keeps clear of the
-  // stage from the card's left edge to the stage's right one. On a narrow screen the card has the
-  // lower half, and the whole width is the Case's.
-  function keepCardClear() {
-    const { right, width } = stage!.getBoundingClientRect();
-    scene.keepClear(narrow.matches || !width ? 0 : (right - card!.getBoundingClientRect().left) / width);
+  // On a wide screen the Held Case stands between the Index and the Details card, open or closed: the scene keeps
+  // clear of the stage from its left edge to the Index's right one, and from the card's left edge
+  // to its right one. On a narrow screen the card has the lower half, and the whole width is the
+  // Case's.
+  function keepTextClear() {
+    const { left, right, width } = stage!.getBoundingClientRect();
+    if (narrow.matches || !width) return scene.keepClear(0, 0);
+    // Where the Index is not shown it has no box, and takes no room.
+    const indexRight = indexColumn?.getClientRects().length ? indexColumn.getBoundingClientRect().right : left;
+    scene.keepClear((indexRight - left) / width, (right - card!.getBoundingClientRect().left) / width);
   }
-  new ResizeObserver(keepCardClear).observe(stage);
-  keepCardClear();
+  new ResizeObserver(keepTextClear).observe(stage);
+  keepTextClear();
 
   // Each project's name, as its entry of the Details card says it: the Backdrop name is the Active Case's.
   const names = entries.map((entry) => entry.querySelector('h2')?.textContent ?? '');
@@ -145,7 +151,8 @@ async function mount(section: HTMLElement) {
   function choose(index: number) {
     if (index === active) return;
     active = index;
-    // The Case that is out of the Cascade is always the Active Case: the scene swaps it.
+    // The Case that is out of the Cascade is always the Active Case: the scene swaps it, and
+    // relieves a Held Case.
     scene.show(index);
     for (const list of [entries, indexEntries]) {
       list.forEach((entry, i) => {
@@ -186,9 +193,11 @@ async function mount(section: HTMLElement) {
 
   /**
    * The first screen is on screen while more than half of the screen is the Cascade's. Only
-   * there does the visitor choose the Active Case on the Cascade or with the arrow keys.
+   * there does the visitor choose the Active Case on the Cascade.
    */
   const onFirstScreen = () => Math.abs(scrolledInto()) < approachLength() / 2;
+  /** Whether a Case is held, open or closed: another project then relieves it. */
+  const holding = () => scene.state !== 'cascade';
 
   window.addEventListener('keydown', (event) => {
     // Esc closes the open Case, and leaves it held.
@@ -198,7 +207,9 @@ async function mount(section: HTMLElement) {
     // In a form field or editable text the arrows move the caret.
     const focused = event.target instanceof HTMLElement ? event.target : null;
     if (focused?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if (!onFirstScreen() || !arrived()) return;
+    // On the first screen the arrows move the Cascade, and with a Case held they relieve it. On
+    // the way between the two they do nothing.
+    if (!(onFirstScreen() || holding()) || !arrived()) return;
     // A held key moves one Case. At the first and last Case the key does nothing.
     if (!event.repeat && move(delta)) event.preventDefault();
   });

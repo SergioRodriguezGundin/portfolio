@@ -137,16 +137,16 @@ test('a click on the Active Case scrolls the page to the second screen', async (
   await expectActive(page, 0);
 });
 
-test('the left and right arrow keys do not change the Active Case on the second screen', async ({ page }) => {
+test('the left and right arrow keys do not change the Active Case on its way between the two screens', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await expectActive(page, 1);
-  await scrollToJourney(page, 1);
-  await expectCase(page, 'held');
+  // Past the first screen, and short of where the Case is held: there the keys relieve it (`relief.spec.ts`).
+  await scrollToJourney(page, 0.7);
+  await expectCase(page, 'cascade');
   for (const key of ['ArrowRight', 'ArrowLeft']) {
     await page.keyboard.press(key);
     await page.waitForTimeout(300);
     await expectActive(page, 1);
-    await expectCase(page, 'held');
   }
 });
 

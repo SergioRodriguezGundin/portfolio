@@ -11,7 +11,7 @@ const groups = {
   cascade: ['right', 'rise', 'depth'],
   parallax: ['pushX', 'pushY', 'float'],
   // The Held Case: where it stands closed, how it lies open, how far it tilts, and its times.
-  held: ['x', 'y', 'z', 'heldSize', 'openSize', 'openFill', 'openShift', 'tiltLimit', 'openTime', 'closeTime'],
+  held: ['x', 'y', 'z', 'heldSize', 'openSize', 'openFill', 'openShift', 'tiltLimit', 'openTime', 'closeTime', 'reliefTime'],
   // The Approach: the stretch of it over which the Active Case travels.
   approach: ['from', 'to'],
   // The Sheen: how far it turns with the pointer, and how bright it is.

@@ -26,6 +26,7 @@ const RANGES: { [Group in keyof SceneSettings]: Record<keyof SceneSettings[Group
     // Never zero: a move takes some time.
     openTime: [0.1, 6, 0.05],
     closeTime: [0.1, 6, 0.05],
+    reliefTime: [0.1, 6, 0.05],
   },
   approach: { from: [0, 1, 0.01], to: [0, 1, 0.01] },
   sheen: { travel: [0, 180, 1], strength: [0, 1, 0.01] },

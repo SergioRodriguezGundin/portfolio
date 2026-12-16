@@ -3,7 +3,8 @@
 // Cascade, and tells which Case is under a point. The ambient motion is its own too: the Cascade
 // tilts toward the cursor and the front Case floats. It also brings the front Case out of the
 // Cascade as far through the Approach as it is told, to be the Held Case, while the rest of the
-// Cascade goes up and away; it turns the Held Case, and opens and closes it. It knows nothing
+// Cascade goes up and away; it turns the Held Case, opens and closes it, and relieves it with
+// another. It knows nothing
 // about scrolling or content, and of the details card only that the Held Case's pose is chosen to
 // stand clear of it, and that the open Case lies in the part of the stage it is told is free.
 
@@ -26,7 +27,10 @@ export interface CasePrint {
 export interface CascadeScene {
   /**
    * Brings the Cascade to `progress`: 0 puts the first Case at the front, 1 the second, and so on.
-   * With a Case out of the Cascade, the new front Case takes its place at once, closed.
+   * With a Case held, the new front Case relieves it: the Held Case closes first if it is not
+   * shut, then leaves by the left while the new one arrives from the right, held already and
+   * closed. With a Case on its way out of the Cascade or back, the new front Case takes its place
+   * at once.
    */
   show(progress: number): void;
   /** The index of the Case drawn under a point of the viewport, or null where there is none. */
@@ -67,11 +71,13 @@ export interface CascadeScene {
    */
   readonly state: 'cascade' | 'held' | 'opening' | 'open' | 'closing';
   /**
-   * Has the open Case lie clear of this share of the stage's width, counted from the stage's
-   * right edge: 0 for none of it, the most a share short of all of it. What is left is the free
-   * part, and the open Case lies in the middle of it, as wide as it is let fill of it.
+   * Has the Held Case stand clear of these shares of the stage's width, one counted from the
+   * stage's left edge and one from its right: 0 for none of it, and the two together a share
+   * short of all of it at most. What is left between them is the free part. Closed, the Held Case
+   * stands at the middle of it, smaller if it would not fit; open, it lies in the middle of it, as wide as
+   * it is let fill of it.
    */
-  keepClear(share: number): void;
+  keepClear(left: number, right: number): void;
   dispose(): void;
 }
 
@@ -127,6 +133,9 @@ const WORTH_FALLING_BACK = 0.8;
 // How far a drag turns the Held Case, in radians per pixel. How far it can tilt is a scene
 // setting, as are its poses and its times.
 const TURN_PER_PIXEL = 0.008;
+// The closed Held Case takes no more than this share of the width of the stage's free part, so
+// it stands clear of what is on either side of it.
+const HELD_FILL = 0.9;
 // The opening: how far the lid turns about the hinge.
 const LID_OPEN = THREE.MathUtils.degToRad(175);
 const FULL_TURN = 2 * Math.PI;
@@ -515,6 +524,8 @@ export function createCascadeScene(
     reach.union(part.geometry.boundingBox!);
   }
   const spread = 2 * (reach.max.x - model.hinge.x);
+  // The closed Case's width, in Case sizes.
+  const closedWidth = reach.max.x - reach.min.x;
 
   // Each Case's Disc stickers, composed the first time it becomes the Held Case and kept.
   const discStickers = new Map<number, Promise<THREE.Texture>>();
@@ -591,10 +602,13 @@ export function createCascadeScene(
   // Whether the Held Case is to be open, and how far open it is: 0 closed, 1 open.
   let wantOpen = false;
   let openness = 0;
-  // The share of the stage's width, from its right edge, that the open Case lies clear of.
-  let kept = 0;
+  // The shares of the stage's width, from its left edge and from its right, that the Held Case stands clear of.
+  const kept = { left: 0, right: 0 };
   // Whether it was asked to close during the opening.
   let closeAfterOpening = false;
+  // The relief under way: the Case that is leaving, how it was left turned, where it set off
+  // from, in stage widths to the right of the held pose, and how far through the relief is.
+  let relief: { leaving: number; yaw: number; tilt: number; from: number; through: number } | undefined;
   canvas.dataset.case = 'cascade';
   /** Has the Case that is out of the Cascade turned this way, as far as its tilt goes, and says so in `data-turn`. */
   function setTurn(yaw: number, heldTilt: number) {
@@ -623,6 +637,28 @@ export function createCascadeScene(
       for (const tray of plainTrays[index]) tray.visible = false;
     }
   }
+  /** How far to the right of the held pose the arriving Case is, in stage widths: none but during a relief. */
+  const arriving = () => (relief ? 1 - THREE.MathUtils.smootherstep(relief.through, 0, 1) : 0);
+  /** Ends the relief at once: the Case that was leaving is in the Cascade again. */
+  function endRelief() {
+    if (!relief) return;
+    cases[relief.leaving].traverse((part) => part.layers.set(0));
+    relief = undefined;
+  }
+  /**
+   * Starts the relief of the Held Case, which is shut, with the front Case. A Case that was
+   * arriving still is relieved from where it had got to.
+   */
+  function startRelief(front: number) {
+    const leaving = lifted!;
+    const from = arriving();
+    const { yaw, tilt: heldTilt } = turned;
+    endRelief();
+    takeOut(front);
+    // It is drawn with the Held Case, over the stage, until it has left.
+    cases[leaving].traverse((part) => part.layers.set(HELD_LAYER));
+    relief = { leaving, yaw, tilt: heldTilt, from, through: 0 };
+  }
   /**
    * Has the front Case as far out of the Cascade as the Approach has got, by the settings in
    * use: they can change under the scene, so this is worked out again on every frame.
@@ -636,9 +672,15 @@ export function createCascadeScene(
     holding = lift === 1;
     if (holding) canvas.dataset.case = 'held';
     else {
-      // It has set off back: it closes on its way.
+      // It has set off back: it closes on its way, and a relief is over. One that was waiting
+      // for the Case to close is not made: the front Case takes its place at once.
       wantOpen = false;
       closeAfterOpening = false;
+      endRelief();
+      if (lifted !== undefined && lifted !== front) {
+        shut();
+        takeOut(front);
+      }
       canvas.dataset.case = 'cascade';
     }
     reportState();
@@ -789,12 +831,33 @@ export function createCascadeScene(
       const eased = THREE.MathUtils.smootherstep(openness, 0, 1);
       lids[lifted].rotation.y = -LID_OPEN * eased;
       const stageWidth = 2 * (camera.position.z - held.z) * Math.tan(rad(camera.fov / 2)) * camera.aspect;
-      const openSize = Math.min(held.openSize, (held.openFill * stageWidth * (1 - kept)) / spread);
-      const size = THREE.MathUtils.lerp(held.heldSize, openSize, eased);
-      const x = THREE.MathUtils.lerp(held.x, held.openShift - (kept * stageWidth) / 2 - model.hinge.x * openSize, eased);
+      const freeWidth = stageWidth * (1 - kept.left - kept.right);
+      const freeCentre = ((kept.left - kept.right) * stageWidth) / 2;
+      // Closed and facing the front, it fits the free part.
+      const closedSize = Math.min(held.heldSize, (HELD_FILL * freeWidth) / closedWidth);
+      const openSize = Math.min(held.openSize, (held.openFill * freeWidth) / spread);
+      const size = THREE.MathUtils.lerp(closedSize, openSize, eased);
+      const closedX = freeCentre + held.x;
+      const x = THREE.MathUtils.lerp(closedX, held.openShift + freeCentre - model.hinge.x * openSize, eased);
       cascade.updateMatrixWorld(true);
+      intoCascade.copy(cascade.matrixWorld).invert();
+      if (relief) {
+        // The relieved Case goes from the held pose, as it was left turned, a whole stage to the
+        // left, where none of it is on screen.
+        const leaving = cases[relief.leaving];
+        const gone = THREE.MathUtils.smootherstep(relief.through, 0, 1);
+        const along = relief.from - gone * (1 + relief.from);
+        leaving.visible = true;
+        position.set(camera.position.x + closedX + along * stageWidth, camera.position.y + held.y, held.z);
+        facing.setFromEuler(heldTurn.set(relief.tilt, relief.yaw, 0));
+        pose
+          .compose(position, facing, scale.setScalar(closedSize))
+          .premultiply(intoCascade)
+          .decompose(leaving.position, leaving.quaternion, leaving.scale);
+      }
       group.matrixWorld.decompose(position, facing, scale);
-      position.lerp(heldPosition.set(camera.position.x + x, camera.position.y + held.y, held.z), out);
+      // In a relief the new Case arrives from a whole stage to the right.
+      position.lerp(heldPosition.set(camera.position.x + x + arriving() * stageWidth, camera.position.y + held.y, held.z), out);
       // Turned about the vertical axis first, then tilted towards the camera or away from it.
       // The opening's full turn is about the Case's own vertical axis, and is made on top of
       // that: on the way back to the Cascade it is unmade as a turn, not cut short.
@@ -805,7 +868,7 @@ export function createCascadeScene(
       // The Case stays in the Cascade's group: its pose is brought into the group's space.
       pose
         .compose(position, facing, scale)
-        .premultiply(intoCascade.copy(cascade.matrixWorld).invert())
+        .premultiply(intoCascade)
         .decompose(group.position, group.quaternion, group.scale);
       sayBox(group);
     } else delete canvas.dataset.caseBox;
@@ -853,6 +916,7 @@ export function createCascadeScene(
       tilt.equals(cursor) &&
       sheenTilt.equals(sheenTowards) &&
       openness === (wantOpen ? 1 : 0) &&
+      !relief &&
       !movedThisFrame;
     movedThisFrame = false;
     // Only frames between two drawn in motion count: at rest, frames are skipped on purpose.
@@ -878,7 +942,16 @@ export function createCascadeScene(
       openness = Math.max(0, openness - elapsed / SET_OFF_CLOSE_TIME);
       if (lift === 0 && openness === 0 && lifted !== undefined) takeOut();
     } else {
-      if (!wantOpen) openness = Math.max(0, openness - elapsed / closeTime);
+      // The Held Case is to be relieved while another Case is at the front. It closes first, as
+      // fast as one that sets off back, and the relief starts once it is shut.
+      const front = Math.round(target);
+      const toRelieve = lifted !== undefined && lifted !== front;
+      if (toRelieve && openness === 0) startRelief(front);
+      if (relief) {
+        relief.through = Math.min(1, relief.through + elapsed / current().held.reliefTime);
+        if (relief.through === 1) endRelief();
+      }
+      if (!wantOpen) openness = Math.max(0, openness - elapsed / (toRelieve ? SET_OFF_CLOSE_TIME : closeTime));
       else if (openness === 0 && Math.hypot(turned.yaw, turned.tilt) > AT_THE_FRONT) {
         // Left turned, the Case comes to the front before it opens.
         const remaining = 1 - Math.min(1, elapsed * FRONT_CATCH_UP);
@@ -943,6 +1016,7 @@ export function createCascadeScene(
   // Crossing the mobile width swaps the settings in use: the Case that is out of the Cascade is
   // shut and faces the front again, and its Disc is laid anew.
   function swapSettings() {
+    endRelief();
     shut();
     if (lifted !== undefined) takeOut(lifted);
     bringOut();
@@ -957,10 +1031,18 @@ export function createCascadeScene(
       const front = Math.round(next);
       const changed = front !== Math.round(target);
       target = next;
-      // The Case that is out of the Cascade is always the one at the front.
+      // The Case that is out of the Cascade is always the one at the front. A Held Case is
+      // relieved by it, on the next frame if it is shut and once it has closed if not; one on
+      // its way out or back is swapped for it at once.
       if (changed && lifted !== undefined) {
-        shut();
-        takeOut(front);
+        if (holding) {
+          wantOpen = false;
+          closeAfterOpening = false;
+          reportState();
+        } else {
+          shut();
+          takeOut(front);
+        }
         movedThisFrame = true;
         wake();
       }
@@ -1027,10 +1109,14 @@ export function createCascadeScene(
     get state() {
       return state();
     },
-    keepClear(share) {
-      const next = THREE.MathUtils.clamp(share, 0, 0.9);
-      if (next === kept) return;
-      kept = next;
+    keepClear(left, right) {
+      // Short of all of it: each side gives way in proportion.
+      const most = 0.9;
+      const asked = Math.max(0, left) + Math.max(0, right);
+      const fit = asked > most ? most / asked : 1;
+      const next = { left: Math.max(0, left) * fit, right: Math.max(0, right) * fit };
+      if (next.left === kept.left && next.right === kept.right) return;
+      Object.assign(kept, next);
       wake();
     },
     dispose() {

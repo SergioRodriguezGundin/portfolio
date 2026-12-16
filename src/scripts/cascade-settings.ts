@@ -9,13 +9,15 @@ export interface SceneSettings {
   cascade: { right: number; rise: number; depth: number };
   parallax: { pushX: number; pushY: number; float: number };
   /**
-   * The Held Case. Closed, it faces the camera: `x` and `y` are where it stands, sideways and
-   * upwards from the centre of the stage, `z` where along Z, larger being nearer the camera, and
-   * `heldSize` its size. Open, it is `openSize`, or smaller where the stage is narrow: its spread,
+   * The Held Case. Closed, it faces the camera: `x` and `y` are where it stands, sideways from
+   * the centre of the stage's free part and upwards from the centre of the stage, `z` where along
+   * Z, larger being nearer the camera, and `heldSize` its size, or smaller where the free part is
+   * too narrow for it. Open, it is `openSize`, or smaller where the stage is narrow: its spread,
    * lid and tray, takes no more than `openFill` of the width of the stage's free part, which is
    * what the scene is not told to keep clear. It lies with its hinge at the centre of that part,
    * moved `openShift` to the right. `tiltLimit` is how far a drag can
-   * tilt it. The times are those of opening and of closing.
+   * tilt it. The times are those of opening, of closing and of the relief, in which it leaves by
+   * the left while the next one arrives from the right.
    */
   held: {
     x: number;
@@ -28,6 +30,7 @@ export interface SceneSettings {
     tiltLimit: number;
     openTime: number;
     closeTime: number;
+    reliefTime: number;
   };
   /**
    * The Approach: the stretch of it over which the Active Case travels from its place in the
@@ -58,10 +61,10 @@ export const cascadeSettings: CascadeSettings = {
     case: { yaw: -37, roll: -1, size: 1.3 },
     cascade: { right: 0.86, rise: 0.06, depth: 0.6 },
     parallax: { pushX: 6.9, pushY: 4, float: 0.01 },
-    // A little to the left, clear of the Details card. Open, a little to the right: the lid slants
+    // In the middle of the free part, between the Index and the Details card. Open, a little to the right: the lid slants
     // towards the camera and is drawn larger than the tray, so with the hinge in the middle of
     // the free part the Case would be seen left of the middle.
-    held: { x: -0.2, y: 0, z: 0.9, heldSize: 0.92, openSize: 0.92, openFill: 0.82, openShift: 0.09, tiltLimit: 35, openTime: 2.3, closeTime: 1.95 },
+    held: { x: 0, y: 0, z: 0.9, heldSize: 0.92, openSize: 0.92, openFill: 0.82, openShift: 0.09, tiltLimit: 35, openTime: 2.3, closeTime: 1.95, reliefTime: 0.8 },
     approach: { from: 0, to: 0.9 },
     sheen: { travel: 30, strength: 0.62 },
   },
@@ -71,7 +74,7 @@ export const cascadeSettings: CascadeSettings = {
     cascade: { right: 0.38, rise: 0.3, depth: 1.08 },
     parallax: { pushX: 2, pushY: 2, float: 0.01 },
     // In the upper half, clear of the Details card, which has the lower one.
-    held: { x: 0, y: 0.91, z: 0.9, heldSize: 0.76, openSize: 0.76, openFill: 0.82, openShift: 0, tiltLimit: 35, openTime: 2.3, closeTime: 1.95 },
+    held: { x: 0, y: 0.91, z: 0.9, heldSize: 0.76, openSize: 0.76, openFill: 0.82, openShift: 0, tiltLimit: 35, openTime: 2.3, closeTime: 1.95, reliefTime: 0.8 },
     approach: { from: 0, to: 0.9 },
     sheen: { travel: 30, strength: 0.62 },
   },
