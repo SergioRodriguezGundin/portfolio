@@ -7,7 +7,7 @@
 // of the Cascade to be the Held Case, exactly as far as the page has scrolled. A click on the
 // Active Case scrolls through it. Only once the Case is held is the Details card shown; a drag
 // then turns the Case and a click on it opens or closes it, as the card's button does without a
-// pointer. Esc, a click outside it and scrolling close an open Case, and none of them returns it
+// pointer. Esc, a click outside it, on the Details card and the Index too, and scrolling close an open Case, and none of them returns it
 // to the Cascade: only scrolling back does. Choosing another project while a Case is held, in the
 // Index or with the arrow keys, relieves the Held Case with that project's.
 
@@ -253,12 +253,22 @@ async function mount(section: HTMLElement) {
     if (arrived()) BUTTON[scene.state].press(scene);
   });
 
+  // A click on the Details card or on the Index is a click outside the open Case, and closes it.
+  // The button does its own opening and closing, and a drag that selected the card's text is no click.
+  for (const text of [card, indexColumn]) {
+    text?.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('[data-action]')) return;
+      if (getSelection()?.isCollapsed === false) return;
+      scene.close();
+    });
+  }
+
   /** Whether a pointer event is on the Details card or the Index, and so not on the stage itself. */
   const overText = (event: PointerEvent) =>
     event.target instanceof Element && event.target.closest('[data-card], [data-index]') !== null;
 
   // A press on the stage, from where it began. Presses on the Details card and on the Index are
-  // their own. One that began with a Case held turns that Case instead of moving the Cascade:
+  // not the stage's: they do not turn the Case, open it or move the Cascade. One that began with a Case held turns that Case instead of moving the Cascade:
   // for it, where the press was last seen and how far it has moved in all.
   let press:
     | { id: number; x: number; y: number; turns?: { lastX: number; lastY: number; travel: number } }

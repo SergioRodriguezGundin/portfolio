@@ -110,6 +110,18 @@ test('once Journey has left the screen the arrow keys relieve nothing', async ({
   await expectActive(page, 0);
 });
 
+test('with the Case open, a click on the Active Case\x27s entry of the Index closes it and relieves nothing', async ({ page, isMobile }) => {
+  const { width, height } = page.viewportSize()!;
+  const point = onHeld(isMobile);
+  await page.mouse.click(width * point.x, height * point.y);
+  await expectCase(page, 'open');
+
+  await entry(page, 0).click();
+  await expectCase(page, 'held');
+  await expectActive(page, 0);
+  await expectOnSecondScreen(page);
+});
+
 test('a relief with the Case open leaves the new Case closed, and the button reads "Open"', async ({ page, isMobile }) => {
   const { width, height } = page.viewportSize()!;
   const point = onHeld(isMobile);

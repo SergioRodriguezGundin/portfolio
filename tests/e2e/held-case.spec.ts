@@ -193,11 +193,13 @@ test.describe('and open', () => {
     await expectCaseWholeAboveCard(page);
   });
 
-  test('a press on the Details card is its own', async ({ page, isMobile }) => {
+  test('a click on the Details card is a click outside it: it closes it and leaves it held', async ({ page, isMobile }) => {
     if (!isMobile) await expectCardOn(page, 'right');
     await clickCard(page);
-    await page.waitForTimeout(300);
-    await expectCase(page, 'open');
+    await expectCase(page, 'held');
+    await page.waitForTimeout(500);
+    await expectCase(page, 'held');
+    await expectOnSecondScreen(page);
   });
 
   test('a click on it closes it and leaves it held', async ({ page, isMobile }) => {
