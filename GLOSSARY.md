@@ -22,6 +22,10 @@ _Avoid_: project brand colour, company colour, theme colour
 A full-screen part of the page that shows one part of the portfolio (who he is, what he has done) and comes into view as the visitor scrolls.
 _Avoid_: block, panel, slide, bento
 
+**Stage**:
+The centred region of the screen, never wider than twice its height, inside which every section lays out its content. On a screen wider than that the Grid and the Ribbon still cover the whole screen, and the Cascade runs on past the Stage's edges; on any other screen the Stage is the whole screen. On a screen larger than a full-HD browser window, everything on the page, the Grid's squares included, is drawn larger in proportion, so the Stage always shows the same composition.
+_Avoid_: frame, container, safe area, letterbox, viewport
+
 **Passage**:
 The stretch of scroll between two sections, in which the one being left grows towards the visitor and fades away while the next one arrives from the back.
 _Avoid_: transition, parallax, zoom
@@ -39,7 +43,7 @@ The soft patch of larger squares, in ultramarine and tennis-ball, that follows t
 _Avoid_: cursor effect, hover effect, glow, trail
 
 **Ribbon silhouette**:
-The shape on the screen that the Ribbon never leaves, however it moves. It stretches to the proportions of each screen.
+The shape on the screen that the Ribbon never leaves, however it moves. It stretches to the proportions of each screen, not of the Stage.
 _Avoid_: mask, bounds, path
 
 **Loading screen**:
@@ -70,7 +74,7 @@ The word "Engineer" beside the portrait in Intro, on a tilted ultramarine block.
 _Avoid_: badge, tag, highlight
 
 **Connect ring**:
-The ring of text, "Feel free to contact me", that turns without stopping around an empty circle at the bottom right of the screen, over every section. A small smiling face drawn in squares stands between one repetition of the phrase and the next. A click inside it opens his LinkedIn. It wipes in once the Loading screen has left. On a narrow screen it steps aside while Journey is on screen, where the Details card takes the foot of the screen.
+The ring of text, "Feel free to contact me", that turns without stopping around an empty circle at the bottom right of the Stage, over every section. A small smiling face drawn in squares stands between one repetition of the phrase and the next. A click inside it opens his LinkedIn. It wipes in once the Loading screen has left. On a narrow screen it steps aside while Journey is on screen, where the Details card takes the foot of the screen.
 _Avoid_: CTA, floating button, contact button, badge
 
 **Connect bubble**:

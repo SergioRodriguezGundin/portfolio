@@ -3,9 +3,10 @@
 // the trail cools. The plain <img> stays underneath as the fallback and for a11y.
 
 import { settle } from './loading';
+import { scale } from './scale';
 
-const DOT = 4; // dot size in CSS px: half a step of the design system's 8px pixel pitch
-const FIELD_CELL = 8; // resolution of the heat field in CSS px; the shader reads it smoothed
+const DOT = 4; // dot size in design pixels: half a step of the design system's 8px pixel pitch
+const FIELD_CELL = 8; // resolution of the heat field in design pixels; the shader reads it smoothed
 const RADIUS = 0.1; // radius of one stamp of heat, as a share of the portrait's width
 const FALLOFF = 2; // how sharply a stamp's heat drops from its centre to its edge
 const STRENGTH = 0.5; // heat one stamp adds at its centre
@@ -123,12 +124,17 @@ async function mount(root: HTMLElement) {
     renderer.render(scene, camera);
   }
 
+  // How many pixels of the page a cell of the heat field is.
+  let fieldCell = FIELD_CELL;
+
   function resize() {
     const { width, height } = root.getBoundingClientRect();
     if (!width || !height) return;
     renderer.setSize(width, height, false);
-    cols = Math.max(1, Math.round(width / FIELD_CELL));
-    rows = Math.max(1, Math.round(height / FIELD_CELL));
+    fieldCell = FIELD_CELL * scale();
+    material.uniforms.uDot.value = DOT * scale();
+    cols = Math.max(1, Math.round(width / fieldCell));
+    rows = Math.max(1, Math.round(height / fieldCell));
     heat = new Float32Array(cols * rows);
     bytes = new Uint8Array(cols * rows);
     trail.dispose();
@@ -176,7 +182,7 @@ async function mount(root: HTMLElement) {
     const box = root.getBoundingClientRect();
     const x = ((event.clientX - box.left) / box.width) * cols;
     const y = ((event.clientY - box.top) / box.height) * rows;
-    const radius = (RADIUS * box.width) / FIELD_CELL;
+    const radius = (RADIUS * box.width) / fieldCell;
     // Stamps along the way from the last position, so a fast pointer leaves a stroke, not beads.
     const from = previous && event.timeStamp - previous.at < 100 ? previous : { x, y };
     const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / (radius / 2)));

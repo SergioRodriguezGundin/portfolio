@@ -5,8 +5,9 @@
 // It also has the Connect ring step aside on a narrow screen while Journey is on screen.
 
 import { MOBILE_QUERY } from './cascade-settings';
+import { scale } from './scale';
 
-/** How far beyond the ring's outer edge the bubble starts to appear, in px. */
+/** How far beyond the ring's outer edge the bubble starts to appear, in design pixels. */
 const REACH = 180;
 /** The bubble closes about two thirds of what separates it from where it is heading in this long, in ms. */
 const TRAIL = 110;
@@ -40,7 +41,7 @@ function mount(ring: HTMLElement, link: HTMLElement, bubble: HTMLElement) {
       return { pose: { x: 0, y: 0, scale: 1, opacity: 1 }, aligned: true };
     }
     // 0 at the edge of the reach, 1 at the ring's outer edge.
-    const near = reducedMotion.matches ? 0 : Math.max(0, 1 - beyond / REACH);
+    const near = reducedMotion.matches ? 0 : Math.max(0, 1 - beyond / (REACH * scale()));
     return {
       pose: { x, y, scale: SMALLEST + (1 - SMALLEST) * near, opacity: near },
       aligned: false,

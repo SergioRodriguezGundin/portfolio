@@ -1,6 +1,6 @@
 ---
 // The Connect ring: a tennis-ball band with "feel free to contact me" turning on it, fixed at
-// the bottom right of the screen over every section. The whole circle is one link to LinkedIn.
+// the bottom right of the Stage over every section. The whole circle is one link to LinkedIn.
 // The Connect bubble, "Let's go!", fills its hole when the pointer or the focus is in the ring.
 // The ring wipes in once the Loading screen has left. On a narrow screen it steps aside while
 // Journey is on screen, where the Details card takes the foot of the screen.
@@ -78,9 +78,9 @@ const faceSize = 5 * FACE_SQUARE;
 
 <style>
   .connect-ring {
-    --size: 136px;
+    --size: calc(136 * var(--u));
     position: fixed;
-    right: var(--space-6);
+    right: calc(var(--stage-gutter) + var(--space-6));
     bottom: var(--space-6);
     z-index: 50;
     width: var(--size);
@@ -106,13 +106,14 @@ const faceSize = 5 * FACE_SQUARE;
     height: 100%;
     border-radius: 50%;
   }
-  .connect-ring__link:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+  .connect-ring__link:focus-visible { outline: calc(2 * var(--u)) solid var(--link); outline-offset: calc(4 * var(--u)); }
 
   .connect-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
   /* The hard shadow, on the band alone: it does not turn with the text. */
   .connect-ring__band {
     fill: none;
     stroke: var(--tennis-ball);
+    /* In the units of the drawing, which the ring's size scales. */
     filter: drop-shadow(5px 5px 0 var(--night));
   }
   .connect-ring__turn {

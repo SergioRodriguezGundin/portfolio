@@ -10,10 +10,10 @@ export interface SceneSettings {
   parallax: { pushX: number; pushY: number; float: number };
   /**
    * The Held Case. Closed, it faces the camera: `x` and `y` are where it stands, sideways from
-   * the centre of the stage's free part and upwards from the centre of the stage, `z` where along
+   * the centre of the pane's free part and upwards from the centre of the pane, `z` where along
    * Z, larger being nearer the camera, and `heldSize` its size, or smaller where the free part is
-   * too narrow for it. Open, it is `openSize`, or smaller where the stage is narrow: its spread,
-   * lid and tray, takes no more than `openFill` of the width of the stage's free part, which is
+   * too narrow for it. Open, it is `openSize`, or smaller where the pane is narrow: its spread,
+   * lid and tray, takes no more than `openFill` of the width of the pane's free part, which is
    * what the scene is not told to keep clear. It lies with its hinge at the centre of that part,
    * moved `openShift` to the right. `tiltLimit` is how far a drag can
    * tilt it. The times are those of opening, of closing and of the relief, in which it leaves by

@@ -61,7 +61,7 @@ async function mount(section: HTMLElement) {
   const covered = () => settle('covers');
   void composed.then(covered, covered);
 
-  const stage = section.querySelector<HTMLElement>('[data-stage]');
+  const pane = section.querySelector<HTMLElement>('[data-pane]');
   const counter = section.querySelector<HTMLElement>('[data-counter]');
   const entries = [...section.querySelectorAll<HTMLElement>('article')];
   const button = section.querySelector<HTMLButtonElement>('[data-action]');
@@ -72,7 +72,7 @@ async function mount(section: HTMLElement) {
   const indexEntries = [...section.querySelectorAll<HTMLButtonElement>('[data-index] button')];
   // Each project's period and Role line, for under the Backdrop name on a narrow screen.
   const captions = [...section.querySelectorAll<HTMLElement>('[data-caption] > p')];
-  if (!stage || !counter || !button || !card || !backdropName || entries.length < 2) return;
+  if (!pane || !counter || !button || !card || !backdropName || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
   const narrow = matchMedia(MOBILE_QUERY);
@@ -116,9 +116,9 @@ async function mount(section: HTMLElement) {
       ),
       composed,
     ]);
-    // Upgraded first, so the scene is built on a stage that already has its size and colour.
+    // Upgraded first, so the scene is built on a pane that already has its size and colour.
     section.dataset.cascade = '';
-    scene = createCascadeScene(stage, model, prints, cascadeSettings, (state) => {
+    scene = createCascadeScene(pane, model, prints, cascadeSettings, (state) => {
       button.textContent = BUTTON[state].label;
       // The Details card and its button are there only while the Case is held (`data-held`).
       section.toggleAttribute('data-held', state !== 'cascade');
@@ -130,17 +130,17 @@ async function mount(section: HTMLElement) {
   }
 
   // On a wide screen the Held Case stands between the Index and the Details card, open or closed: the scene keeps
-  // clear of the stage from its left edge to the Index's right one, and from the card's left edge
+  // clear of the pane from its left edge to the Index's right one, and from the card's left edge
   // to its right one. On a narrow screen the card has the lower half, and the whole width is the
   // Case's.
   function keepTextClear() {
-    const { left, right, width } = stage!.getBoundingClientRect();
+    const { left, right, width } = pane!.getBoundingClientRect();
     if (narrow.matches || !width) return scene.keepClear(0, 0);
     // Where the Index is not shown it has no box, and takes no room.
     const indexRight = indexColumn?.getClientRects().length ? indexColumn.getBoundingClientRect().right : left;
     scene.keepClear((indexRight - left) / width, (right - card!.getBoundingClientRect().left) / width);
   }
-  new ResizeObserver(keepTextClear).observe(stage);
+  new ResizeObserver(keepTextClear).observe(pane);
   keepTextClear();
 
   // Each project's name, as its entry of the Details card says it: the Backdrop name is the Active Case's.
@@ -196,10 +196,10 @@ async function mount(section: HTMLElement) {
   /** How far the page has scrolled into Journey, in pixels: negative before its top reaches the top of the screen. */
   const scrolledInto = () => -section.getBoundingClientRect().top;
   /**
-   * How much scroll the Approach takes: what the stage stays on screen for, a stage's height. Not
+   * How much scroll the Approach takes: what the pane stays on screen for, a pane's height. Not
    * the window's, which on a phone grows as the browser's bars fold away.
    */
-  const approachLength = () => section.offsetHeight - stage!.offsetHeight;
+  const approachLength = () => section.offsetHeight - pane!.offsetHeight;
 
   /**
    * How far through the Approach the page has scrolled: 0 until Journey's top reaches the top of
@@ -218,12 +218,12 @@ async function mount(section: HTMLElement) {
    */
   const onFirstScreen = () => Math.abs(scrolledInto()) < approachLength() / 2;
   /**
-   * Whether a Case is held, open or closed, with more than half of the stage still on screen:
+   * Whether a Case is held, open or closed, with more than half of the pane still on screen:
    * another project then relieves it. Past the second screen the Case is held still, and leaves
    * with the page.
    */
   const holding = () =>
-    scene.state !== 'cascade' && scrolledInto() - approachLength() < stage.offsetHeight / 2;
+    scene.state !== 'cascade' && scrolledInto() - approachLength() < pane.offsetHeight / 2;
 
   window.addEventListener('keydown', (event) => {
     // Esc closes the open Case, and leaves it held.
@@ -263,17 +263,17 @@ async function mount(section: HTMLElement) {
     });
   }
 
-  /** Whether a pointer event is on the Details card or the Index, and so not on the stage itself. */
+  /** Whether a pointer event is on the Details card or the Index, and so not on the pane itself. */
   const overText = (event: PointerEvent) =>
     event.target instanceof Element && event.target.closest('[data-card], [data-index]') !== null;
 
-  // A press on the stage, from where it began. Presses on the Details card and on the Index are
-  // not the stage's: they do not turn the Case, open it or move the Cascade. One that began with a Case held turns that Case instead of moving the Cascade:
+  // A press on the pane, from where it began. Presses on the Details card and on the Index are
+  // not the pane's: they do not turn the Case, open it or move the Cascade. One that began with a Case held turns that Case instead of moving the Cascade:
   // for it, where the press was last seen and how far it has moved in all.
   let press:
     | { id: number; x: number; y: number; turns?: { lastX: number; lastY: number; travel: number } }
     | undefined;
-  stage.addEventListener('pointerdown', (event) => {
+  pane.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     if (overText(event)) return;
     // Keeps a mouse drag from selecting the card's text on its way.
@@ -331,9 +331,9 @@ async function mount(section: HTMLElement) {
     } else if (clicked !== null) choose(clicked);
   });
   // Over the Active Case the cursor is a hand, unless the Details card or the Index is in the way.
-  stage.addEventListener('pointermove', (event) => {
+  pane.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse') return;
-    stage.style.cursor = !overText(event) && scene.caseAt(event.clientX, event.clientY) === active ? 'pointer' : '';
+    pane.style.cursor = !overText(event) && scene.caseAt(event.clientX, event.clientY) === active ? 'pointer' : '';
   });
   // The browser takes a touch over once it turns into a vertical scroll.
   window.addEventListener('pointercancel', (event) => {
@@ -346,7 +346,7 @@ async function mount(section: HTMLElement) {
   const approach = () => {
     const through = approached();
     scene.approach(through);
-    stage.style.setProperty('--approached', String(through));
+    pane.style.setProperty('--approached', String(through));
   };
   window.addEventListener('scroll', () => {
     scene.close();
@@ -361,7 +361,7 @@ async function mount(section: HTMLElement) {
   // (`?settings`). The condition is false at build time, so a production build drops the panel's code.
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('settings')) {
     const { mountSettingsPanel } = await import('./cascade-settings-panel');
-    mountSettingsPanel(stage, cascadeSettings);
+    mountSettingsPanel(pane, cascadeSettings);
   }
 }
 

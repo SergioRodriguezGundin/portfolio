@@ -82,7 +82,7 @@ test.describe('with 3D available and no reduced-motion preference', () => {
     await expect(activeEntry(page).getByText(roleLines[0], { exact: true })).toBeHidden();
   });
 
-  test('the scene is drawn with every pixel of its stage, though it was built while the stage was still small in the Passage', async ({ page }) => {
+  test('the scene is drawn with every pixel of its pane, though it was built while the pane was still small in the Passage', async ({ page }) => {
     await expect(async () => {
       const { drawn, shown } = await sceneCanvas(page).evaluate((canvas: HTMLCanvasElement) => ({
         drawn: canvas.width,
@@ -181,8 +181,8 @@ test.describe('with 3D available and no reduced-motion preference', () => {
   test('with focus in a form field or editable text, the arrow keys are left alone', async ({ page }) => {
     // The page has no field of its own yet, so the test brings two.
     await page.evaluate(() => {
-      const stage = document.querySelector('#journey [data-stage]')!;
-      stage.insertAdjacentHTML(
+      const pane = document.querySelector('#journey [data-pane]')!;
+      pane.insertAdjacentHTML(
         'beforeend',
         `<input aria-label="A field" style="position: absolute; top: 0; left: 0" />
          <p contenteditable="true" aria-label="Editable text" style="position: absolute; top: 2em; left: 0">text</p>`,

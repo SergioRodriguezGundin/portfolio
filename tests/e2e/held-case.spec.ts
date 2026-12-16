@@ -10,7 +10,7 @@ const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden=
 const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
   expect(sceneCanvas(page)).toHaveAttribute('data-case', state);
 const detailsCard = (page: Page) => journeyOf(page).locator('[data-card]');
-/** Which half of the stage the Details card is in, once it has stopped moving. */
+/** Which half of the pane the Details card is in, once it has stopped moving. */
 async function expectCardOn(page: Page, side: 'left' | 'right') {
   const { width } = page.viewportSize()!;
   // Drawn in software, the scene can keep the page too busy to answer for seconds at a time.
@@ -32,7 +32,7 @@ async function clickCard(page: Page) {
 }
 /**
  * Where the Case that is out of the Cascade is drawn, all of it, lid and tray: the edges of the
- * box around it, in pixels of the viewport. The stage is at the top of the screen, so the canvas fills the viewport.
+ * box around it, in pixels of the viewport. The pane is at the top of the screen, so the canvas fills the viewport.
  */
 async function caseBox(page: Page) {
   const [left, top, right, bottom] = ((await sceneCanvas(page).getAttribute('data-case-box')) ?? '')
@@ -75,14 +75,14 @@ async function scrollToJourney(page: Page, screens = 0) {
 const scrolledInto = (page: Page) =>
   page.evaluate(() => -document.querySelector('#journey')!.getBoundingClientRect().top);
 
-// Points of the stage on the second screen, with the first Case held, as fractions of the
+// Points of the pane on the second screen, with the first Case held, as fractions of the
 // viewport. Read off the scene's framing on each screen size.
 /** On the Held Case. */
 const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.2 } : { x: 0.477, y: 0.475 });
 /** On the open Case: its lid on a narrow screen, and on a wide one its tray, left of the Details card. */
 const onOpenCase = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.45, y: 0.5 });
 /**
- * Clear paper near the top of the stage: above the Held Case, left of the Details card, which on
+ * Clear paper near the top of the pane: above the Held Case, left of the Details card, which on
  * a wide screen is the right third, and below the Index's row, which on a narrow one is across the top.
  */
 const OUTSIDE = { x: 0.5, y: 0.12 };
@@ -91,7 +91,7 @@ const OUTSIDE = { x: 0.5, y: 0.12 };
 const turnOf = async (page: Page) =>
   ((await sceneCanvas(page).getAttribute('data-turn')) ?? '').split(' ').map(Number);
 
-/** Presses at one point of the stage, moves to another and lets go. */
+/** Presses at one point of the pane, moves to another and lets go. */
 async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
   const { width, height } = page.viewportSize()!;
   await page.mouse.move(width * from.x, height * from.y);
@@ -374,7 +374,7 @@ test.describe('with a finger', () => {
     const { width, height } = page.viewportSize()!;
     await page.touchscreen.tap(width * point.x, height * point.y);
   }
-  /** Puts a finger down at one point of the stage, slides it to another and lifts it. */
+  /** Puts a finger down at one point of the pane, slides it to another and lifts it. */
   async function swipe(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
     const { width, height } = page.viewportSize()!;
     const cdp = await page.context().newCDPSession(page);
@@ -451,14 +451,14 @@ test.describe('with the keyboard only', () => {
   });
 });
 
-test('over the Held Case the cursor is a hand, and nowhere else on the stage', async ({ page, isMobile }) => {
+test('over the Held Case the cursor is a hand, and nowhere else on the pane', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a finger has no cursor');
   const { width, height } = page.viewportSize()!;
-  const stage = journeyOf(page).locator('[data-stage]');
+  const pane = journeyOf(page).locator('[data-pane]');
   const active = onActive(isMobile);
 
   await page.mouse.move(width * active.x, height * active.y);
-  await expect(stage).toHaveCSS('cursor', 'pointer');
+  await expect(pane).toHaveCSS('cursor', 'pointer');
   await page.mouse.move(width * OUTSIDE.x, height * OUTSIDE.y);
-  await expect(stage).toHaveCSS('cursor', 'auto');
+  await expect(pane).toHaveCSS('cursor', 'auto');
 });

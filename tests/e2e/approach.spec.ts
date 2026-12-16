@@ -76,7 +76,7 @@ test('Journey is two screens long, and the page scrolls on to the next section a
   expect(Math.abs((await journeyOf(page).boundingBox())!.height - 2 * height)).toBeLessThanOrEqual(1);
   await expect(sceneCanvas(page)).toBeInViewport({ ratio: 0.99 });
 
-  // The stage stays on screen through the Approach.
+  // The pane stays on screen through the Approach.
   await scrollToJourney(page, 1);
   await expect(sceneCanvas(page)).toBeInViewport({ ratio: 0.99 });
 
@@ -154,7 +154,7 @@ test('a sideways drag on the second screen does not change the Active Case', asy
   const { width, height } = page.viewportSize()!;
   await scrollToJourney(page, 1);
   await expectCase(page, 'held');
-  // Clear paper near the top of the stage, under the Index's row of a narrow screen.
+  // Clear paper near the top of the pane, under the Index's row of a narrow screen.
   await page.mouse.move(width * 0.6, height * 0.12);
   await page.mouse.down();
   await page.mouse.move(width * 0.6 - 120, height * 0.12 + 10, { steps: 5 });

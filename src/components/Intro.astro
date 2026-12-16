@@ -38,7 +38,7 @@ import Portrait from '@components/Portrait.astro';
     --pw: min(100vw, calc(80svh * 1012 / 840));
     --ph: calc(var(--pw) * 840 / 1012);
     --role-bottom: calc(var(--ph) * 0.16);
-    --sticker-size: clamp(32px, 5.4vw, 80px);
+    --sticker-size: clamp(calc(32 * var(--u)), calc(0.054 * var(--stage-width)), calc(80 * var(--u)));
 
     position: relative;
     min-height: 100svh;
@@ -71,13 +71,13 @@ import Portrait from '@components/Portrait.astro';
   .intro__head {
     position: absolute;
     top: var(--space-12);
-    left: var(--space-12);
+    left: calc(var(--stage-gutter) + var(--space-12));
   }
   .intro__break { display: none; }
   .intro__head h1 {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: 51px;
+    font-size: calc(51 * var(--u));
     line-height: 1.02;
     letter-spacing: -0.031em;
   }
@@ -89,7 +89,7 @@ import Portrait from '@components/Portrait.astro';
     bottom: var(--role-bottom);
     text-align: center;
     font-family: var(--font-display);
-    font-size: clamp(72px, 19vw, 320px);
+    font-size: clamp(calc(72 * var(--u)), calc(0.19 * var(--stage-width)), calc(320 * var(--u)));
     line-height: 0.9;
     letter-spacing: -0.031em;
     white-space: nowrap;
@@ -98,7 +98,7 @@ import Portrait from '@components/Portrait.astro';
   /* The sticker sits at the Role word's height, straddling its lower-left edge. */
   .intro__sticker {
     position: absolute;
-    left: max(var(--space-12), calc(50% - 46vw));
+    left: max(var(--space-12), calc(50% - 0.46 * var(--stage-width)));
     bottom: calc(var(--role-bottom) - 0.5 * var(--sticker-size));
     transform: rotate(-3deg);
     transform-origin: left bottom;
@@ -119,7 +119,7 @@ import Portrait from '@components/Portrait.astro';
     position: absolute;
     left: 4%;
     right: -6%;
-    bottom: -18px;
+    bottom: calc(-18 * var(--u));
     height: var(--space-2);
     background: var(--night);
     transform: rotate(-1.5deg);
