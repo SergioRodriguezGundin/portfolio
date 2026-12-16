@@ -19,6 +19,9 @@ const entry = (page: Page, i: number) => entries(page).nth(i);
 const currentEntry = (page: Page) => indexOf(page).locator('button[aria-current="true"]');
 const detailsCard = (page: Page) => journeyOf(page).locator('[data-card]');
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
+const backdropName = (page: Page) => journeyOf(page).locator('[data-backdrop-name]');
+/** The period and Role line shown under the Backdrop name on a narrow screen: the Active Case's, and no other. */
+const caption = (page: Page) => journeyOf(page).locator('[data-caption] > [aria-current="true"]');
 
 /** Waits for Journey to upgrade to the Cascade. The scene's code is fetched late, so allow it time. */
 const upgraded = (page: Page) => expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
@@ -55,7 +58,7 @@ const filled = (item: Locator) =>
   item.evaluate((el) => getComputedStyle(el.querySelector('[data-title]')!).webkitTextFillColor !== 'rgba(0, 0, 0, 0)');
 
 test.describe('on a wide screen', () => {
-  test.skip(({ isMobile }) => isMobile, 'a narrow screen has no Index yet');
+  test.skip(({ isMobile }) => isMobile, 'on a narrow screen the Index is a row');
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -156,12 +159,113 @@ test.describe('on a wide screen', () => {
   });
 });
 
-test('a narrow screen has no Index yet', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'a wide screen has the Index');
+test.describe('on a narrow screen', () => {
+  test.skip(({ isMobile }) => !isMobile, 'a wide screen has the Index as a column');
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await upgraded(page);
+    await scrollToJourney(page);
+    await expectActive(page, 0);
+  });
+
+  test('the Index is a single row at the top with the six titles', async ({ page }) => {
+    await expect(indexOf(page).locator('[data-title]')).toHaveText(projects.map(({ name }) => name));
+    const { height } = page.viewportSize()!;
+    const first = (await entry(page, 0).boundingBox())!;
+    expect(first.y + first.height).toBeLessThan(height * 0.2);
+    let right = -Infinity;
+    for (const i of projects.keys()) {
+      const box = await entry(page, i).evaluate((el) => {
+        const { left, right, top } = el.getBoundingClientRect();
+        return { left, right, top };
+      });
+      // Side by side: on the first one's line, each after the one before.
+      expect(Math.abs(box.top - first.y)).toBeLessThanOrEqual(1);
+      expect(box.left).toBeGreaterThanOrEqual(right);
+      right = box.right;
+    }
+  });
+
+  test('the Active Case\x27s entry is the only one filled, and no entry unfolds', async ({ page }) => {
+    for (const i of projects.keys()) {
+      expect(await filled(entry(page, i))).toBe(i === 0);
+      await expectFolded(page, i);
+    }
+  });
+
+  test('the row moves by itself to keep the Active Case\x27s entry inside the screen, also the last project\x27s', async ({ page }) => {
+    await expect(entry(page, 0)).toBeInViewport({ ratio: 1 });
+    await expect(entry(page, projects.length - 1)).not.toBeInViewport({ ratio: 1 });
+    for (let i = 1; i < projects.length; i++) {
+      await page.keyboard.press('ArrowRight');
+      await expectActive(page, i);
+      await expect(entry(page, i)).toBeInViewport({ ratio: 1 });
+    }
+    // And back to the first.
+    for (let i = projects.length - 2; i >= 0; i--) await page.keyboard.press('ArrowLeft');
+    await expectActive(page, 0);
+    await expect(entry(page, 0)).toBeInViewport({ ratio: 1 });
+  });
+
+  test('a tap on an entry makes its Case the Active Case, without scrolling the page', async ({ page }) => {
+    await entry(page, 1).tap();
+    await expectActive(page, 1);
+    expect(await filled(entry(page, 1))).toBe(true);
+    expect(await filled(entry(page, 0))).toBe(false);
+    // One further along the row, which the row has brought nearer.
+    await entry(page, 3).tap();
+    await expectActive(page, 3);
+    const top = await page.evaluate(() => document.querySelector('#journey')!.getBoundingClientRect().top);
+    expect(Math.abs(top)).toBeLessThanOrEqual(1);
+  });
+
+  test('the Active Case\x27s period and Role line are shown centred under the Backdrop name, and change with the Active Case', async ({ page }) => {
+    const { width } = page.viewportSize()!;
+    for (const i of [0, 3]) {
+      if (i) await entry(page, i).tap();
+      await expectActive(page, i);
+      await expect(caption(page)).toHaveCount(1);
+      await expect(caption(page).getByText(projects[i].period, { exact: true })).toBeVisible();
+      await expect(caption(page).getByText(projects[i].roleLine, { exact: true })).toBeVisible();
+      await expect(backdropName(page)).toHaveText(projects[i].name);
+      const name = (await backdropName(page).boundingBox())!;
+      const box = (await caption(page).boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+      await expect(caption(page)).toBeInViewport({ ratio: 1 });
+    }
+  });
+});
+
+test('crossing the mobile width with the page open switches between the row and the column', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the wide window is the one made narrow and wide again');
   await page.goto('/');
   await upgraded(page);
   await scrollToJourney(page);
-  await expect(indexOf(page)).toHaveCount(0);
+  await expectActive(page, 0);
+  await page.keyboard.press('ArrowRight');
+  await expectActive(page, 1);
+  const place = async (i: number) => {
+    const { x, y } = (await entry(page, i).boundingBox())!;
+    return { x: Math.round(x), y: Math.round(y) };
+  };
+  const expectColumn = async () => {
+    await expect.poll(async () => (await place(0)).x === (await place(2)).x && (await place(0)).y < (await place(2)).y).toBe(true);
+    await expectUnfolded(page, 1);
+  };
+  const expectRow = async () => {
+    await expect.poll(async () => (await place(0)).y === (await place(2)).y && (await place(0)).x < (await place(2)).x).toBe(true);
+    await expectFolded(page, 1);
+    await expect(caption(page).getByText(projects[1].roleLine)).toBeVisible();
+  };
+  await expectColumn();
+  await page.setViewportSize({ width: 600, height: 800 });
+  await expectRow();
+  await expectActive(page, 1);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expectColumn();
+  await expectActive(page, 1);
 });
 
 test('the flat list has no Index', async ({ page }) => {

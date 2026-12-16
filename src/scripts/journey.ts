@@ -1,7 +1,7 @@
 // Journey section: composes each entry's flat Cover, and, when the browser can draw 3D and
 // the visitor has not asked for reduced motion, upgrades the list to the Cascade.
-// The Active Case is state the section keeps, and the visitor chooses it: by a click on an entry
-// of the Index or on a Case further back, a sideways drag on the Cascade or the left and right
+// The Active Case is state the section keeps, and the visitor chooses it: by a click or a tap on
+// an entry of the Index or on a Case further back, a sideways drag on the Cascade or the left and right
 // arrow keys. Scrolling the page does not change it (ADR-0002): the section is two screens long,
 // and the scroll from the first to the second is the Approach, which brings the Active Case out
 // of the Cascade to be the Held Case, exactly as far as the page has scrolled. A click on the
@@ -70,6 +70,8 @@ async function mount(section: HTMLElement) {
   const indexColumn = section.querySelector<HTMLElement>('[data-index]');
   // The Index's entries, one per Case, in the Cases' order.
   const indexEntries = [...section.querySelectorAll<HTMLButtonElement>('[data-index] button')];
+  // Each project's period and Role line, for under the Backdrop name on a narrow screen.
+  const captions = [...section.querySelectorAll<HTMLElement>('[data-caption] > p')];
   if (!stage || !counter || !button || !card || !backdropName || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
@@ -154,7 +156,7 @@ async function mount(section: HTMLElement) {
     // The Case that is out of the Cascade is always the Active Case: the scene swaps it, and
     // relieves a Held Case.
     scene.show(index);
-    for (const list of [entries, indexEntries]) {
+    for (const list of [entries, indexEntries, captions]) {
       list.forEach((entry, i) => {
         if (i === index) entry.setAttribute('aria-current', 'true');
         else entry.removeAttribute('aria-current');
@@ -162,7 +164,23 @@ async function mount(section: HTMLElement) {
     }
     counter!.textContent = `${pad(index + 1)} / ${pad(entries.length)}`;
     backdropName!.textContent = names[index];
+    keepActiveEntryInView();
   }
+
+  /**
+   * On a narrow screen the Index is a row that slides sideways: slides it to bring the Active
+   * Case's entry to its middle, or as near as the row's ends allow. A column has nowhere to slide.
+   */
+  function keepActiveEntryInView() {
+    const entry = indexEntries[active];
+    const row = entry?.closest('ol');
+    if (!entry || !row) return;
+    const { left, width } = entry.getBoundingClientRect();
+    const middle = left - row.getBoundingClientRect().left + width / 2;
+    row.scrollTo({ left: row.scrollLeft + middle - row.clientWidth / 2, behavior: 'smooth' });
+  }
+  // Crossing the mobile width makes the column a row, which starts at its first entry: it slides to the Active Case's.
+  narrow.addEventListener('change', keepActiveEntryInView);
 
   /** Moves `delta` Cases from the Active Case. False at either end, where there is no such Case. */
   function move(delta: number): boolean {

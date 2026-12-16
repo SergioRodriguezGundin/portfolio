@@ -154,10 +154,10 @@ test('a sideways drag on the second screen does not change the Active Case', asy
   const { width, height } = page.viewportSize()!;
   await scrollToJourney(page, 1);
   await expectCase(page, 'held');
-  // Clear paper at the top of the stage.
-  await page.mouse.move(width * 0.6, height * 0.03);
+  // Clear paper near the top of the stage, under the Index's row of a narrow screen.
+  await page.mouse.move(width * 0.6, height * 0.12);
   await page.mouse.down();
-  await page.mouse.move(width * 0.6 - 120, height * 0.03 + 10, { steps: 5 });
+  await page.mouse.move(width * 0.6 - 120, height * 0.12 + 10, { steps: 5 });
   await page.mouse.up();
   await page.waitForTimeout(300);
   await expectActive(page, 0);

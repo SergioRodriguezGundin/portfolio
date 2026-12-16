@@ -18,11 +18,10 @@ const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden=
 const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
   expect(sceneCanvas(page)).toHaveAttribute('data-case', state, { timeout: 30_000 });
 
-/** The Details card shows this project, and on a wide screen the Index marks its entry and no other. */
-async function expectActive(page: Page, i: number, isMobile: boolean) {
+/** The Details card shows this project, and the Index marks its entry and no other. */
+async function expectActive(page: Page, i: number) {
   await expect(activeEntry(page).getByRole('heading')).toHaveText(names[i]);
   await expect(activeEntry(page).getByRole('heading')).toBeVisible();
-  if (isMobile) return;
   await expect(indexOf(page).locator('button[aria-current="true"]')).toHaveCount(1);
   await expect(entry(page, i)).toHaveAttribute('aria-current', 'true');
 }
@@ -64,7 +63,7 @@ async function restingCaseBox(page: Page) {
 /** On the Held Case, with any project's Case held, as fractions of the viewport. */
 const onHeld = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.2 } : { x: 0.477, y: 0.475 });
 
-test.beforeEach(async ({ page, isMobile }) => {
+test.beforeEach(async ({ page }) => {
   await page.goto('/');
   // The scene's code is fetched late, so allow it time.
   await expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
@@ -72,31 +71,31 @@ test.beforeEach(async ({ page, isMobile }) => {
   await expect(activeEntry(page).getByRole('heading')).toHaveText(names[0]);
   await scrollToJourney(page, 1);
   await expectCase(page, 'held');
-  await expectActive(page, 0, isMobile);
+  await expectActive(page, 0);
   // The scene draws only what it has been seen to show.
   await page.waitForTimeout(500);
 });
 
-test('the left and right arrow keys relieve the Held Case, and do nothing at the first and last project', async ({ page, isMobile }) => {
+test('the left and right arrow keys relieve the Held Case, and do nothing at the first and last project', async ({ page }) => {
   // At the first project there is none before it.
   await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(300);
-  await expectActive(page, 0, isMobile);
+  await expectActive(page, 0);
 
   await page.keyboard.press('ArrowRight');
-  await expectActive(page, 1, isMobile);
+  await expectActive(page, 1);
   await expectCase(page, 'held');
   await page.keyboard.press('ArrowLeft');
-  await expectActive(page, 0, isMobile);
+  await expectActive(page, 0);
 
   for (let i = 1; i < names.length; i++) {
     await page.keyboard.press('ArrowRight');
-    await expectActive(page, i, isMobile);
+    await expectActive(page, i);
   }
   // At the last there is none after it.
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(300);
-  await expectActive(page, names.length - 1, isMobile);
+  await expectActive(page, names.length - 1);
   await expectCase(page, 'held');
   await expectOnSecondScreen(page);
 });
@@ -109,7 +108,7 @@ test('a relief with the Case open leaves the new Case closed, and the button rea
   await expect(button(page)).toHaveText('Close');
 
   await page.keyboard.press('ArrowRight');
-  await expectActive(page, 1, isMobile);
+  await expectActive(page, 1);
   await expect(button(page)).toHaveText('Open');
   await expectCase(page, 'held');
   // It stays closed.
@@ -119,10 +118,10 @@ test('a relief with the Case open leaves the new Case closed, and the button rea
   await expectOnSecondScreen(page);
 });
 
-test('after a relief, scrolling back to the first screen shows the new project as the Active Case', async ({ page, isMobile }) => {
+test('after a relief, scrolling back to the first screen shows the new project as the Active Case', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expectActive(page, 2, isMobile);
+  await expectActive(page, 2);
   await scrollToJourney(page, 0);
   await expectCase(page, 'cascade');
   await expect(activeEntry(page).getByRole('heading')).toHaveText(names[2]);
@@ -130,7 +129,7 @@ test('after a relief, scrolling back to the first screen shows the new project a
   // And the Approach brings that Case out again.
   await scrollToJourney(page, 1);
   await expectCase(page, 'held');
-  await expectActive(page, 2, isMobile);
+  await expectActive(page, 2);
 });
 
 test('the relieving Case comes to rest where the relieved one was held', async ({ page }) => {
@@ -151,38 +150,38 @@ test('a drag on the Held Case turns it and does not relieve it', async ({ page, 
   await page.mouse.move(width * (point.x - 0.2), height * point.y, { steps: 8 });
   await page.mouse.up();
   await page.waitForTimeout(400);
-  await expectActive(page, 0, isMobile);
+  await expectActive(page, 0);
   await expectCase(page, 'held');
   const [yaw] = ((await sceneCanvas(page).getAttribute('data-turn')) ?? '').split(' ').map(Number);
   expect(yaw).toBeLessThan(0);
 });
 
+test('the Index is in the same place on the first screen, halfway through the Approach and on the second screen', async ({ page }) => {
+  const boxes = [];
+  for (const screens of [0, 0.5, 1]) {
+    await scrollToJourney(page, screens);
+    await expectCase(page, screens === 1 ? 'held' : 'cascade');
+    boxes.push(await indexOf(page).boundingBox());
+    await expect(indexOf(page)).toBeInViewport({ ratio: 1 });
+  }
+  expect(boxes[1]).toEqual(boxes[0]);
+  expect(boxes[2]).toEqual(boxes[0]);
+});
+
+test('a click on another entry changes the Details card to that project, and the page does not scroll', async ({ page }) => {
+  await entry(page, 3).click();
+  await expectActive(page, 3);
+  await expectCase(page, 'held');
+  await expect(button(page)).toHaveText('Open');
+  await expectOnSecondScreen(page);
+  // And back to an earlier one.
+  await entry(page, 1).click();
+  await expectActive(page, 1);
+  await expectOnSecondScreen(page);
+});
+
 test.describe('on a wide screen', () => {
-  test.skip(({ isMobile }) => isMobile, 'a narrow screen has no Index yet');
-
-  test('the Index is in the same place on the first screen, halfway through the Approach and on the second screen', async ({ page }) => {
-    const boxes = [];
-    for (const screens of [0, 0.5, 1]) {
-      await scrollToJourney(page, screens);
-      await expectCase(page, screens === 1 ? 'held' : 'cascade');
-      boxes.push(await indexOf(page).boundingBox());
-      await expect(indexOf(page)).toBeInViewport({ ratio: 1 });
-    }
-    expect(boxes[1]).toEqual(boxes[0]);
-    expect(boxes[2]).toEqual(boxes[0]);
-  });
-
-  test('a click on another entry changes the Details card to that project, and the page does not scroll', async ({ page }) => {
-    await entry(page, 3).click();
-    await expectActive(page, 3, false);
-    await expectCase(page, 'held');
-    await expect(button(page)).toHaveText('Open');
-    await expectOnSecondScreen(page);
-    // And back to an earlier one.
-    await entry(page, 1).click();
-    await expectActive(page, 1, false);
-    await expectOnSecondScreen(page);
-  });
+  test.skip(({ isMobile }) => isMobile, 'on a narrow screen the Index is a row at the top');
 
   test('hovering another entry shows its period and Role line, and relieves nothing', async ({ page }) => {
     const period = entry(page, 4).getByText('2016 - 2018', { exact: true });
@@ -190,7 +189,7 @@ test.describe('on a wide screen', () => {
     await entry(page, 4).hover();
     await expect(period).toBeVisible();
     await expect(entry(page, 4).getByText("Frontend Developer at Sopra Steria, on the bank's web products.", { exact: true })).toBeVisible();
-    await expectActive(page, 0, false);
+    await expectActive(page, 0);
     await expectCase(page, 'held');
   });
 
@@ -211,5 +210,28 @@ test.describe('on a wide screen', () => {
     const box = await restingCaseBox(page);
     expect(box.left).toBeGreaterThanOrEqual(index.x + index.width);
     expect(box.right).toBeLessThanOrEqual(card.x);
+  });
+});
+
+test.describe('on a narrow screen', () => {
+  test.skip(({ isMobile }) => !isMobile, 'on a wide screen the Index is a column at the left');
+
+  test('a tap on an entry further along the row relieves the Held Case', async ({ page }) => {
+    await entry(page, 2).tap();
+    await expectActive(page, 2);
+    await entry(page, 4).tap();
+    await expectActive(page, 4);
+    await expectCase(page, 'held');
+    await expect(entry(page, 4)).toBeInViewport({ ratio: 1 });
+    await expectOnSecondScreen(page);
+  });
+
+  test('the row is over neither the Held Case nor the Details card', async ({ page }) => {
+    const index = (await indexOf(page).boundingBox())!;
+    const card = (await detailsCard(page).boundingBox())!;
+    const box = await restingCaseBox(page);
+    expect(index.y).toBeLessThan(page.viewportSize()!.height * 0.1);
+    expect(box.top).toBeGreaterThanOrEqual(index.y + index.height);
+    expect(card.y).toBeGreaterThanOrEqual(index.y + index.height);
   });
 });

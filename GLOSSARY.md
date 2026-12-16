@@ -115,7 +115,7 @@ The list of the six projects by name, one entry per Case, most recent first, tha
 _Avoid_: menu, nav, list (on its own), tabs, company list
 
 **Role line**:
-The line of ten words at most that says what he was in a project and for whom, shown under the project's period in the Index.
+The line of ten words at most that says what he was in a project and for whom, shown under the project's period: in the Index on a wide screen, under the Backdrop name on a narrow one.
 _Avoid_: summary, subtitle, description
 
 **Backdrop name**:

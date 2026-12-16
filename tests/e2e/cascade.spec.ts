@@ -241,8 +241,8 @@ test.describe('with 3D available and no reduced-motion preference', () => {
 
   test('a sideways drag on the Cascade moves one Case in its direction, and a short one moves none', async ({ page }) => {
     const { width, height } = page.viewportSize()!;
-    // Clear paper above the Cascade, away from the details card.
-    const from = { x: width * 0.5, y: height * 0.05 };
+    // Clear paper above the Cascade, away from the Details card and under the Index's row of a narrow screen.
+    const from = { x: width * 0.5, y: height * 0.12 };
     const drag = async (dx: number) => {
       await page.mouse.move(from.x, from.y);
       await page.mouse.down();

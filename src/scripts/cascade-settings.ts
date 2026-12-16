@@ -73,8 +73,8 @@ export const cascadeSettings: CascadeSettings = {
     case: { yaw: -26, roll: -4, size: 1.28 },
     cascade: { right: 0.38, rise: 0.3, depth: 1.08 },
     parallax: { pushX: 2, pushY: 2, float: 0.01 },
-    // In the upper half, clear of the Details card, which has the lower one.
-    held: { x: 0, y: 0.91, z: 0.9, heldSize: 0.76, openSize: 0.76, openFill: 0.82, openShift: 0, tiltLimit: 35, openTime: 2.3, closeTime: 1.95, reliefTime: 0.8 },
+    // In the upper half, between the Index's row at the top and the Details card, which has the lower one.
+    held: { x: 0, y: 0.64, z: 0.9, heldSize: 0.76, openSize: 0.76, openFill: 0.82, openShift: 0, tiltLimit: 35, openTime: 2.3, closeTime: 1.95, reliefTime: 0.8 },
     approach: { from: 0, to: 0.9 },
     sheen: { travel: 30, strength: 0.62 },
   },

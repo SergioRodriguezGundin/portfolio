@@ -81,8 +81,11 @@ const scrolledInto = (page: Page) =>
 const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.2 } : { x: 0.477, y: 0.475 });
 /** On the open Case: its lid on a narrow screen, and on a wide one its tray, left of the Details card. */
 const onOpenCase = (isMobile: boolean) => (isMobile ? { x: 0.25, y: 0.25 } : { x: 0.45, y: 0.5 });
-/** Clear paper at the top of the stage, away from the Held Case and left of the Details card, which on a wide screen is the right third. */
-const OUTSIDE = { x: 0.5, y: 0.03 };
+/**
+ * Clear paper near the top of the stage: above the Held Case, left of the Details card, which on
+ * a wide screen is the right third, and below the Index's row, which on a narrow one is across the top.
+ */
+const OUTSIDE = { x: 0.5, y: 0.12 };
 
 /** Which way the Held Case is turned: degrees about the vertical axis, then degrees of tilt. */
 const turnOf = async (page: Page) =>
@@ -300,7 +303,7 @@ test('it turns all the way round, to show its Back cover', async ({ page }) => {
 });
 
 test('its tilt is limited', async ({ page }) => {
-  await drag(page, { x: 0.5, y: 0.1 }, { x: 0.5, y: 0.9 });
+  await drag(page, { x: 0.5, y: OUTSIDE.y }, { x: 0.5, y: 0.9 });
   const [, tilt] = await turnOf(page);
   expect(tilt).toBe(35);
 });

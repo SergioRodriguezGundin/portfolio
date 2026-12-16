@@ -267,7 +267,7 @@ test.describe('with a Case held', () => {
   test('its tilt stops at the limit the panel sets, at once', async ({ page }) => {
     const { width, height } = page.viewportSize()!;
     const tilt = async () => Number(((await sceneCanvas(page).getAttribute('data-turn')) ?? '').split(' ')[1]);
-    await page.mouse.move(width * 0.5, height * 0.1);
+    await page.mouse.move(width * 0.5, height * 0.12);
     await page.mouse.down();
     await page.mouse.move(width * 0.5, height * 0.9, { steps: 8 });
     await page.mouse.up();
