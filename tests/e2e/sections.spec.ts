@@ -29,7 +29,7 @@ test('every section is at least one screen tall', async ({ page }) => {
 
 test('an anchor scrolls its section into view', async ({ page }) => {
   await page.goto('/#journey');
-  // Journey is taller than a screen, so "in view" means it starts at the top and fills the screen.
+  // "In view" means it starts at the top and fills the screen.
   const journey = page.getByRole('region', { name: 'Journey' });
   const viewport = page.viewportSize()!;
   await expect(async () => {

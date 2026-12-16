@@ -4,8 +4,7 @@
 // the progress is written into `--passage-intro` on the root for it, on every scroll.
 //
 // The root's `data-passage` says where the page is: `intro` before the Passage, `moving` during
-// it, `journey` after it. The first time Journey has arrived, it is marked `data-wiped`, and the
-// Details card's elements wipe in. With reduced motion none of this runs and the page is as it was.
+// it, `journey` after it. With reduced motion none of this runs and the page is as it was.
 
 const root = document.documentElement;
 const intro = document.querySelector<HTMLElement>('#intro');
@@ -24,7 +23,6 @@ if (intro && journey && !matchMedia('(prefers-reduced-motion: reduce)').matches)
 
     const where = progress === 0 ? 'intro' : progress === 1 ? 'journey' : 'moving';
     if (root.dataset.passage !== where) root.dataset.passage = where;
-    if (where === 'journey' && !('wiped' in journey.dataset)) journey.dataset.wiped = '';
   };
 
   window.addEventListener('scroll', update, { passive: true });

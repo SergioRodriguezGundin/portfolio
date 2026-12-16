@@ -91,67 +91,17 @@ test.describe('with no reduced-motion preference', () => {
     const scene = sceneCanvas(page);
     const before = await page.evaluate(() => scrollY);
 
-    // A click where the Active Case is drawn, at the centre of the screen, does not pick it up.
+    // A click where the Active Case is drawn, at the centre of the screen, does not scroll the
+    // page through the Approach.
     const { width, height } = page.viewportSize()!;
     await page.mouse.click(width * 0.48, height * 0.4);
-    // The Details card's button does nothing either.
-    await journeyOf(page).locator('[data-action]').evaluate((el: HTMLElement) => el.focus({ preventScroll: true }));
-    await page.keyboard.press('Enter');
     // And the arrow keys do not move the Cascade.
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(700);
 
     await expect(scene).toHaveAttribute('data-case', 'cascade');
     expect(await page.evaluate(() => scrollY)).toBe(before);
-    await expect(journeyOf(page).locator('article[aria-current="true"]').getByRole('heading')).toHaveText('Fanship');
-  });
-
-  test('the first time Journey arrives, the Details card wipes in in order; on a return it is already in place', async ({ page, isMobile }) => {
-    // Which of the Details card's parts start a wipe, in the order they start. Heard from the page
-    // itself, so a slow frame cannot make a short wipe slip by unseen.
-    await page.evaluate(() => {
-      const log: string[] = [];
-      (window as unknown as { wipes: string[] }).wipes = log;
-      const parts = {
-        counter: '.journey__counter',
-        title: 'article[aria-current] h2',
-        meta: 'article[aria-current] dl',
-        description: 'article[aria-current] p',
-        tags: 'article[aria-current] [aria-label="Stack"]',
-        button: '[data-action]',
-      };
-      document.addEventListener('animationstart', (event) => {
-        if (event.animationName !== 'sp-wipe-in' || !(event.target instanceof Element)) return;
-        for (const [name, selector] of Object.entries(parts)) {
-          if (document.querySelector(`#journey [data-card] ${selector}`) === event.target) log.push(name);
-        }
-      });
-    });
-    const wipes = () => page.evaluate(() => (window as unknown as { wipes: string[] }).wipes.splice(0));
-    // On a narrow screen the Details card arrives folded: only its strip is there to wipe in.
-    const order = ['counter', 'title', ...(isMobile ? [] : ['meta', 'description', 'tags']), 'button'];
-
-    await scrollToPassage(page, 0.5);
-    await page.waitForTimeout(1_000);
-    expect(await wipes()).toEqual([]);
-
-    // Staggered, on its own clock: each part starts after the one before it, with the page still.
-    await scrollToPassage(page, 1);
-    const seen: string[] = [];
-    await expect
-      .poll(
-        async () => {
-          seen.push(...(await wipes()));
-          return seen;
-        },
-        { timeout: 20_000 },
-      )
-      .toEqual(order);
-
-    await scrollToPassage(page, 0.5);
-    await scrollToPassage(page, 1);
-    await page.waitForTimeout(1_500);
-    expect(await wipes()).toEqual([]);
+    await expect(journeyOf(page).locator('article[data-active]').getByRole('heading')).toHaveText('Fanship');
   });
 
   test('half-way through the Passage a click on the Connect ring is a click on its link', async ({ page }) => {
@@ -176,7 +126,7 @@ test.describe('with no reduced-motion preference', () => {
 test('a link to #journey lands on Journey fully arrived, with the first Case active', async ({ page }) => {
   await page.goto('/#journey');
   await expect(sceneCanvas(page)).toBeAttached({ timeout: 20_000 });
-  await expect(journeyOf(page).locator('article[aria-current="true"]').getByRole('heading')).toHaveText('Fanship');
+  await expect(journeyOf(page).locator('article[data-active]').getByRole('heading')).toHaveText('Fanship');
   await expect(async () => {
     expect(Math.abs((await journeyOf(page).boundingBox())!.y)).toBeLessThanOrEqual(1);
     expect(await presence(sceneCanvas(page))).toBe(1);

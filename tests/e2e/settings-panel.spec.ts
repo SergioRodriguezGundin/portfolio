@@ -11,10 +11,9 @@ const groups = {
   cascade: ['right', 'rise', 'depth'],
   parallax: ['pushX', 'pushY', 'float'],
   // The Held Case: where it stands closed, how it lies open, how far it tilts, and its times.
-  held: [
-    'x', 'y', 'z', 'heldSize', 'openSize', 'openFill', 'openShift', 'tiltLimit',
-    'pickUpTime', 'openTime', 'closeTime',
-  ],
+  held: ['x', 'y', 'z', 'heldSize', 'openSize', 'openFill', 'openShift', 'tiltLimit', 'openTime', 'closeTime', 'reliefTime'],
+  // The Approach: the stretch of it over which the Active Case travels.
+  approach: ['from', 'to'],
   // The Sheen: how far it turns with the pointer, and how bright it is.
   sheen: ['travel', 'strength'],
 };
@@ -127,16 +126,16 @@ test('moving a slider changes its value, and reset returns the set to the values
 
 test('moving a slider changes the Cascade at once', async ({ page, isMobile }) => {
   // A point where a Case behind the first one shows, as in the Cascade's own click test.
-  const behind = isMobile ? { x: 0.02, y: 0.35, index: 2 } : { x: 0.173, y: 0.5, index: 1 };
+  const behind = isMobile ? { x: 0.893, y: 0.38, index: 1 } : { x: 0.827, y: 0.7, index: 1 };
   const { width, height } = page.viewportSize()!;
-  const heading = journeyOf(page).locator('article[aria-current="true"]').getByRole('heading');
+  const heading = journeyOf(page).locator('article[data-active]').getByRole('heading');
   // The panel opens with the stage at the top of the screen, so the point is where the Cascade's
   // test read it.
   await openPanel(page);
   await expect(heading).toHaveText('Fanship');
 
-  // With the Cascade running off to the right, no Case is left under that point: a click there moves nothing.
-  await slider(page, 'right').fill('2');
+  // With the Cascade running off to the left, no Case is under that point: a click there moves nothing.
+  await slider(page, 'right').fill('-2');
   await toggleOf(page).click();
   await page.waitForTimeout(500);
   await page.mouse.click(width * behind.x, height * behind.y);
@@ -152,12 +151,31 @@ test('moving a slider changes the Cascade at once', async ({ page, isMobile }) =
   await expect(heading).not.toHaveText('Fanship');
 });
 
+// As the Held Case's own tests have them.
+const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
+const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
+  expect(sceneCanvas(page)).toHaveAttribute('data-case', state, { timeout: 30_000 });
+/** Scrolls the page to a point of Journey, in screens from its top: 0 is the first screen, 1 the second. */
+const toApproach = (page: Page, screens: number) =>
+  page.evaluate((screens) => {
+    const top = document.querySelector('#journey')!.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, top + screens * window.innerHeight);
+  }, screens);
+
+test('the stretch of the Approach in which the Case travels follows its sliders at once', async ({ page }) => {
+  await openPanel(page);
+  await toApproach(page, 0.5);
+  await page.waitForTimeout(500);
+  await expectCase(page, 'cascade');
+  // With its way out of the Cascade over by half-way, the Case is held there.
+  await slider(page, 'to').fill('0.5');
+  await expectCase(page, 'held');
+  await panelOf(page).getByRole('button', { name: 'reset' }).click();
+  await expectCase(page, 'cascade');
+});
+
 test.describe('with a Case held', () => {
-  // As the Held Case's own tests have them.
-  const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
-  const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
-    expect(sceneCanvas(page)).toHaveAttribute('data-case', state, { timeout: 30_000 });
-  /** A point on the Active Case, in the Cascade and held, as a fraction of the viewport. */
+  /** A point on the Held Case, as a fraction of the viewport. */
   const onActive = (isMobile: boolean) => (isMobile ? { x: 0.48, y: 0.333 } : { x: 0.477, y: 0.475 });
   async function clickCase(page: Page, isMobile: boolean) {
     const { width, height } = page.viewportSize()!;
@@ -205,16 +223,16 @@ test.describe('with a Case held', () => {
     await expect(toggleOf(page)).toHaveAttribute('aria-expanded', String(show));
   }
 
-  test.beforeEach(async ({ page, isMobile }) => {
+  test.beforeEach(async ({ page }) => {
     await page.goto(ASKED_FOR);
     await upgraded(page);
     await expect(toggleOf(page)).toBeVisible({ timeout: 20_000 });
     await toJourney(page);
+    // To the second screen, where the Approach has ended.
+    await toApproach(page, 1);
+    await expectCase(page, 'held');
     // The scene draws only what it has been seen to show.
     await page.waitForTimeout(500);
-    await clickCase(page, !!isMobile);
-    await expectCase(page, 'held');
-    await page.waitForTimeout(900);
   });
 
   test('its size follows its slider at once, reset undoes it, and it stays held', async ({ page }) => {
@@ -249,7 +267,7 @@ test.describe('with a Case held', () => {
   test('its tilt stops at the limit the panel sets, at once', async ({ page }) => {
     const { width, height } = page.viewportSize()!;
     const tilt = async () => Number(((await sceneCanvas(page).getAttribute('data-turn')) ?? '').split(' ')[1]);
-    await page.mouse.move(width * 0.5, height * 0.1);
+    await page.mouse.move(width * 0.5, height * 0.12);
     await page.mouse.down();
     await page.mouse.move(width * 0.5, height * 0.9, { steps: 8 });
     await page.mouse.up();

@@ -78,6 +78,11 @@ test('on a narrow screen the Connect ring steps aside in Journey and is back in 
   expect(ringUnderATap).toBeNull();
   await expect(ring).toBeHidden();
 
+  // On Journey's second screen too, where the Details card has the foot of the screen.
+  await page.evaluate(() => window.scrollBy(0, innerHeight));
+  await expect(connectLink(page)).toHaveCount(0);
+  await expect(ring).toBeHidden();
+
   await scrollToSection(page, 'about');
   await expect(connectLink(page)).toBeVisible();
   await expect(connectLink(page)).toBeInViewport();

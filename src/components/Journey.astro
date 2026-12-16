@@ -3,7 +3,11 @@
 // so the Grid shows through it; only the Details card is paper.
 // Each entry shows its Cover flat beside the project's text. This is what ships to every
 // visitor; where 3D can be drawn and motion is welcome, the script upgrades it to the
-// pinned Cascade, with the entries as the details card (`data-cascade` on the section).
+// Cascade, with the entries as the Details card (`data-cascade` on the section), and shows the
+// Index, which names the six projects and chooses the Active Case: a column at the left on a wide
+// screen, a row across the top on a narrow one. Journey is
+// then two screens long: scrolling from the first to the second is the Approach, and the Details
+// card is shown only at its end, while the Case is held (`data-held`).
 import { getCollection } from 'astro:content';
 import { existsSync } from 'node:fs';
 import { COVER_HEIGHT, COVER_WIDTH } from '../scripts/cover';
@@ -19,17 +23,49 @@ const projects = (await getCollection('projects'))
   .sort((a, b) => a.sortOrder - b.sortOrder);
 ---
 
-<section id='journey' aria-label='Journey' class='journey' style={`--cases: ${projects.length}`}>
+<section id='journey' aria-label='Journey' class='journey'>
   <div class='journey__stage' data-stage>
+    {/* The Backdrop name: the Active Case's project title, behind the scene. Only the Cascade has
+        it, and the script writes it. It is decoration: the Index and the Details card say the name. */}
+    <div class='journey__backdrop'>
+      <p class='journey__backdrop-name' aria-hidden='true' data-backdrop-name></p>
+      {/* On a narrow screen the Index's entries do not unfold: the Active Case's period and Role
+          line are shown under the Backdrop name instead. The script marks the Active Case's (`data-active`). */}
+      <div class='journey__caption' data-caption>
+        {
+          projects.map((project) => (
+            <p>
+              <span class='body-bold'>{project.period}</span>
+              <span class='body'>{project.roleLine}</span>
+            </p>
+          ))
+        }
+      </div>
+    </div>
+    {/* The Index: one entry per Case. Only the Cascade has it. The script marks the Active Case's
+        entry as current. */}
+    <nav class='journey__index' aria-label='Index' data-index>
+      <p class='journey__counter label'>journey · <span data-counter></span></p>
+      <ol class='journey__index-list'>
+        {
+          projects.map((project) => (
+            <li>
+              <button type='button' class='journey__index-entry'>
+                <span class='journey__index-title h2' data-title>{project.title}</span>
+                {/* What an unfolded entry adds. */}
+                <span class='journey__index-more'>
+                  <span class='journey__index-more-in'>
+                    <span class='body-bold'>{project.period}</span>
+                    <span class='body'>{project.roleLine}</span>
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
     <div class='journey__card' data-card>
-      {/* On a narrow screen the Details card is folded to a strip, and this is the strip's own
-          button: it lies over the whole card, under the Case's button, and unfolds and folds it. */}
-      <button type='button' class='journey__fold' data-fold aria-expanded='false' aria-label='Project details'>
-        <svg class='journey__chevrons' viewBox='0 0 16 18' aria-hidden='true'>
-          <path d='M2 8l6-6 6 6M2 16l6-6 6 6'></path>
-        </svg>
-      </button>
-      <p class='journey__counter label' data-wipe style='--i: 0'>journey · <span data-counter></span></p>
       <ol class='journey__list'>
         {
           projects.map((project) => (
@@ -59,8 +95,6 @@ const projects = (await getCollection('projects'))
                 />
                 <div class='journey__text'>
                   <h2 class='h2' data-wipe style='--i: 1'>{project.title}</h2>
-                  {/* What a folded Details card leaves out. */}
-                  <div class='journey__more'><div class='journey__more-in'>
                   <dl class='journey__meta label' data-wipe style='--i: 2'>
                     <dt class='sr-only'>Employer</dt>
                     <dd>{project.employer}</dd>
@@ -69,6 +103,8 @@ const projects = (await getCollection('projects'))
                     <dt class='sr-only'>Period</dt>
                     <dd>{project.period}</dd>
                   </dl>
+                  {/* The Details card leaves the Role line out. */}
+                  <p class='journey__role-line body-bold'>{project.roleLine}</p>
                   <p data-wipe style='--i: 3'>{project.description}</p>
                   {/* The same words as the Disc stickers on this Case's Disc, as text for every visitor. */}
                   <ul class='journey__ideas' aria-label='Key ideas' data-key-ideas data-wipe style='--i: 4'>
@@ -99,16 +135,15 @@ const projects = (await getCollection('projects'))
                       ))}
                     </ul>
                   )}
-                  </div></div>
                 </div>
               </article>
             </li>
           ))
         }
       </ol>
-      {/* Takes the Case through its states. Only the Cascade has it: the script labels and shows it.
-          The Details card's parts marked `data-wipe` wipe in, in `--i` order, the first time
-          Journey arrives after the Passage (`passage.css`). */}
+      {/* Opens the Held Case and closes it. Only the Cascade has it: the script labels it, and shows
+          it while the Case is held. The Details card's parts marked `data-wipe` wipe in, in `--i`
+          order, each time the Case arrives. */}
       <button
         type='button'
         class='journey__action sp-btn sp-btn--primary'
@@ -131,14 +166,13 @@ const projects = (await getCollection('projects'))
     padding: var(--space-12);
     color: var(--night);
   }
-  .journey__counter { display: none; }
+  .journey__index,
+  .journey__backdrop-name,
+  .journey__caption { display: none; }
+  /* A box of its own only on a narrow screen, where it holds the caption under the name. */
+  .journey__backdrop { display: contents; }
   .journey__action { align-self: flex-start; }
   .journey__action[hidden] { display: none; }
-  /* Only a narrow screen's Cascade folds the Details card: elsewhere there is no strip to tap, and
-     what a folded card leaves out is laid out with the rest. */
-  .journey__fold { display: none; }
-  .journey__more,
-  .journey__more-in { display: contents; }
   .journey__list {
     display: flex;
     flex-direction: column;
@@ -196,10 +230,12 @@ const projects = (await getCollection('projects'))
     .journey__cover { max-width: 280px; }
   }
 
-  /* The Cascade. The section is one screen tall plus one scroll step per further Case,
-     and its stage stays pinned while the page scrolls through the steps. */
+  /* Journey as the Cascade. The section is two screens long, whatever the number of Cases: the stage is
+     sticky, so it stays on screen while the page scrolls from the first to the second, which is the
+     Approach, and leaves with the page after that. It is sticky for the Passage too, which holds it
+     at the top of the screen while the section comes up (`passage.css`). */
   .journey[data-cascade] {
-    height: calc(100svh + (var(--cases) - 1) * 70svh);
+    height: 200svh;
     padding: 0;
   }
   .journey[data-cascade] .journey__stage {
@@ -217,8 +253,30 @@ const projects = (await getCollection('projects'))
     width: 100%;
     height: 100%;
   }
-  /* The Details card: on the right, the Cascade running off to the left. It stays there while a
-     Case is held or open: the open Case lies in what is left of the stage beside it. */
+  /* The Backdrop name: behind the scene, so the Active Case is drawn over it, and in front of the
+     Grid. One flat ultramarine. It belongs to the first screen: through the Approach it goes up
+     with the page, as the Cascade does in the scene, by as much as the script says in `--approached`.
+     Its size and place are starting values, to be tuned by eye: the longest title fits the screen. */
+  .journey[data-cascade] .journey__backdrop-name {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    display: block;
+    transform: translate(-50%, -50%);
+    translate: 0 calc(var(--approached, 0) * -100svh);
+    font-family: var(--font-display);
+    font-size: 11vw;
+    line-height: 1.02;
+    letter-spacing: -0.031em;
+    white-space: nowrap;
+    color: var(--ultramarine);
+    pointer-events: none;
+    user-select: none;
+  }
+  /* The Details card: on the right, beside the Held Case. The open Case lies in what is left of
+     the stage beside it. Until the Case is held it is not shown, and takes no press; its text
+     stays in the accessibility tree all the while. */
   .journey[data-cascade] .journey__card {
     --card-width: min(24rem, 34vw);
     position: absolute;
@@ -233,10 +291,21 @@ const projects = (await getCollection('projects'))
     background: var(--paper);
     color: var(--night);
     box-shadow: var(--shadow-hard);
+    opacity: 0;
+    pointer-events: none;
   }
-  .journey[data-cascade] .journey__counter {
-    display: block;
-    color: var(--ultramarine);
+  /* Its paper wipes in each time the Case arrives, and its parts after it, staggered. */
+  .journey[data-cascade][data-held] .journey__card {
+    opacity: 1;
+    pointer-events: auto;
+    animation: sp-wipe-in var(--sp-dur) var(--sp-ease) backwards;
+  }
+  .journey[data-cascade]:not([data-held]) [data-wipe] {
+    clip-path: inset(0 100% 0 0);
+  }
+  .journey[data-cascade][data-held] [data-wipe] {
+    animation: sp-wipe-in var(--sp-dur) var(--sp-ease) backwards;
+    animation-delay: calc(var(--i) * var(--sp-stagger));
   }
   /* Every entry stays in the accessibility tree; only the Active Case's is shown. */
   .journey[data-cascade] .journey__list {
@@ -250,107 +319,183 @@ const projects = (await getCollection('projects'))
     opacity: 0;
     pointer-events: none;
   }
-  .journey[data-cascade] .journey__entry[aria-current] {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .journey[data-cascade] .journey__cover { display: none; }
+  .journey[data-cascade] .journey__entry[data-active] { opacity: 1; }
+  .journey[data-cascade][data-held] .journey__entry[data-active] { pointer-events: auto; }
+  .journey[data-cascade] .journey__cover,
+  .journey[data-cascade] .journey__role-line { display: none; }
   .journey[data-cascade] .journey__entry h2 { font-size: 51px; }
   .journey[data-cascade] .journey__meta { color: var(--ultramarine); }
 
-  /* Below 768px, the same width at which the scene takes its mobile settings. */
-  @media (max-width: 767px) {
-    /* The card sits at the bottom of the screen, folded: a strip with the counter and the
-       project's name, the chevrons to their left and the Case's button at its right end. */
-    .journey[data-cascade] .journey__card {
-      --chevrons: 16px;
-      --case-button: 7.5rem;
-      inset: auto var(--space-4) var(--space-12) var(--space-4);
-      transform: none;
-      gap: var(--space-1);
-      width: auto;
-      padding: var(--space-4);
-      padding-left: calc(2 * var(--space-4) + var(--chevrons));
-    }
-    /* The strip's button lies over the whole card, so a tap anywhere on it unfolds or folds it. */
-    .journey[data-cascade] .journey__fold {
+  /* The Index: a column at the left of the stage, over the scene. It hangs from its top, so an
+     entry that unfolds under the pointer stays under it and moves only the entries below. */
+  @media (min-width: 768px) {
+    .journey[data-cascade] .journey__index {
       position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: flex-start;
-      padding: var(--space-4);
-      border: 0;
-      background: none;
-      color: var(--ultramarine);
-      text-align: left;
-      cursor: pointer;
-    }
-    /* Two chevrons that beckon upwards while the card is folded; unfolded they point down, still. */
-    .journey__chevrons {
-      display: block;
-      width: var(--chevrons);
-      margin-top: var(--space-2);
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.5;
-      stroke-linecap: square;
-      transition: rotate var(--sp-dur) var(--sp-ease);
-      animation: journey-beckon 1.4s ease-in-out infinite;
-    }
-    .journey[data-details='unfolded'] .journey__chevrons {
-      rotate: 180deg;
-      animation: none;
-    }
-    @keyframes journey-beckon {
-      50% { translate: 0 -4px; }
-    }
-    /* The Case's button is the strip's right end, over the strip's own button. */
-    .journey[data-cascade] .journey__action {
-      position: absolute;
-      top: var(--space-4);
-      right: var(--space-4);
-      z-index: 1;
-    }
-    .journey[data-cascade] .journey__counter,
-    .journey[data-cascade] .journey__entry h2 {
-      padding-right: var(--case-button);
-    }
-    /* The card is as tall as the Active Case's entry alone: the strip of a short name is not
-       kept open for a long one that wraps. */
-    .journey[data-cascade] .journey__entry:not([aria-current]) { position: absolute; }
-    .journey[data-cascade] .journey__text { gap: 0; }
-    .journey[data-cascade] .journey__entry h2 { font-size: 28px; }
-    /* The rest opens under the strip, which rises as the card grows. Folded, it is not there for
-       assistive technology either. */
-    .journey[data-cascade] .journey__more {
-      display: grid;
-      grid-template-rows: 0fr;
-      visibility: hidden;
-      transition: grid-template-rows var(--sp-dur) var(--sp-ease), visibility 0s var(--sp-dur);
-    }
-    .journey[data-cascade][data-details='unfolded'] .journey__more {
-      grid-template-rows: 1fr;
-      visibility: visible;
-      transition-delay: 0s;
-    }
-    /* Room at the right and the bottom for the hard shadows of the key ideas. */
-    .journey[data-cascade] .journey__more-in {
+      left: var(--space-12);
+      top: max(var(--space-12), 15svh);
       display: flex;
       flex-direction: column;
-      gap: var(--space-2);
-      min-height: 0;
-      overflow: hidden;
-      padding: var(--space-2) var(--space-1) var(--space-1) 0;
+      gap: var(--space-6);
+      width: min(18rem, 24vw);
+      color: var(--night);
     }
-    /* Stack and milestones do not fit one screen: they stay for assistive technology only. */
-    .journey[data-cascade] .journey__stack,
-    .journey[data-cascade] .journey__milestones {
+  }
+  .journey__counter { color: var(--ultramarine); }
+  .journey__index-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .journey__index-entry {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .journey__index-entry:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 4px;
+  }
+  /* In outline, but for the Active Case's entry, which is filled. */
+  .journey__index-title {
+    display: block;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px currentColor;
+  }
+  .journey__index-entry[aria-current] .journey__index-title {
+    -webkit-text-fill-color: currentColor;
+    -webkit-text-stroke: 0;
+  }
+  /* The period and the Role line open under the title of the Active Case's entry, and of any
+     other while the pointer is over it or the keyboard's focus is on it. Folded, they are not
+     there for assistive technology either. */
+  .journey__index-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows var(--sp-dur) var(--sp-ease), visibility 0s var(--sp-dur);
+  }
+  .journey__index-entry:is([aria-current], :hover, :focus-visible) .journey__index-more {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .journey__index-more-in {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .journey__index-more-in > :first-child { margin-top: var(--space-1); }
+
+  /* Below 768px, the same width at which the scene takes its mobile settings. */
+  @media (max-width: 767px) {
+    /* The Case is nearly as wide as the screen, so the Backdrop name stands lower than it and
+       shows under its foot, larger, and a title of several words takes a line for each. */
+    .journey[data-cascade] .journey__backdrop {
+      position: absolute;
+      left: 0;
+      top: 60%;
+      z-index: -1;
+      display: block;
+      width: 100%;
+      transform: translateY(-50%);
+      translate: 0 calc(var(--approached, 0) * -100svh);
+      pointer-events: none;
+    }
+    .journey[data-cascade] .journey__backdrop-name {
+      position: static;
+      transform: none;
+      translate: none;
+      font-size: 15vw;
+      text-align: center;
+      white-space: normal;
+    }
+    /* The Active Case's period and Role line, centred under the Backdrop name: they hang from its
+       foot, so the name stays where it was, and they go up with it through the Approach. Behind
+       the scene, as the name is. A starting place, to be tuned by eye. */
+    .journey[data-cascade] .journey__caption {
+      position: absolute;
+      inset: 100% 0 auto 0;
+      display: block;
+      padding: var(--space-2) var(--space-4) 0;
+      color: var(--night);
+      text-align: center;
+    }
+    .journey__caption > p { display: none; }
+    .journey__caption > p[data-active] {
+      display: flex;
+      flex-direction: column;
+    }
+    /* The Index: a row across the top of the stage, over the scene, with the titles side by side.
+       It slides sideways, and the script keeps the Active Case's entry in view. No entry unfolds:
+       there is no hover. */
+    .journey[data-cascade] .journey__index {
+      position: absolute;
+      inset: var(--space-4) 0 auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      color: var(--night);
+    }
+    .journey__counter { padding: 0 var(--space-4); }
+    .journey__index-list {
+      flex-direction: row;
+      gap: var(--space-6);
+      /* Room above and below for the outline of a focused entry. */
+      padding: var(--space-2) var(--space-4);
+      overflow-x: auto;
+      scrollbar-width: none;
+      /* A sideways swipe slides the row; a vertical one still scrolls the page. */
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+    .journey__index-list > li { flex: none; }
+    .journey__index-title { white-space: nowrap; }
+    .journey__index-more { display: none; }
+    /* The Held Case has the upper half of the screen and the card the lower one. A project with
+       more to say than fits there is read by scrolling the card, and a swipe that reaches the
+       card's end stops there: it does not go on to scroll the page, which would close the Case. */
+    .journey[data-cascade] .journey__card {
+      inset: auto var(--space-4) var(--space-4) var(--space-4);
+      transform: none;
+      gap: var(--space-2);
+      width: auto;
+      max-height: calc(50svh - var(--space-4));
+      padding: var(--space-4);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .journey[data-cascade] .journey__text { gap: var(--space-2); }
+    .journey[data-cascade] .journey__entry h2 { font-size: 28px; }
+    /* The card is as tall as the Active Case's entry alone: a short project's card is not kept
+       tall for a longer one, nor does it scroll for one. */
+    .journey[data-cascade] .journey__entry:not([data-active]) {
+      position: absolute;
+      inset: 0 0 auto 0;
+      max-height: 100%;
+      overflow: hidden;
+    }
+    /* The button stays in sight while a long project's card is scrolled. */
+    .journey[data-cascade] .journey__action {
+      position: sticky;
+      bottom: 0;
+    }
+    /* Room at the right and the bottom for the hard shadows of the key ideas. */
+    .journey[data-cascade] .journey__ideas { padding: 0 var(--space-1) var(--space-1) 0; }
+    /* Stack and milestones do not fit half a screen: they stay for assistive technology only. */
+    .journey[data-cascade] .journey__stack[data-wipe],
+    .journey[data-cascade] .journey__milestones[data-wipe] {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
+      animation: none;
     }
   }
 </style>
