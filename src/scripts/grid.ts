@@ -160,7 +160,7 @@ function mount(canvas: HTMLCanvasElement) {
     const box = canvas.getBoundingClientRect();
     for (const zone of quietZones) {
       // A zone counts only while what it protects is seen: not in a section that has faded away.
-      if (!zone.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+      if (zone.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) === false) continue;
       const rect = zone.getBoundingClientRect();
       if (!rect.width || !rect.height) continue;
       const left = (rect.left - box.left) / scale;
