@@ -39,8 +39,12 @@ The band that waves through the Grid on the diagonal, from the bottom-left corne
 _Avoid_: Planet, wave, background
 
 **Pointer halo**:
-The soft patch of larger squares, in ultramarine and tennis-ball, that follows the pointer across the Grid on every section and dies away behind it. Over the Ribbon it adds to it. There is none on screens without a pointer.
+The soft patch of larger squares, in ultramarine and tennis-ball, that follows the pointer across the Grid on every section and dies away behind it. Over the Ribbon it adds to it. It keeps out of every Quiet zone. There is none on screens without a pointer.
 _Avoid_: cursor effect, hover effect, glow, trail
+
+**Quiet zone**:
+A part of the screen that the Pointer halo keeps out of, for as long as what it protects is on screen. The halo shrinks as the pointer nears it and is gone by the time the pointer reaches its edge; it grows back as the pointer moves away. Nothing else the pointer does changes there. The Index is one, wherever it stands.
+_Avoid_: safe area, safe zone, dead zone, exclusion zone, mask
 
 **Ribbon silhouette**:
 The shape on the screen that the Ribbon never leaves, however it moves. It stretches to the proportions of each screen, not of the Stage.

@@ -2,6 +2,9 @@
 // changes size and colour, for the Ribbon waving through it inside the Ribbon silhouette and for
 // the Pointer halo. Only palette colours are drawn, at full strength or less.
 //
+// An element marked `data-quiet-zone` is a Quiet zone for as long as it is seen: the halo shrinks
+// as it nears the element's box and is gone at its edge.
+//
 // Unless the visitor has asked for reduced motion, it leaves Intro and is fixed to the screen
 // behind every section. Otherwise it stays in Intro, scrolls away with it, and shows the Ribbon
 // as one still frame with no Pointer halo.
@@ -147,7 +150,27 @@ function mount(canvas: HTMLCanvasElement) {
     }
   };
 
-  const halo = { x: 0, y: 0, targetX: 0, targetY: 0, present: false, strength: 0 };
+  // `room` is how much of itself the halo may be, 0 to 1, for the Quiet zones near it.
+  const halo = { x: 0, y: 0, targetX: 0, targetY: 0, present: false, strength: 0, room: 1 };
+
+  const quietZones = [...document.querySelectorAll<HTMLElement>('[data-quiet-zone]')];
+  /** The halo's room where it is now: none at a Quiet zone's edge, all of it a full radius away. */
+  const roomForHalo = () => {
+    let room = 1;
+    const box = canvas.getBoundingClientRect();
+    for (const zone of quietZones) {
+      // A zone counts only while what it protects is seen: not in a section that has faded away.
+      if (zone.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) === false) continue;
+      const rect = zone.getBoundingClientRect();
+      if (!rect.width || !rect.height) continue;
+      const left = (rect.left - box.left) / scale;
+      const top = (rect.top - box.top) / scale;
+      const dx = Math.max(left - halo.x, 0, halo.x - (left + rect.width / scale));
+      const dy = Math.max(top - halo.y, 0, halo.y - (top + rect.height / scale));
+      room = Math.min(room, Math.hypot(dx, dy) / HALO_RADIUS);
+    }
+    return room;
+  };
 
   const fill = (x: number, y: number, size: number, colour: RGB) => {
     const inset = (CELL - size) / 2;
@@ -167,9 +190,10 @@ function mount(canvas: HTMLCanvasElement) {
 
   /** How near the halo's centre the cell is, 0 to 1. */
   const nearness = (x: number, y: number) => {
-    if (halo.strength <= 0) return 0;
+    if (halo.strength <= 0 || halo.room <= 0) return 0;
     const distance = Math.hypot((x + 0.5) * CELL - halo.x, (y + 0.5) * CELL - halo.y);
-    return halo.strength * smoothstep(0, 1, 1 - distance / HALO_RADIUS);
+    // Near a Quiet zone it is both smaller and fainter, so it never reaches into the zone.
+    return halo.strength * halo.room * smoothstep(0, 1, 1 - distance / (HALO_RADIUS * halo.room));
   };
 
   const draw = (t: number) => {
@@ -260,6 +284,7 @@ function mount(canvas: HTMLCanvasElement) {
     const follow = 1 - Math.exp(-dt / HALO_LAG);
     halo.x += (halo.targetX - halo.x) * follow;
     halo.y += (halo.targetY - halo.y) * follow;
+    halo.room = halo.strength > 0 ? roomForHalo() : 1;
     draw(clock);
   };
   requestAnimationFrame(frame);

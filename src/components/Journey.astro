@@ -43,8 +43,8 @@ const projects = (await getCollection('projects'))
       </div>
     </div>
     {/* The Index: one entry per Case. Only the Cascade has it. The script marks the Active Case's
-        entry as current. */}
-    <nav class='journey__index' aria-label='Index' data-index>
+        entry as current. It is a Quiet zone: the Pointer halo keeps out of it. */}
+    <nav class='journey__index' aria-label='Index' data-index data-quiet-zone>
       <p class='journey__counter label'>journey · <span data-counter></span></p>
       <ol class='journey__index-list'>
         {
