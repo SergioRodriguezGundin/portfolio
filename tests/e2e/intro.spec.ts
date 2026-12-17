@@ -52,14 +52,14 @@ const scrollToSection = (page: Page, id: string) =>
 
 test('on a wide screen the Connect ring stays on screen in every section', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the mobile project is a narrow screen');
-  for (const id of ['intro', 'journey', 'about']) {
+  for (const id of ['intro', 'journey']) {
     await scrollToSection(page, id);
     await expect(connectLink(page)).toBeVisible();
     await expect(connectLink(page)).toBeInViewport();
   }
 });
 
-test('on a narrow screen the Connect ring steps aside in Journey and is back in About', async ({ page, isMobile }) => {
+test('on a narrow screen the Connect ring steps aside in Journey and is back in Intro', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the desktop project is a wide screen');
   const ring = page.locator('[data-connect-ring]');
   await expect(connectLink(page)).toBeVisible();
@@ -83,12 +83,11 @@ test('on a narrow screen the Connect ring steps aside in Journey and is back in 
   await expect(connectLink(page)).toHaveCount(0);
   await expect(ring).toBeHidden();
 
-  await scrollToSection(page, 'about');
+  // Back at the top of the page, in Intro. Not by Intro's own place: through the Passage it is
+  // held at the top of the screen, so its place is wherever the page has scrolled to.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(connectLink(page)).toBeVisible();
   await expect(connectLink(page)).toBeInViewport();
-
-  await scrollToSection(page, 'intro');
-  await expect(connectLink(page)).toBeVisible();
 });
 
 test("the Connect ring's text turns", async ({ page }) => {

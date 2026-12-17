@@ -3,14 +3,13 @@ import { expect, test } from './opened';
 const sections = [
   { id: 'intro', name: 'Intro' },
   { id: 'journey', name: 'Journey' },
-  { id: 'about', name: 'About' },
 ];
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
-test('the page is the three sections, in order, each with its anchor', async ({ page }) => {
+test('the page is the two sections, in order, each with its anchor', async ({ page }) => {
   const ids = await page.locator('main > section').evaluateAll((els) => els.map((el) => el.id));
   expect(ids).toEqual(sections.map((s) => s.id));
 

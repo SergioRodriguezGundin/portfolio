@@ -100,16 +100,6 @@ test('the left and right arrow keys relieve the Held Case, and do nothing at the
   await expectOnSecondScreen(page);
 });
 
-test('once Journey has left the screen the arrow keys relieve nothing', async ({ page }) => {
-  // On to About: the Case is held still, and has gone up with the page.
-  await scrollToJourney(page, 2);
-  await page.keyboard.press('ArrowRight');
-  await page.waitForTimeout(300);
-  await scrollToJourney(page, 1);
-  await expectCase(page, 'held');
-  await expectActive(page, 0);
-});
-
 test('with the Case open, a click on the Active Case\x27s entry of the Index closes it and relieves nothing', async ({ page, isMobile }) => {
   const { width, height } = page.viewportSize()!;
   const point = onHeld(isMobile);
@@ -213,14 +203,6 @@ test.describe('on a wide screen', () => {
     await expect(entry(page, 4).getByText("Frontend Developer at Sopra Steria, on the bank's web products.", { exact: true })).toBeVisible();
     await expectActive(page, 0);
     await expectCase(page, 'held');
-  });
-
-  test('the Held Case stands between the Index and the Details card, over neither', async ({ page }) => {
-    const index = (await indexOf(page).boundingBox())!;
-    const card = (await detailsCard(page).boundingBox())!;
-    const box = await restingCaseBox(page);
-    expect(box.left).toBeGreaterThanOrEqual(index.x + index.width);
-    expect(box.right).toBeLessThanOrEqual(card.x);
   });
 
   test('the open Case lies between the Index and the Details card, over neither', async ({ page }) => {

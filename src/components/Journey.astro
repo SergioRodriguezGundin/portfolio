@@ -254,25 +254,53 @@ const projects = (await getCollection('projects'))
     height: 100%;
   }
   /* The Backdrop name: behind the scene, so the Active Case is drawn over it, and in front of the
-     Grid. One flat ultramarine. It belongs to the first screen: through the Approach it goes up
-     with the page, as the Cascade does in the scene, by as much as the script says in `--approached`.
-     Its size and place are starting values, to be tuned by eye: the longest title fits the screen. */
+     Grid. It stands at the Active Case's foot, centred on the Stage: the Case covers the upper
+     part of its letters and the rest shows below it. It belongs to the first screen: through the
+     Approach it goes up with the page, as the Cascade does in the scene, by as much as the script
+     says in `--approached`. Its size and place are tuned by eye: the longest title fits the screen. */
   .journey[data-cascade] .journey__backdrop-name {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: 78%;
     z-index: -1;
     display: block;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -5%);
     translate: 0 calc(var(--approached, 0) * -100svh);
     font-family: var(--font-display);
     font-size: calc(0.11 * var(--stage-width));
     line-height: 1.02;
-    letter-spacing: -0.031em;
     white-space: nowrap;
-    color: var(--ultramarine);
+    color: var(--night);
     pointer-events: none;
     user-select: none;
+  }
+  /* The script writes a span for each letter, and one around each word. */
+  .journey__backdrop-name :global(.journey__backdrop-word) {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  /* A letter is night at `--backdrop-strength` at its top and fades to nothing at its foot:
+     the one gradient on the page besides the photo scrim. Each letter is a box of its own, so the
+     headline's tight spacing is a margin here: as letter-spacing it would leave the edge of a
+     glyph outside its box, unpainted. For the same reason the box reaches down past the line, to
+     hold the tail of a "y" or a "p". The fade would reach nothing a little under the box
+     (`--backdrop-fade-end`), so that a tail is still there to be read. Both are tuned by eye. */
+  .journey__backdrop-name :global(.journey__backdrop-letter) {
+    --backdrop-strength: 55%;
+    --backdrop-fade-end: 120%;
+    display: inline-block;
+    margin-right: -0.031em;
+    padding-bottom: 0.2em;
+    margin-bottom: -0.2em;
+    background: linear-gradient(to bottom, color-mix(in srgb, currentColor var(--backdrop-strength), transparent), transparent var(--backdrop-fade-end));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  /* A new Active Case's name wipes in letter by letter, from its first to its last. */
+  .journey__backdrop-name[data-entering] :global(.journey__backdrop-letter) {
+    animation: sp-wipe-in var(--sp-dur) var(--sp-ease) backwards;
+    animation-delay: calc(var(--i) * var(--sp-stagger));
   }
   /* The Details card: on the right, beside the Held Case. The open Case lies in what is left of
      the pane beside it. Until the Case is held it is not shown, and takes no press; its text

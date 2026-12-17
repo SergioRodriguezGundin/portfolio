@@ -54,7 +54,7 @@ Two typefaces, both on Google Fonts:
 
 - `radius-none` (0px) on cards, panels, tags and image frames. Buttons and inputs are softly rounded (`radius-button`, 8px). Stickers use `radius-sticker`.
 - **No borders.** Edges come from the hard offset shadow: `shadow-hard`, 5px down and right, solid night, no blur. On hover an item moves 2px up-left onto `shadow-hard-lift` (7px); pressed and disabled sit flat.
-- Clean, flat colour: no texture, no gradients (except a photo scrim, below).
+- Clean, flat colour: no texture, no gradients. Two exceptions: a photo scrim (below), and the Backdrop name, whose letters each fade from one palette colour to nothing. A gradient never runs from one colour to another.
 - Spacing: `space-1` 4, `space-2` 8, `space-4` 16, `space-6` 24, `space-12` 48. Mobile gutter `space-4`. Leave 5px clear beyond shadowed items.
 
 ### Graphic motif

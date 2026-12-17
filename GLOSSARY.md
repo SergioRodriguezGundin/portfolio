@@ -127,8 +127,8 @@ The line of ten words at most that says what he was in a project and for whom, s
 _Avoid_: summary, subtitle, description
 
 **Backdrop name**:
-The Active Case's project name in display type, in ultramarine at one flat strength, standing behind the Active Case and in front of the Grid. It changes with the Active Case and leaves with the page during the Approach.
-_Avoid_: Name heading, Cover title, watermark, glow
+The Active Case's project name in display type, in night, standing behind the Active Case and in front of the Grid, at the Case's foot: the Case covers the upper part of its letters and the rest shows below it. Every letter is strongest at its top, never at full strength, and fades to nothing at its foot. It is the same size for every project. It changes with the Active Case: the old name goes at once and the new one wipes in letter by letter, from its first letter to its last. It leaves with the page during the Approach, and comes back with it whole.
+_Avoid_: Name heading, Cover title, watermark, glow, ghost text
 
 **Details card**:
 The block of text beside the Held Case that describes its project: its name, employer, role, period and what was done there, with the button that opens and closes the Case. It is there only once the Approach has ended. On a wide screen it is at the right; on a narrow one it takes the lower half of the screen, under the Held Case, and leaves out the stack and the milestones.

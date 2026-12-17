@@ -152,6 +152,7 @@ async function mount(section: HTMLElement) {
   /** Makes a Case the Active Case: the Cascade brings it to the front, and the Details card, the Index, its counter and the Backdrop name follow. */
   function choose(index: number) {
     if (index === active) return;
+    const first = active < 0;
     active = index;
     // The Case that is out of the Cascade is always the Active Case: the scene swaps it, and
     // relieves a Held Case.
@@ -166,8 +167,32 @@ async function mount(section: HTMLElement) {
       list.forEach((entry, i) => entry.toggleAttribute('data-active', i === index));
     }
     counter!.textContent = `${pad(index + 1)} / ${pad(entries.length)}`;
-    backdropName!.textContent = names[index];
+    writeBackdropName(names[index], first);
     keepActiveEntryInView();
+  }
+
+  /**
+   * Writes the Backdrop name, a span for each letter: each has its own fade, from its top to its
+   * foot, and when the name is a new Active Case's they wipe in one after the other (`--i` is a
+   * letter's place in the name). The letters of a word are kept together, so a name breaks only
+   * between its words. The first name is there whole, as the one that comes back with the page is.
+   */
+  function writeBackdropName(name: string, whole: boolean) {
+    let place = 0;
+    const words = name.split(' ').map((word) => {
+      const span = document.createElement('span');
+      span.className = 'journey__backdrop-word';
+      for (const letter of word) {
+        const one = document.createElement('span');
+        one.className = 'journey__backdrop-letter';
+        one.style.setProperty('--i', String(place++));
+        one.textContent = letter;
+        span.append(one);
+      }
+      return span;
+    });
+    backdropName!.replaceChildren(...words.flatMap((word, i) => (i ? [' ', word] : [word])));
+    backdropName!.toggleAttribute('data-entering', !whole);
   }
 
   /**
