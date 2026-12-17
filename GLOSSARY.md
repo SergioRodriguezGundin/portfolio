@@ -119,11 +119,11 @@ The stretch of scroll inside Journey in which the Active Case alone travels out 
 _Avoid_: pick up, put back, transition, zoom, travel
 
 **Index**:
-The list of the six projects by name, one entry per Case, most recent first, that stays in place through the whole of Journey. The Active Case's entry is filled and the others are in outline; a click on an entry makes its Case the Active Case. The Active Case's entry is unfolded, showing its period and Role line, and so is an entry while the pointer is over it. On a wide screen it is a column at the left; on a narrow one, a row across the top that slides sideways, with the Active Case's period and Role line under the Backdrop name instead.
+The list of the six projects by name, one entry per Case, most recent first, that stays in place through the whole of Journey. The Active Case's entry is filled and the others are in outline; a click on an entry makes its Case the Active Case. The Active Case's entry is unfolded, showing its period and Role line, and so is an entry while the pointer is over it. On a wide screen it is a column at the left; on a narrow one, a row across the top that slides sideways, with the Active Case's period and Role line under the row instead, which fade away during the Approach.
 _Avoid_: menu, nav, list (on its own), tabs, company list
 
 **Role line**:
-The line of ten words at most that says what he was in a project and for whom, shown under the project's period: in the Index on a wide screen, under the Backdrop name on a narrow one.
+The line of ten words at most that says what he was in a project and for whom, shown under the project's period: in the Index on a wide screen, under the Index's row on a narrow one.
 _Avoid_: summary, subtitle, description
 
 **Backdrop name**:

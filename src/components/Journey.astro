@@ -29,18 +29,6 @@ const projects = (await getCollection('projects'))
         it, and the script writes it. It is decoration: the Index and the Details card say the name. */}
     <div class='journey__backdrop'>
       <p class='journey__backdrop-name' aria-hidden='true' data-backdrop-name></p>
-      {/* On a narrow screen the Index's entries do not unfold: the Active Case's period and Role
-          line are shown under the Backdrop name instead. The script marks the Active Case's (`data-active`). */}
-      <div class='journey__caption' data-caption>
-        {
-          projects.map((project) => (
-            <p>
-              <span class='body-bold'>{project.period}</span>
-              <span class='body'>{project.roleLine}</span>
-            </p>
-          ))
-        }
-      </div>
     </div>
     {/* The Index: one entry per Case. Only the Cascade has it. The script marks the Active Case's
         entry as current. It is a Quiet zone: the Pointer halo keeps out of it. */}
@@ -64,6 +52,18 @@ const projects = (await getCollection('projects'))
           ))
         }
       </ol>
+      {/* On a narrow screen the Index's entries do not unfold: the Active Case's period and Role
+          line are shown under the Index's row instead. The script marks the Active Case's (`data-active`). */}
+      <div class='journey__caption' data-caption>
+        {
+          projects.map((project) => (
+            <p>
+              <span class='body-bold'>{project.period}</span>
+              <span class='body'>{project.roleLine}</span>
+            </p>
+          ))
+        }
+      </div>
     </nav>
     <div class='journey__card' data-card>
       <ol class='journey__list'>
@@ -261,7 +261,7 @@ const projects = (await getCollection('projects'))
   .journey[data-cascade] .journey__backdrop-name {
     position: absolute;
     left: 50%;
-    top: 78%;
+    top: 86%;
     z-index: -1;
     display: block;
     transform: translate(-50%, -5%);
@@ -427,7 +427,7 @@ const projects = (await getCollection('projects'))
     .journey[data-cascade] .journey__backdrop {
       position: absolute;
       left: 0;
-      top: 60%;
+      top: 86%;
       z-index: -1;
       display: block;
       width: 100%;
@@ -443,16 +443,14 @@ const projects = (await getCollection('projects'))
       text-align: center;
       white-space: normal;
     }
-    /* The Active Case's period and Role line, centred under the Backdrop name: they hang from its
-       foot, so the name stays where it was, and they go up with it through the Approach. Behind
-       the scene, as the name is. A starting place, to be tuned by eye. */
+    /* The Active Case's period and Role line, centred under the Index's row. The Index stays
+       through the Approach, so they fade out with it (the Details card says the same) and come back. */
     .journey[data-cascade] .journey__caption {
-      position: absolute;
-      inset: 100% 0 auto 0;
       display: block;
-      padding: var(--space-2) var(--space-4) 0;
+      padding: 0 var(--space-4);
       color: var(--night);
       text-align: center;
+      opacity: max(0, calc(1 - var(--approached, 0) * 6));
     }
     .journey__caption > p { display: none; }
     .journey__caption > p[data-active] {
