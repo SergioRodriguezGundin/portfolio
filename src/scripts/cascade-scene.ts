@@ -1,7 +1,7 @@
 // Cascade scene: everything 3D in Journey. It is given a pane element, the Case model, each
 // Case's composed print and the scene settings, draws the Cases at a progress through the
 // Cascade, and tells which Case is under a point. The ambient motion is its own too: the Cascade
-// tilts toward the cursor and the front Case floats. It also brings the front Case out of the
+// tilts toward the cursor and the front Case has the Float. It also brings the front Case out of the
 // Cascade as far through the Approach as it is told, to be the Held Case, while the rest of the
 // Cascade goes up and away; it turns the Held Case, opens and closes it, and relieves it with
 // another. It knows nothing
@@ -43,7 +43,14 @@ export interface CascadeScene {
    * where it is told, with no catching up. The canvas's `data-case` says `held` once the Case has
    * arrived, and `cascade` again as soon as it sets off back; an open Case closes on its way.
    * While a Case is out of the Cascade, `data-case-box` says where on the canvas it is drawn, lid
-   * and tray: the left, top, right and bottom of the box around it, in CSS pixels.
+   * and tray: the left, top, right and bottom of the box around it, in CSS pixels. It is the box
+   * of where the Case stands: the Float is not in it. `data-float` says where the Float has the
+   * front Case at this moment, away from where it stands: how far up, in scene units, how far
+   * leant to one side and how far nodded towards the camera, in degrees, and how many times its
+   * own size. It is `0 0 0 1` while there is no Float, which is while the Case is open.
+   * `data-float-shadow` says where the front Case's Float shadow is drawn, its left, top, right
+   * and bottom in CSS pixels, and how dark it is at its centre, from 0 to 1; there is no such
+   * attribute while it has none.
    */
   approach(progress: number): void;
   /**
@@ -75,9 +82,11 @@ export interface CascadeScene {
    * pane's left edge and one from its right: 0 for none of it, and the two together a share
    * short of all of it at most. What is left between them is the free part. Closed, the Held Case
    * stands at the middle of it, smaller if it would not fit; open, it lies in the middle of it, as wide as
-   * it is let fill of it.
+   * it is let fill of it. `below` is the share of the pane's height, counted from its bottom
+   * edge, that the Held Case's Float shadow is kept out of: where the Float shadow would reach
+   * into it, the Held Case has none.
    */
-  keepClear(left: number, right: number): void;
+  keepClear(left: number, right: number, below?: number): void;
   dispose(): void;
 }
 
@@ -89,8 +98,6 @@ const PIXEL_SHARE = Number(import.meta.env.PUBLIC_CASCADE_PIXEL_SHARE) || 1;
 const CATCH_UP = 6;
 // Closer to where it is going than this, the Cascade's progress or its tilt has arrived.
 const SETTLED = 0.001;
-// With only the float left to draw, which is slow and small, this many frames a second are enough.
-const RESTING_FRAME_RATE = 30;
 // A Case that has been passed leaves past the camera: for each step past the front it slides
 // this many Case sizes sideways and this far towards the camera. A whole step past, it is
 // clear of the screen and hidden, so no passed Case is left standing at the edge of a wide one.
@@ -104,8 +111,22 @@ const TILT_CATCH_UP = 4;
 // them.
 const SHEEN_CATCH_UP = 4;
 const SHEEN_COLOUR_SHIFT = 0.5;
-// The float: radians per second.
-const FLOAT_SPEED = 0.9;
+// The Float's four movements share one cycle and are out of step with one another, so the Case
+// never swings like a pendulum: how far behind the rise the lean and the nod run, in cycles. The
+// swell goes with the rise.
+const LEAN_BEHIND = 0.25;
+const NOD_BEHIND = 0.6;
+// The Float shadow, with the Case where it stands: how wide it is, as a share of the Case's
+// width as it is seen, how far under the Case's foot its top is, in Case sizes, and how tall it
+// is, as a share of the Case's width, and of its own at most. With the Case at the top of its
+// rise it is this share smaller and this share fainter, and at the bottom as much larger and
+// darker: at its largest it is still no wider than the Case.
+const SHADOW_WIDTH = 0.88;
+const SHADOW_GAP = 0.03;
+const SHADOW_FLAT = 0.16;
+const SHADOW_MOST_FLAT = 0.6;
+const SHADOW_GIVE = 0.14;
+const SHADOW_FADE = 0.3;
 // The Case's clear plastic: polystyrene, 1.2 mm thick, in scene units.
 const GLASS_IOR = 1.58;
 const GLASS_THICKNESS = 0.012;
@@ -149,6 +170,23 @@ const AT_THE_FRONT = 0.02;
 // shows only what is drawn with it and is clear over the rest, so through that Case's glass the
 // Cascade is seen as it was drawn.
 const HELD_LAYER = 1;
+
+/** The picture of a Float shadow, to be inked in night: whole at its centre, dying away to nothing at its edge. */
+function shadowPicture(): THREE.Texture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  const soft = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  soft.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  soft.addColorStop(0.35, 'rgba(255, 255, 255, 0.6)');
+  soft.addColorStop(0.7, 'rgba(255, 255, 255, 0.15)');
+  soft.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = soft;
+  ctx.fillRect(0, 0, 128, 128);
+  const picture = new THREE.CanvasTexture(canvas);
+  picture.colorSpace = THREE.SRGBColorSpace;
+  return picture;
+}
 
 /** Makes an environment to reflect of a picture of all that is around the scene, painted by `paint`: the way the camera looks is a quarter of the way across it, and behind the camera three quarters. */
 function environmentFrom(
@@ -526,6 +564,26 @@ export function createCascadeScene(
   const spread = 2 * (reach.max.x - model.hinge.x);
   // The closed Case's width, in Case sizes.
   const closedWidth = reach.max.x - reach.min.x;
+  // Its thickness, where its middle is and how far under it its foot.
+  const closedDepth = reach.max.z - reach.min.z;
+  const middle = reach.getCenter(new THREE.Vector3());
+  const footUnder = (reach.max.y - reach.min.y) / 2;
+
+  // Each Case's Float shadow: a flat picture in night that faces the camera, under the Case's
+  // foot. It is not part of what the physical glass shows through itself.
+  const night = new THREE.Color(getComputedStyle(pane).getPropertyValue('--night').trim());
+  const shadowPrint = shadowPicture();
+  const shadowShape = new THREE.PlaneGeometry();
+  disposables.push(shadowPrint, shadowShape);
+  const shadows = cases.map(() => {
+    const ink = new THREE.MeshBasicMaterial({ map: shadowPrint, color: night, transparent: true, depthWrite: false });
+    disposables.push(ink);
+    const shadow = new THREE.Mesh(shadowShape, ink);
+    shadow.visible = false;
+    shadow.renderOrder = -1;
+    scene.add(shadow);
+    return shadow;
+  });
 
   // Each Case's Disc stickers, composed the first time it becomes the Held Case and kept.
   const discStickers = new Map<number, Promise<THREE.Texture>>();
@@ -577,8 +635,9 @@ export function createCascadeScene(
   let progress: number | undefined;
   // Nothing is drawn while the pane is off screen.
   let visible = false;
-  // Seconds of motion drawn so far: the float stands still while the pane is off screen.
-  let time = 0;
+  // How far through its cycle the Float is, from 0 to 1: it stands still while the pane is off
+  // screen.
+  let floated = 0;
   // Where the cursor is over the pane, from -1 to 1 each way and 0 at the centre, where it
   // also counts as being once it leaves. The tilt follows it.
   const cursor = new THREE.Vector2();
@@ -603,7 +662,8 @@ export function createCascadeScene(
   let wantOpen = false;
   let openness = 0;
   // The shares of the pane's width, from its left edge and from its right, that the Held Case stands clear of.
-  const kept = { left: 0, right: 0 };
+  // And the share of its height, from its bottom edge, that its Float shadow is kept out of.
+  const kept = { left: 0, right: 0, below: 0 };
   // Whether it was asked to close during the opening.
   let closeAfterOpening = false;
   // The relief under way: the Case that is leaving, how it was left turned, where it set off
@@ -755,6 +815,104 @@ export function createCascadeScene(
     settled = true;
   }
 
+  // Where the Float has a Case that has all of it: how far up, how far leant and nodded, in
+  // radians, and how much larger, as a share of its size.
+  // And how far up its rise that is, from -1 at the bottom to 1 at the top.
+  const afloat = { rise: 0, lean: 0, nod: 0, swell: 0, up: 0 };
+  // How much of the Float each Case has, from none to all of it.
+  const floats = cases.map(() => 0);
+  const floatTurn = new THREE.Quaternion();
+  const floatAngles = new THREE.Euler();
+  const toMiddle = new THREE.Vector3();
+  /**
+   * Moves a pose as far as the Float has a Case with this much of it. The lean and the nod are
+   * about the axes the pose is given in, which are the screen's, whichever way the Case faces,
+   * and they and the swell leave the Case's middle where it is.
+   */
+  function setAfloat(strength: number, at: THREE.Vector3, turnedTo: THREE.Quaternion, sized: THREE.Vector3) {
+    floatTurn.setFromEuler(floatAngles.set(afloat.nod * strength, 0, afloat.lean * strength));
+    const swell = 1 + afloat.swell * strength;
+    toMiddle.copy(middle).multiply(sized).applyQuaternion(turnedTo);
+    at.add(toMiddle).sub(toMiddle.applyQuaternion(floatTurn).multiplyScalar(swell));
+    at.y += afloat.rise * strength;
+    turnedTo.premultiply(floatTurn);
+    sized.multiplyScalar(swell);
+  }
+  const sideways = new THREE.Vector3();
+  const under = new THREE.Vector3();
+  /** How far down the canvas a point of the scene is drawn, in CSS pixels. */
+  const downCanvas = (point: THREE.Vector3) => ((1 - point.project(camera).y) / 2) * canvas.clientHeight;
+  /**
+   * Draws a Case's Float shadow under where the Case stands, which is this pose in the scene's
+   * space, the Float aside: as strong as that Case's Float, smaller and fainter the higher the
+   * Float has it, and as narrow as the Case is seen. `out` is how far out of the Cascade the Case
+   * is: held, it has no Float shadow where one would reach into the part of the pane kept clear
+   * below, and on its way there it loses it by degrees.
+   */
+  function castShadow(index: number, at: THREE.Vector3, turnedTo: THREE.Quaternion, sized: THREE.Vector3, out: number) {
+    const shadow = shadows[index];
+    const strength = floats[index];
+    shadow.visible = false;
+    if (!strength) return;
+    const size = sized.x;
+    const up = afloat.up * strength;
+    // The Case's width and its thickness, as much of each as is seen from the front.
+    const seen =
+      closedWidth * Math.abs(sideways.set(1, 0, 0).applyQuaternion(turnedTo).x) +
+      closedDepth * Math.abs(sideways.set(0, 0, 1).applyQuaternion(turnedTo).x);
+    const width = seen * size * SHADOW_WIDTH * (1 - SHADOW_GIVE * up);
+    const flat = Math.min(closedWidth * SHADOW_FLAT, seen * SHADOW_WIDTH * SHADOW_MOST_FLAT) * size;
+    const height = flat * (1 - SHADOW_GIVE * up);
+    under.copy(middle).multiplyScalar(size).applyQuaternion(turnedTo).add(at);
+    under.y -= (footUnder + SHADOW_GAP) * size + height / 2;
+    shadow.position.copy(under);
+    shadow.scale.set(width, height, 1);
+    // There is room for it where its foot at its largest, with the Case at the bottom of its
+    // rise, is clear of the part kept clear below: all of it by a whole Float shadow's height,
+    // and less and less of it nearer, so it neither blinks with the Float nor goes at a stroke.
+    under.y = shadow.position.y + height / 2 - flat * (1 + SHADOW_GIVE);
+    camera.updateMatrixWorld();
+    const foot = downCanvas(under);
+    under.y += flat;
+    const tall = foot - downCanvas(under);
+    const room = THREE.MathUtils.clamp(((1 - kept.below) * canvas.clientHeight - foot) / tall, 0, 1);
+    const darkness = current().float.shadow * strength * (1 - SHADOW_FADE * up) * (1 - out * (1 - room));
+    (shadow.material as THREE.MeshBasicMaterial).opacity = darkness;
+    shadow.visible = darkness > 0.001;
+    // With its Case: over the pane while the Case is out of the Cascade.
+    shadow.layers.set(index === lifted || index === relief?.leaving ? HELD_LAYER : 0);
+  }
+  /** Says in `data-float-shadow` where a Float shadow is drawn and how dark, or that there is none. */
+  function sayShadow(shadow: THREE.Mesh | undefined) {
+    if (!shadow?.visible) {
+      delete canvas.dataset.floatShadow;
+      return;
+    }
+    const { position: at, scale: sized } = shadow;
+    under.set(at.x - sized.x / 2, at.y + sized.y / 2, at.z).project(camera);
+    const left = ((under.x + 1) / 2) * canvas.clientWidth;
+    const top = ((1 - under.y) / 2) * canvas.clientHeight;
+    under.set(at.x + sized.x / 2, at.y - sized.y / 2, at.z).project(camera);
+    const right = ((under.x + 1) / 2) * canvas.clientWidth;
+    const bottom = ((1 - under.y) / 2) * canvas.clientHeight;
+    const darkness = (shadow.material as THREE.MeshBasicMaterial).opacity;
+    const said = [...[left, top, right, bottom].map((edge) => edge.toFixed(1)), darkness.toFixed(3)].join(' ');
+    if (canvas.dataset.floatShadow !== said) canvas.dataset.floatShadow = said;
+  }
+  /** Says in `data-float` where the Float has the front Case, which has this much of it. */
+  function sayFloat(strength: number) {
+    const said = [
+      afloat.rise * strength,
+      THREE.MathUtils.radToDeg(afloat.lean * strength),
+      THREE.MathUtils.radToDeg(afloat.nod * strength),
+      1 + afloat.swell * strength,
+    ]
+      // Without the sign of a nought.
+      .map((value) => Number(value.toFixed(4)) + 0)
+      .join(' ');
+    if (canvas.dataset.float !== said) canvas.dataset.float = said;
+  }
+
   const corner = new THREE.Vector3();
   /** Says in `data-case-box` where on the canvas a Case is about to be drawn, lid and tray. */
   function sayBox(group: THREE.Group) {
@@ -793,15 +951,24 @@ export function createCascadeScene(
 
     const { right, rise, depth } = inUse.cascade;
     const { yaw, roll, size } = inUse.case;
-    const { pushX, pushY, float } = inUse.parallax;
+    const { pushX, pushY } = inUse.parallax;
+    const { float } = inUse;
     // From one side of the scene to the other the wedges turn by the whole of their travel.
     sheen.sheenTurn.value = (THREE.MathUtils.degToRad(inUse.sheen.travel) / 2) * sheenTilt.x;
     sheen.sheenShift.value = SHEEN_COLOUR_SHIFT * sheenTilt.y;
     sheen.sheenStrength.value = inUse.sheen.strength;
     const rad = THREE.MathUtils.degToRad;
+    // Where the Float has a Case that has all of it, at this point of its cycle.
+    const wave = (behind: number) => Math.sin(FULL_TURN * (floated - behind));
+    afloat.rise = wave(0) * float.height;
+    afloat.lean = wave(LEAN_BEHIND) * rad(float.lean);
+    afloat.nod = wave(NOD_BEHIND) * rad(float.nod);
+    afloat.swell = wave(0) * float.swell;
+    afloat.up = wave(0);
     // A passed Case carries on the way the Cases were coming, away from the side the Cascade runs to.
     const exit = -(Math.sign(right) || 1) * EXIT_SIDEWAYS * size;
     cascade.rotation.set(rad(tilt.y * pushY), rad(tilt.x * pushX), 0);
+    cascade.updateMatrix();
     cases.forEach((group, i) => {
       // How many steps behind the front this Case stands; negative once it has been passed.
       const behind = i - (progress ?? target);
@@ -809,15 +976,22 @@ export function createCascadeScene(
       group.visible = behind > PASSED_AT || i === lifted;
       if (behind >= 0) group.position.set(behind * right, behind * rise, -behind * depth);
       else group.position.set(-behind * exit, 0, -behind * EXIT_TOWARDS_CAMERA);
-      // Only the front Case floats. One on its way to the front or away from it floats by as
-      // much as it is there, so the float neither starts nor stops with a jump.
-      group.position.y += Math.sin(time * FLOAT_SPEED) * float * Math.max(0, 1 - Math.abs(behind));
       group.rotation.set(0, rad(yaw), rad(roll));
       group.scale.setScalar(size);
+      // Only the front Case has the Float. One on its way to the front or away from it has as
+      // much of it as it is there, so the Float neither starts nor stops with a jump.
+      floats[i] = Math.max(0, 1 - Math.abs(behind));
+      // It comes to a stop as the Case opens, and returns as it closes.
+      if (i === lifted) floats[i] *= 1 - THREE.MathUtils.smootherstep(openness, 0, 1);
+      // A Case that is out of the Cascade is set afloat where it is taken to, further down.
+      if (i !== lifted && i !== relief?.leaving) {
+        castShadow(i, position.copy(group.position).applyMatrix4(cascade.matrix), facing.copy(cascade.quaternion).multiply(group.quaternion), group.scale, 0);
+        setAfloat(floats[i], group.position, group.quaternion, group.scale);
+      }
     });
     if (lifted !== undefined) {
-      // The lifted Case stands between its place in the Cascade, tilt and float included, and
-      // the held pose, which has neither.
+      // The lifted Case stands between its place in the Cascade, tilt included, and the held
+      // pose, which has none. The Float moves it from there, wherever that is.
       const group = cases[lifted];
       const { held } = inUse;
       // A tilt limit that was lowered since holds for a Case left tilted past it.
@@ -850,8 +1024,10 @@ export function createCascadeScene(
         leaving.visible = true;
         position.set(camera.position.x + closedX + along * paneWidth, camera.position.y + held.y, held.z);
         facing.setFromEuler(heldTurn.set(relief.tilt, relief.yaw, 0));
+        castShadow(relief.leaving, position, facing, scale.setScalar(closedSize), 1);
+        setAfloat(floats[relief.leaving], position, facing, scale);
         pose
-          .compose(position, facing, scale.setScalar(closedSize))
+          .compose(position, facing, scale)
           .premultiply(intoCascade)
           .decompose(leaving.position, leaving.quaternion, leaving.scale);
       }
@@ -871,7 +1047,15 @@ export function createCascadeScene(
         .premultiply(intoCascade)
         .decompose(group.position, group.quaternion, group.scale);
       sayBox(group);
+      castShadow(lifted, position, facing, scale, out);
+      setAfloat(floats[lifted], position, facing, scale);
+      pose
+        .compose(position, facing, scale)
+        .premultiply(intoCascade)
+        .decompose(group.position, group.quaternion, group.scale);
     } else delete canvas.dataset.caseBox;
+    sayFloat(floats[Math.round(target)] ?? 0);
+    sayShadow(shadows[Math.round(target)]);
     // The Cascade goes up with the page: it is drawn through a window on the scene that is as
     // far down as the Approach has got, so it leaves by the top exactly as the page would take
     // it. At the end of the Approach none of it is left on the pane, and it is not drawn.
@@ -895,11 +1079,10 @@ export function createCascadeScene(
     }
   }
 
-  // Frames run only while the pane is on screen. The float never rests, so there they run on,
-  // at the resting rate once the Cascade has caught up with its progress and the cursor.
+  // Frames run only while the pane is on screen. The Float never rests, so there they run on,
+  // every one of them drawn: at fewer the Float would be seen to step.
   let frame = 0;
   let last = 0;
-  let drawn = 0;
   // Whether the frame before this one was drawn with the Cascade in motion.
   let inMotion = false;
   function tick(now: number) {
@@ -907,7 +1090,7 @@ export function createCascadeScene(
     const frameTime = now - last;
     const dt = Math.min(frameTime / 1000, 0.1);
     last = now;
-    time += dt;
+    floated = (floated + dt / current().float.period) % 1;
     progress = progress ?? target;
     bringOut();
     const sheenTowards = state() === 'open' ? cursor : AT_REST;
@@ -919,7 +1102,7 @@ export function createCascadeScene(
       !relief &&
       !movedThisFrame;
     movedThisFrame = false;
-    // Only frames between two drawn in motion count: at rest, frames are skipped on purpose.
+    // Only frames between two drawn in motion count: at rest there is only the Float to draw.
     // Nor do frames with a Case out of the Cascade: that Case is drawn a second time, with its
     // interior, and its frames say nothing of how smooth the Cascade is.
     if (inMotion && !resting && lifted === undefined) judge(frameTime);
@@ -966,11 +1149,7 @@ export function createCascadeScene(
       } else if (state() === 'held') canvas.dataset.case = 'held';
       reportState();
     }
-    // A few milliseconds of slack, so a frame that arrives a little early is not skipped.
-    if (!resting || now - drawn > 1000 / RESTING_FRAME_RATE - 4) {
-      drawn = now;
-      draw();
-    }
+    draw();
     if (visible) frame = requestAnimationFrame(tick);
   }
   function wake() {
@@ -1109,13 +1288,13 @@ export function createCascadeScene(
     get state() {
       return state();
     },
-    keepClear(left, right) {
+    keepClear(left, right, below = 0) {
       // Short of all of it: each side gives way in proportion.
       const most = 0.9;
       const asked = Math.max(0, left) + Math.max(0, right);
       const fit = asked > most ? most / asked : 1;
-      const next = { left: Math.max(0, left) * fit, right: Math.max(0, right) * fit };
-      if (next.left === kept.left && next.right === kept.right) return;
+      const next = { left: Math.max(0, left) * fit, right: Math.max(0, right) * fit, below: THREE.MathUtils.clamp(below, 0, 1) };
+      if (next.left === kept.left && next.right === kept.right && next.below === kept.below) return;
       Object.assign(kept, next);
       wake();
     },
