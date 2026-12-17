@@ -10,7 +10,7 @@ Journey spends its scroll on stepping through the Cascade: a visitor must scroll
 
 Journey becomes two screens long.
 
-**First screen.** The **Index** names the six projects, one entry per Case. The **Cascade** is mirrored: it recedes towards the right, each Case overlapping the one behind it, and a passed Case leaves by the left. Behind the **Active Case** stands the **Backdrop name**, its project's name in ultramarine at one flat strength. Only the Active Case floats. The visitor chooses the Active Case; scrolling does not.
+**First screen.** The **Index** names the six projects, one entry per Case. The **Cascade** is mirrored: it recedes towards the right, each Case overlapping the one behind it, and a passed Case leaves by the left. Behind the **Active Case**, at its foot, stands the **Backdrop name**, its project's name in ultramarine, each letter fading from its top to nothing at its foot. Only the Active Case floats. The visitor chooses the Active Case; scrolling does not.
 
 **The Approach.** Scrolling on, the Active Case alone travels out of the Cascade, down and towards the visitor, and becomes the **Held Case**. The Backdrop name and the other Cases leave with the page. The Index stays.
 
@@ -57,8 +57,9 @@ Numbers refer to the questions of the grilling session that settled them.
 
 ### Backdrop name
 
-- The Active Case's project title, in the design system's display type, in ultramarine, at one flat strength: no gradient. (Q7)
-- It stands behind the Active Case and in front of the Grid, and changes with the Active Case. (Q7)
+- The Active Case's project title, in the design system's display type, in ultramarine, the same size for every project. Every letter is strongest at its top, never at full strength, and fades to nothing at its foot. (Q7, revised by issue 09)
+- It stands behind the Active Case and in front of the Grid, centred on the Stage at the Case's foot: the Case covers the upper part of its letters and the rest shows below it. (Q7, issue 09)
+- It changes with the Active Case: the old name goes at once and the new one wipes in letter by letter, from its first to its last. (Issue 09)
 - It stays on the first screen and leaves by the top during the Approach. (Q7)
 - There is no glow behind the Active Case. The Grid, the Ribbon and the Pointer halo are its background. (Q6)
 
@@ -92,7 +93,7 @@ Numbers refer to the questions of the grilling session that settled them.
 
 ### Not taken from the reference
 
-The search field, the "Shop" button and its arrows, the magnifier of the mobile recording, the blur of the neighbours, the coloured ball beside the item, the gradient on the name and the glow. (Q6, Q21)
+The search field, the "Shop" button and its arrows, the magnifier of the mobile recording, the blur of the neighbours, the coloured ball beside the item and the glow. (Q6, Q21) The gradient on the name was dropped too, and taken back in issue 09.
 
 ## Testing Decisions
 
@@ -111,4 +112,4 @@ Existing tests that assert "scrolling one step makes the next project active" de
 - Vocabulary is in `GLOSSARY.md`: Index, Role line, Backdrop name and Approach are new; Journey, Active Case, Held Case, Details card and Cascade changed; Veil is gone.
 - The reversal of the Cascade spec's navigation model is recorded in `docs/adr/0002-the-visitor-chooses-the-active-case-and-scroll-is-the-approach.md`.
 - Supersedes the navigation model and layout of `.scratch/journey-cascade/spec.md` and the pick-up gestures of `.scratch/held-case/`.
-- Broken into eight tickets under `issues/`.
+- Broken into eight tickets under `issues/`; a ninth revises the Backdrop name.
