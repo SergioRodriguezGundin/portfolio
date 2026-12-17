@@ -141,17 +141,6 @@ const projects = (await getCollection('projects'))
           ))
         }
       </ol>
-      {/* Opens the Held Case and closes it. Only the Cascade has it: the script labels it, and shows
-          it while the Case is held. The Details card's parts marked `data-wipe` wipe in, in `--i`
-          order, each time the Case arrives. */}
-      <button
-        type='button'
-        class='journey__action sp-btn sp-btn--primary'
-        data-action
-        data-wipe
-        style='--i: 7'
-        hidden
-      ></button>
     </div>
   </div>
 </section>
@@ -171,8 +160,6 @@ const projects = (await getCollection('projects'))
   .journey__caption { display: none; }
   /* A box of its own only on a narrow screen, where it holds the caption under the name. */
   .journey__backdrop { display: contents; }
-  .journey__action { align-self: flex-start; }
-  .journey__action[hidden] { display: none; }
   .journey__list {
     display: flex;
     flex-direction: column;
@@ -506,11 +493,6 @@ const projects = (await getCollection('projects'))
       inset: 0 0 auto 0;
       max-height: 100%;
       overflow: hidden;
-    }
-    /* The button stays in sight while a long project's card is scrolled. */
-    .journey[data-cascade] .journey__action {
-      position: sticky;
-      bottom: 0;
     }
     /* Room at the right and the bottom for the hard shadows of the key ideas. */
     .journey[data-cascade] .journey__ideas { padding: 0 var(--space-1) var(--space-1) 0; }

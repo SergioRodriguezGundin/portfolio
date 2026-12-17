@@ -6,8 +6,7 @@
 // and the scroll from the first to the second is the Approach, which brings the Active Case out
 // of the Cascade to be the Held Case, exactly as far as the page has scrolled. A click on the
 // Active Case scrolls through it. Only once the Case is held is the Details card shown; a drag
-// then turns the Case and a click on it opens or closes it, as the card's button does without a
-// pointer. Esc, a click outside it, on the Details card and the Index too, and scrolling close an open Case, and none of them returns it
+// then turns the Case and a click on it opens or closes it. Esc, a click outside it, on the Details card and the Index too, and scrolling close an open Case, and none of them returns it
 // to the Cascade: only scrolling back does. Choosing another project while a Case is held, in the
 // Index or with the arrow keys, relieves the Held Case with that project's.
 
@@ -25,15 +24,6 @@ const DRAG_DISTANCE = 50;
 const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
 
 type Scene = import('./cascade-scene').CascadeScene;
-/**
- * The Details card's button in each state of the scene: what it says, and what a press does. It
- * always says what the next press does, so it goes ahead of `data-case`: it says "Close" from
- * the start of the opening, when a press is kept until the opening ends, and "Open" from the
- * start of the closing. With the Case in the Cascade there is no card, and no button.
- */
-const OPEN = { label: 'Open', press: (scene: Scene) => scene.open() };
-const CLOSE = { label: 'Close', press: (scene: Scene) => scene.close() };
-const BUTTON = { cascade: OPEN, held: OPEN, closing: OPEN, opening: CLOSE, open: CLOSE };
 
 /**
  * Whether Journey has arrived: always, unless the Passage into it is on (`passage.ts`) and the
@@ -64,7 +54,6 @@ async function mount(section: HTMLElement) {
   const pane = section.querySelector<HTMLElement>('[data-pane]');
   const counter = section.querySelector<HTMLElement>('[data-counter]');
   const entries = [...section.querySelectorAll<HTMLElement>('article')];
-  const button = section.querySelector<HTMLButtonElement>('[data-action]');
   const card = section.querySelector<HTMLElement>('[data-card]');
   const backdropName = section.querySelector<HTMLElement>('[data-backdrop-name]');
   const indexColumn = section.querySelector<HTMLElement>('[data-index]');
@@ -72,7 +61,7 @@ async function mount(section: HTMLElement) {
   const indexEntries = [...section.querySelectorAll<HTMLButtonElement>('[data-index] button')];
   // Each project's period and Role line, for under the Backdrop name on a narrow screen.
   const captions = [...section.querySelectorAll<HTMLElement>('[data-caption] > p')];
-  if (!pane || !counter || !button || !card || !backdropName || entries.length < 2) return;
+  if (!pane || !counter || !card || !backdropName || entries.length < 2) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !canDraw3D()) return;
 
   const narrow = matchMedia(MOBILE_QUERY);
@@ -119,10 +108,8 @@ async function mount(section: HTMLElement) {
     // Upgraded first, so the scene is built on a pane that already has its size and colour.
     section.dataset.cascade = '';
     scene = createCascadeScene(pane, model, prints, cascadeSettings, (state) => {
-      button.textContent = BUTTON[state].label;
-      // The Details card and its button are there only while the Case is held (`data-held`).
+      // The Details card is there only while the Case is held (`data-held`).
       section.toggleAttribute('data-held', state !== 'cascade');
-      button.hidden = state === 'cascade';
     });
   } catch {
     delete section.dataset.cascade;
@@ -272,17 +259,10 @@ async function mount(section: HTMLElement) {
     });
   });
 
-  // The button opens the Held Case and closes it, so neither needs a pointer.
-  button.textContent = BUTTON[scene.state].label;
-  button.addEventListener('click', () => {
-    if (arrived()) BUTTON[scene.state].press(scene);
-  });
-
   // A click on the Details card or on the Index is a click outside the open Case, and closes it.
-  // The button does its own opening and closing, and a drag that selected the card's text is no click.
+  // A drag that selected the card's text is no click.
   for (const text of [card, indexColumn]) {
-    text?.addEventListener('click', (event) => {
-      if (event.target instanceof Element && event.target.closest('[data-action]')) return;
+    text?.addEventListener('click', () => {
       if (getSelection()?.isCollapsed === false) return;
       scene.close();
     });

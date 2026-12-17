@@ -414,43 +414,6 @@ test.describe('with a finger', () => {
   });
 });
 
-test.describe('with the keyboard only', () => {
-  /** The Details card's button, whatever it says. */
-  const cardButton = (page: Page) => journeyOf(page).locator('[data-action]');
-
-  test.beforeEach(async ({ page }) => {
-    await cardButton(page).focus();
-    await expect(cardButton(page)).toBeFocused();
-    await expectOnSecondScreen(page);
-  });
-
-  test('the button opens the Case and closes it, says only "Open" and "Close", and keeps focus', async ({ page }) => {
-    await expect(cardButton(page)).toHaveAccessibleName('Open');
-    await page.keyboard.press('Enter');
-    // It says what the next press does from the start of the opening.
-    await expect(cardButton(page)).toHaveAccessibleName('Close');
-    await expectCase(page, 'open');
-    await expect(cardButton(page)).toHaveAccessibleName('Close');
-    await expect(cardButton(page)).toBeFocused();
-
-    await page.keyboard.press('Enter');
-    await expect(cardButton(page)).toHaveAccessibleName('Open');
-    await expectCase(page, 'held');
-    await expect(cardButton(page)).toBeFocused();
-    await expectActive(page, 0);
-    await expectOnSecondScreen(page);
-  });
-
-  test('Esc closes a Case that the button opened', async ({ page }) => {
-    await page.keyboard.press('Enter');
-    await expectCase(page, 'open');
-    await page.keyboard.press('Escape');
-    await expectCase(page, 'held');
-    await expect(cardButton(page)).toHaveAccessibleName('Open');
-    await expectOnSecondScreen(page);
-  });
-});
-
 test('over the Held Case the cursor is a hand, and nowhere else on the pane', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a finger has no cursor');
   const { width, height } = page.viewportSize()!;
