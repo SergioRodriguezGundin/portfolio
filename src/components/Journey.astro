@@ -261,16 +261,16 @@ const projects = (await getCollection('projects'))
   .journey[data-cascade] .journey__backdrop-name {
     position: absolute;
     left: 50%;
-    top: 76%;
+    top: 78%;
     z-index: -1;
     display: block;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -5%);
     translate: 0 calc(var(--approached, 0) * -100svh);
     font-family: var(--font-display);
     font-size: calc(0.11 * var(--stage-width));
     line-height: 1.02;
     white-space: nowrap;
-    color: var(--ultramarine);
+    color: var(--night);
     pointer-events: none;
     user-select: none;
   }
@@ -279,7 +279,7 @@ const projects = (await getCollection('projects'))
     display: inline-block;
     white-space: nowrap;
   }
-  /* A letter is ultramarine at `--backdrop-strength` at its top and fades to nothing at its foot:
+  /* A letter is night at `--backdrop-strength` at its top and fades to nothing at its foot:
      the one gradient on the page besides the photo scrim. Each letter is a box of its own, so the
      headline's tight spacing is a margin here: as letter-spacing it would leave the edge of a
      glyph outside its box, unpainted. For the same reason the box reaches down past the line, to

@@ -127,7 +127,7 @@ The line of ten words at most that says what he was in a project and for whom, s
 _Avoid_: summary, subtitle, description
 
 **Backdrop name**:
-The Active Case's project name in display type, in ultramarine, standing behind the Active Case and in front of the Grid, at the Case's foot: the Case covers the upper part of its letters and the rest shows below it. Every letter is strongest at its top, never at full strength, and fades to nothing at its foot. It is the same size for every project. It changes with the Active Case: the old name goes at once and the new one wipes in letter by letter, from its first letter to its last. It leaves with the page during the Approach, and comes back with it whole.
+The Active Case's project name in display type, in night, standing behind the Active Case and in front of the Grid, at the Case's foot: the Case covers the upper part of its letters and the rest shows below it. Every letter is strongest at its top, never at full strength, and fades to nothing at its foot. It is the same size for every project. It changes with the Active Case: the old name goes at once and the new one wipes in letter by letter, from its first letter to its last. It leaves with the page during the Approach, and comes back with it whole.
 _Avoid_: Name heading, Cover title, watermark, glow, ghost text
 
 **Details card**:

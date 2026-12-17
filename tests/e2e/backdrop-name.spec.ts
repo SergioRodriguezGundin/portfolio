@@ -3,8 +3,8 @@ import { expect, test, type Page } from './opened';
 // The Backdrop name: the Active Case's project title, behind the Active Case and in front of the
 // Grid, on the first screen of Journey. The literals are the spec's, not read from the content.
 const names = ['Fanship', 'Celonis', 'Dixper', 'La Liga Fantasy', 'Bankinter', 'Dreamfit'];
-/** The design system's ultramarine. */
-const ULTRAMARINE = 'rgb(9, 16, 236)';
+/** The design system's night. */
+const NIGHT = 'rgb(1, 3, 0)';
 
 const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
 const backdropName = (page: Page) => journeyOf(page).locator('[data-backdrop-name]');
@@ -49,13 +49,13 @@ test.describe('in the Cascade', () => {
     await expect(backdropName(page)).toHaveText(names[1]);
   });
 
-  test('it is in ultramarine and display type, with no shadow or blur', async ({ page }) => {
+  test('it is in night and display type, with no shadow or blur', async ({ page }) => {
     await expect(backdropName(page)).toHaveText(names[0]);
     const style = await backdropName(page).evaluate((el) => {
       const { color, fontFamily, textShadow, filter } = getComputedStyle(el);
       return { color, fontFamily, textShadow, filter };
     });
-    expect(style.color).toBe(ULTRAMARINE);
+    expect(style.color).toBe(NIGHT);
     expect(style.fontFamily).toContain('Audiowide');
     expect(style.textShadow).toBe('none');
     expect(style.filter).toBe('none');
@@ -72,11 +72,11 @@ test.describe('in the Cascade', () => {
       }),
     );
     for (const fade of fades) {
-      // Painted by its own gradient alone: ultramarine at less than full strength, down to nothing.
+      // Painted by its own gradient alone: night at less than full strength, down to nothing.
       expect(fade.backgroundClip).toBe('text');
       expect(fade.webkitTextFillColor).toBe('rgba(0, 0, 0, 0)');
       expect(fade.backgroundImage).toMatch(/^linear-gradient\(/);
-      // Its first colour is ultramarine with some transparency, and its last is fully transparent.
+      // Its first colour is night with some transparency, and its last is fully transparent.
       const strength = Number(fade.backgroundImage.match(/(?:\/ |, )(0?\.\d+)\)/)?.[1]);
       expect(strength, fade.backgroundImage).toBeGreaterThan(0);
       expect(strength).toBeLessThan(1);

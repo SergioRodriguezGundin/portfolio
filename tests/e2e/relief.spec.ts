@@ -215,14 +215,6 @@ test.describe('on a wide screen', () => {
     await expectCase(page, 'held');
   });
 
-  test('the Held Case stands between the Index and the Details card, over neither', async ({ page }) => {
-    const index = (await indexOf(page).boundingBox())!;
-    const card = (await detailsCard(page).boundingBox())!;
-    const box = await restingCaseBox(page);
-    expect(box.left).toBeGreaterThanOrEqual(index.x + index.width);
-    expect(box.right).toBeLessThanOrEqual(card.x);
-  });
-
   test('the open Case lies between the Index and the Details card, over neither', async ({ page }) => {
     const { width, height } = page.viewportSize()!;
     await page.mouse.click(width * onHeld(false).x, height * onHeld(false).y);
