@@ -70,7 +70,7 @@ export const cascadeSettings: CascadeSettings = {
     sheen: { travel: 25, strength: 0.62 },
   },
   mobile: {
-    camera: { posX: 0.25, posY: -0.55, dolly: 3.9, fov: 56 },
+    camera: { posX: 0.25, posY: 0, dolly: 3.9, fov: 56 },
     case: { yaw: -26, roll: -4, size: 1.28 },
     cascade: { right: 0.38, rise: 0.3, depth: 1.08 },
     parallax: { pushX: 2, pushY: 2, float: 0.01 },

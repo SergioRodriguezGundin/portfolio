@@ -130,13 +130,13 @@ import Portrait from '@components/Portrait.astro';
       /* The portrait runs wider than the screen so it fills the section. */
       --pw: min(150vw, calc(62svh * 1012 / 840));
       /* The Role word rises above the head; the hair overlaps its lower edge. */
-      --role-bottom: calc(var(--ph) * 0.9);
+      --role-bottom: calc(var(--ph) * 1.1);
     }
     .intro :global(.sp-portrait) { width: var(--pw); flex: none; }
     .intro__head { top: var(--space-6); left: var(--space-4); }
-    .intro__head h1 { font-size: 38px; }
+    .intro__head h1 { font-size: 32px; }
     .intro__break { display: inline; }
-    .intro__sticker { left: var(--space-4); }
+    .intro__sticker { left: var(--space-4); bottom: calc(var(--role-bottom) - 0.5 * var(--sticker-size) - 12px); }
     .intro__sticker::after { bottom: -12px; height: var(--space-1); }
   }
 </style>
