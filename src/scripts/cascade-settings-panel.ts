@@ -12,7 +12,16 @@ const RANGES: { [Group in keyof SceneSettings]: Record<keyof SceneSettings[Group
   camera: { posX: [-4, 4, 0.01], posY: [-3, 3, 0.01], dolly: [1, 16, 0.05], fov: [8, 90, 1] },
   case: { yaw: [-80, 80, 1], roll: [-30, 30, 0.5], size: [0.3, 2, 0.01] },
   cascade: { right: [-2, 2, 0.01], rise: [-1.5, 1.5, 0.01], depth: [0, 3, 0.01] },
-  parallax: { pushX: [0, 15, 0.1], pushY: [0, 15, 0.1], float: [0, 0.15, 0.005] },
+  parallax: { pushX: [0, 15, 0.1], pushY: [0, 15, 0.1] },
+  float: {
+    height: [0, 0.15, 0.005],
+    lean: [0, 10, 0.1],
+    nod: [0, 10, 0.1],
+    swell: [0, 0.05, 0.001],
+    // Never zero: a cycle takes some time.
+    period: [0.5, 12, 0.1],
+    shadow: [0, 1, 0.01],
+  },
   held: {
     x: [-2, 2, 0.01],
     y: [-2, 2, 0.01],

@@ -107,12 +107,20 @@ The black plastic piece inside a Case that holds the Disc. Its rim reaches the g
 _Avoid_: carcasa, shell, frame, insert
 
 **Active Case**:
-The Case at the front of the Cascade: the one whose entry is filled in the Index, whose name is the Backdrop name, and the only one that floats. The visitor chooses it, in the Index, on the Cascade or with the arrow keys; scrolling the page does not change it.
+The Case at the front of the Cascade: the one whose entry is filled in the Index, whose name is the Backdrop name, and the only one with the Float. The visitor chooses it, in the Index, on the Cascade or with the arrow keys; scrolling the page does not change it.
 _Avoid_: selected card, current slide, selected Case
 
 **Held Case**:
 The Active Case once the Approach has brought it out of the Cascade, to turn and open. There is at most one. Choosing another entry of the Index while a Case is held relieves it: it leaves by the left and the new one arrives from the right, already held.
 _Avoid_: selected Case, focused Case, zoomed Case, picked-up Case
+
+**Float**:
+The slow, endless movement of the Active Case, as if it hung in the air: it rises and sinks, leans a little to one side and the other, nods a little towards the visitor and away, and grows and shrinks by almost nothing, all in one cycle that repeats without a seam. The leaning and the nodding are as the visitor sees them, the same in the Cascade and held. It moves the Case around the way it stands, however the visitor has left it turned, and never changes its shape. It is one movement that stays with the Active Case in the Cascade, through the Approach and as the Held Case; it passes gradually from one Case to the next when the Active Case changes. It comes to a stop while the Held Case opens, stays still while it is open, and returns as it closes.
+_Avoid_: bob, hover, idle animation, levitation, wobble
+
+**Float shadow**:
+The soft, blurred patch of night under the foot of the Case with the Float, in front of the Backdrop name: smaller and fainter as the Case rises, wider and darker as it sinks. It belongs to the Case, not to a place: it travels under it through the Approach, is as strong as that Case's Float, so it fades away as the Held Case opens and with a Case that is relieved, and narrows as the Held Case is turned edge-on. It is never drawn over the Details card: on a narrow screen with no room between the Held Case's foot and the card, there is none. It is the one soft shadow in the portfolio; every other shadow is the design system's hard one.
+_Avoid_: drop shadow, contact shadow, shadow (on its own), glow
 
 **Approach**:
 The stretch of scroll inside Journey in which the Active Case alone travels out of the Cascade, down and towards the visitor, to become the Held Case, while the Backdrop name and the other Cases leave with the page. It follows the scroll exactly and scrolling back undoes it. A click on the Active Case scrolls through it.

@@ -119,15 +119,19 @@ async function mount(section: HTMLElement) {
   // On a wide screen the Held Case stands between the Index and the Details card, open or closed: the scene keeps
   // clear of the pane from its left edge to the Index's right one, and from the card's left edge
   // to its right one. On a narrow screen the card has the lower half, and the whole width is the
-  // Case's.
+  // Case's: there the scene keeps the Held Case's Float shadow out of the Details card's part of the pane.
   function keepTextClear() {
-    const { left, right, width } = pane!.getBoundingClientRect();
-    if (narrow.matches || !width) return scene.keepClear(0, 0);
+    const { left, right, bottom, width, height } = pane!.getBoundingClientRect();
+    if (!width) return scene.keepClear(0, 0);
+    if (narrow.matches) return scene.keepClear(0, 0, (bottom - card!.getBoundingClientRect().top) / height);
     // Where the Index is not shown it has no box, and takes no room.
     const indexRight = indexColumn?.getClientRects().length ? indexColumn.getBoundingClientRect().right : left;
     scene.keepClear((indexRight - left) / width, (right - card!.getBoundingClientRect().left) / width);
   }
-  new ResizeObserver(keepTextClear).observe(pane);
+  // The Details card is as tall as the Active Case's entry, so its top moves with the Active Case.
+  const textMoved = new ResizeObserver(keepTextClear);
+  textMoved.observe(pane);
+  textMoved.observe(card!);
   keepTextClear();
 
   // Each project's name, as its entry of the Details card says it: the Backdrop name is the Active Case's.

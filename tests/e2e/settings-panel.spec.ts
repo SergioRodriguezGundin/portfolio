@@ -9,7 +9,9 @@ const groups = {
   camera: ['posX', 'posY', 'dolly', 'fov'],
   case: ['yaw', 'roll', 'size'],
   cascade: ['right', 'rise', 'depth'],
-  parallax: ['pushX', 'pushY', 'float'],
+  parallax: ['pushX', 'pushY'],
+  // The Float: how far each of its four movements goes, how long a cycle takes, and how dark the Float shadow is.
+  float: ['height', 'lean', 'nod', 'swell', 'period', 'shadow'],
   // The Held Case: where it stands closed, how it lies open, how far it tilts, and its times.
   held: ['x', 'y', 'z', 'heldSize', 'openSize', 'openFill', 'openShift', 'tiltLimit', 'openTime', 'closeTime', 'reliefTime'],
   // The Approach: the stretch of it over which the Active Case travels.
