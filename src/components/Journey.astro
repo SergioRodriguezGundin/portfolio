@@ -257,7 +257,9 @@ const projects = (await getCollection('projects'))
      Grid. It stands at the Active Case's foot, centred on the Stage: the Case covers the upper
      part of its letters and the rest shows below it. It belongs to the first screen: through the
      Approach it goes up with the page, as the Cascade does in the scene, by as much as the script
-     says in `--approached`. Its size and place are tuned by eye: the longest title fits the screen. */
+     says in `--approached`, and by its own height on top: a screen alone would leave its foot
+     showing at the top of the second, as tall as the name is past the 14% under its top. Its size
+     and place are tuned by eye: the longest title fits the screen. */
   .journey[data-cascade] .journey__backdrop-name {
     position: absolute;
     left: 50%;
@@ -265,7 +267,7 @@ const projects = (await getCollection('projects'))
     z-index: -1;
     display: block;
     transform: translate(-50%, -5%);
-    translate: 0 calc(var(--approached, 0) * -100svh);
+    translate: 0 calc(var(--approached, 0) * (-100svh - 100%));
     font-family: var(--font-display);
     font-size: calc(0.11 * var(--stage-width));
     line-height: 1.02;
@@ -432,7 +434,7 @@ const projects = (await getCollection('projects'))
       display: block;
       width: 100%;
       transform: translateY(-50%);
-      translate: 0 calc(var(--approached, 0) * -100svh);
+      translate: 0 calc(var(--approached, 0) * (-100svh - 100%));
       pointer-events: none;
     }
     .journey[data-cascade] .journey__backdrop-name {
