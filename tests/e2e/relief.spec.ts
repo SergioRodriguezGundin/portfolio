@@ -12,7 +12,6 @@ const indexOf = (page: Page) => journeyOf(page).getByRole('navigation', { name: 
 const entry = (page: Page, i: number) => indexOf(page).getByRole('button').nth(i);
 const detailsCard = (page: Page) => journeyOf(page).locator('[data-card]');
 const activeEntry = (page: Page) => detailsCard(page).locator('article[data-active]');
-const button = (page: Page) => detailsCard(page).getByRole('button');
 /** The 3D scene's canvas, which says where the Active Case is: in the Cascade, held or open. */
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
 const expectCase = (page: Page, state: 'cascade' | 'held' | 'open') =>
@@ -112,21 +111,18 @@ test('with the Case open, a click on the Active Case\x27s entry of the Index clo
   await expectOnSecondScreen(page);
 });
 
-test('a relief with the Case open leaves the new Case closed, and the button reads "Open"', async ({ page, isMobile }) => {
+test('a relief with the Case open leaves the new Case closed', async ({ page, isMobile }) => {
   const { width, height } = page.viewportSize()!;
   const point = onHeld(isMobile);
   await page.mouse.click(width * point.x, height * point.y);
   await expectCase(page, 'open');
-  await expect(button(page)).toHaveText('Close');
 
   await page.keyboard.press('ArrowRight');
   await expectActive(page, 1);
-  await expect(button(page)).toHaveText('Open');
   await expectCase(page, 'held');
   // It stays closed.
   await page.waitForTimeout(1000);
   await expectCase(page, 'held');
-  await expect(button(page)).toHaveText('Open');
   await expectOnSecondScreen(page);
 });
 
@@ -184,7 +180,6 @@ test('a click on another entry changes the Details card to that project, and the
   await entry(page, 3).click();
   await expectActive(page, 3);
   await expectCase(page, 'held');
-  await expect(button(page)).toHaveText('Open');
   await expectOnSecondScreen(page);
   // And back to an earlier one.
   await entry(page, 1).click();

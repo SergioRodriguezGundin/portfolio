@@ -4,8 +4,6 @@ const journeyOf = (page: Page) => page.getByRole('region', { name: 'Journey' });
 const activeEntry = (page: Page) => journeyOf(page).locator('article[data-active]');
 const sceneCanvas = (page: Page) => journeyOf(page).locator('canvas[aria-hidden="true"]');
 const detailsCard = (page: Page) => journeyOf(page).locator('[data-card]');
-/** The button that opens the Held Case and closes it, whatever it says. */
-const caseButton = (page: Page) => journeyOf(page).locator('[data-action]');
 /** What the first project's Details card says under its name: the spec's words, not read from the content. */
 const description = (page: Page) => activeEntry(page).getByText(/^Fanship was conceived/);
 const keyIdeas = (page: Page) => activeEntry(page).getByRole('list', { name: 'Key ideas' });
@@ -19,11 +17,9 @@ const expectActive = (page: Page, name: string) =>
 async function expectNotShown(page: Page) {
   await expect(detailsCard(page)).toHaveCSS('opacity', '0');
   await expect(detailsCard(page)).toHaveCSS('pointer-events', 'none');
-  await expect(caseButton(page)).toBeHidden();
 }
 async function expectShown(page: Page) {
   await expect(detailsCard(page)).toHaveCSS('opacity', '1');
-  await expect(caseButton(page)).toBeVisible();
 }
 
 /** Scrolls the page to a point of Journey, in screens from its top: 0 is the first screen, 1 the second. */
@@ -64,7 +60,6 @@ test('on the second screen it shows the Active Case\x27s project, and scrolling 
   await expectShown(page);
   await expectActive(page, 'Celonis');
   await expect(activeEntry(page).getByRole('heading')).toBeInViewport();
-  await expect(caseButton(page)).toHaveAccessibleName('Open');
 
   await scrollToJourney(page, 0);
   await expectCase(page, 'cascade');
@@ -84,7 +79,6 @@ test('it wipes in, in order, each time the Case arrives', async ({ page, isMobil
       description: 'article[data-active] p[data-wipe]',
       ideas: 'article[data-active] [aria-label="Key ideas"]',
       stack: 'article[data-active] [aria-label="Stack"]',
-      button: '[data-action]',
     };
     document.addEventListener('animationstart', (event) => {
       if (event.animationName !== 'sp-wipe-in' || !(event.target instanceof Element)) return;
@@ -95,7 +89,7 @@ test('it wipes in, in order, each time the Case arrives', async ({ page, isMobil
   });
   const wipes = () => page.evaluate(() => (window as unknown as { wipes: string[] }).wipes.splice(0));
   // On a narrow screen the stack is not shown, and does not wipe in.
-  const order = ['title', 'meta', 'description', 'ideas', ...(isMobile ? [] : ['stack']), 'button'];
+  const order = ['title', 'meta', 'description', 'ideas', ...(isMobile ? [] : ['stack'])];
 
   await scrollToJourney(page, 0.6);
   await page.waitForTimeout(1_000);
@@ -136,20 +130,15 @@ test.describe('on a narrow screen', () => {
     expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0);
   });
 
-  test('it shows the name, employer, role, period, description, key ideas and the button', async ({ page }) => {
+  test('it shows the name, employer, role, period, description and key ideas', async ({ page }) => {
     await expect(activeEntry(page).getByRole('heading')).toBeInViewport();
     await expect(activeEntry(page).getByRole('definition')).toHaveText(['Dixper', 'Lead Software Engineer', '2025 - Present']);
-    for (const part of [activeEntry(page).getByRole('definition').first(), description(page), keyIdeas(page), caseButton(page)]) {
+    for (const part of [activeEntry(page).getByRole('definition').first(), description(page), keyIdeas(page)]) {
       await expect(part).toBeVisible();
       const box = (await part.boundingBox())!;
       expect(box.width).toBeGreaterThan(40);
     }
     await expect(keyIdeas(page).getByRole('listitem')).toHaveText(['Real-time game events', 'Custom game UI', 'Lead Engineer']);
-    // Fanship has the most to say: its card scrolls, and the button stays in sight.
-    await expect(caseButton(page)).toBeInViewport({ ratio: 1 });
-    const card = (await detailsCard(page).boundingBox())!;
-    const button = (await caseButton(page).boundingBox())!;
-    expect(button.y + button.height).toBeLessThanOrEqual(card.y + card.height);
   });
 
   test('scrolling a long project\x27s card past its end does not scroll the page, which would close an open Case', async ({ page }) => {
@@ -176,9 +165,9 @@ test.describe('on a narrow screen', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test('it has no strip to tap: its only button is the Case\x27s', async ({ page }) => {
+  test('it has no strip to tap, and no button', async ({ page }) => {
     await expect(journeyOf(page).getByRole('button', { name: 'Project details' })).toHaveCount(0);
-    await expect(detailsCard(page).getByRole('button')).toHaveCount(1);
+    await expect(detailsCard(page).getByRole('button')).toHaveCount(0);
   });
 
   test('it shows no stack or milestones, and keeps them in the accessibility tree', async ({ page }) => {
