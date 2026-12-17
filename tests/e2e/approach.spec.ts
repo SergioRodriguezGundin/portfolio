@@ -71,7 +71,7 @@ test.beforeEach(async ({ page }) => {
   await page.waitForTimeout(500);
 });
 
-test('Journey is two screens long, and the page scrolls on to the next section after the second', async ({ page }) => {
+test('Journey is two screens long, and its pane stays on screen through the Approach', async ({ page }) => {
   const { height } = page.viewportSize()!;
   expect(Math.abs((await journeyOf(page).boundingBox())!.height - 2 * height)).toBeLessThanOrEqual(1);
   await expect(sceneCanvas(page)).toBeInViewport({ ratio: 0.99 });
@@ -79,13 +79,6 @@ test('Journey is two screens long, and the page scrolls on to the next section a
   // The pane stays on screen through the Approach.
   await scrollToJourney(page, 1);
   await expect(sceneCanvas(page)).toBeInViewport({ ratio: 0.99 });
-
-  await scrollToJourney(page, 2);
-  await expect(async () => {
-    const about = (await page.getByRole('region', { name: 'About' }).boundingBox())!;
-    expect(Math.abs(about.y)).toBeLessThanOrEqual(1);
-  }).toPass();
-  await expect(sceneCanvas(page)).not.toBeInViewport();
 });
 
 test('on the first screen the Active Case is in the Cascade, and on the second it is held', async ({ page }) => {

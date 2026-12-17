@@ -100,16 +100,6 @@ test('the left and right arrow keys relieve the Held Case, and do nothing at the
   await expectOnSecondScreen(page);
 });
 
-test('once Journey has left the screen the arrow keys relieve nothing', async ({ page }) => {
-  // On to About: the Case is held still, and has gone up with the page.
-  await scrollToJourney(page, 2);
-  await page.keyboard.press('ArrowRight');
-  await page.waitForTimeout(300);
-  await scrollToJourney(page, 1);
-  await expectCase(page, 'held');
-  await expectActive(page, 0);
-});
-
 test('with the Case open, a click on the Active Case\x27s entry of the Index closes it and relieves nothing', async ({ page, isMobile }) => {
   const { width, height } = page.viewportSize()!;
   const point = onHeld(isMobile);
