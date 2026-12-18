@@ -16,7 +16,7 @@ import Portrait from '@components/Portrait.astro';
   <div class='intro__layer' data-layer='near'>
     <header class='intro__head'>
       <h1>
-        Hi! I'm<br />Sergio<br />Rodríguez <br class='intro__break' /><span class='intro__last'>Gundín<svg
+        Hi! I'm <br class='intro__break' />Sergio<br />Rodríguez <span class='intro__last'>Gundín<svg
             class='intro__smile'
             viewBox='0 0 5 5'
             aria-hidden='true'><PixelSmile /></svg
@@ -80,7 +80,6 @@ import Portrait from '@components/Portrait.astro';
     top: var(--space-12);
     left: calc(var(--stage-gutter) + var(--space-12));
   }
-  .intro__break { display: none; }
   /* The Pixel smile ends the last line, as tall as the capitals, and never goes to a line of its own. */
   .intro__last { white-space: nowrap; }
   .intro__smile {
@@ -88,7 +87,9 @@ import Portrait from '@components/Portrait.astro';
     width: 0.7em;
     height: 0.7em;
     margin-left: 0.22em;
-    fill: currentColor;
+    fill: var(--tennis-ball);
+    /* The design system's hard shadow, in proportion to the type. */
+    filter: drop-shadow(0.06em 0.06em 0 var(--night));
   }
   .intro__head h1 {
     font-family: var(--font-display);
@@ -150,8 +151,10 @@ import Portrait from '@components/Portrait.astro';
     }
     .intro :global(.sp-portrait) { width: var(--pw); flex: none; }
     .intro__head { top: var(--space-6); left: var(--space-4); }
-    .intro__head h1 { font-size: 32px; }
-    .intro__break { display: inline; }
+    /* Two lines, "Hi! I'm Sergio" and "Rodríguez Gundín", as large as fits the screen's width,
+       so the heading clears the Role word. */
+    .intro__head h1 { font-size: min(32px, 7.3vw); }
+    .intro__break { display: none; }
     .intro__sticker { left: var(--space-4); bottom: calc(var(--role-bottom) - 0.5 * var(--sticker-size) - 12px); }
     .intro__sticker::after { bottom: -12px; height: var(--space-1); }
   }

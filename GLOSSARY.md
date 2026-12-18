@@ -58,11 +58,11 @@ _Avoid_: loader, splash, preloader
 The first section: who he is.
 
 **Name heading**:
-The heading of Intro: the greeting "Hi! I'm" on a line of its own, then his name, "Sergio Rodríguez Gundín", with a Pixel smile after it.
+The heading of Intro: the greeting "Hi! I'm", then his name, "Sergio Rodríguez Gundín", with a Pixel smile after it, in tennis-ball with the design system's hard shadow. On a wide screen the greeting has a line of its own; on a narrow one the heading is two lines, "Hi! I'm Sergio" and "Rodríguez Gundín", so it clears the Role word.
 _Avoid_: logo, title
 
 **Pixel smile**:
-The small smiling face drawn in squares on a five-by-five grid: two eyes and a smile, always the same. It stands at the end of the Name heading and between the repetitions of the phrase in the Connect ring.
+The small smiling face drawn in squares on a five-by-five grid: two eyes and a smile, always the same shape; its colour is the place's own. It stands at the end of the Name heading and between the repetitions of the phrase in the Connect ring.
 _Avoid_: smiley, emoji, icon, face (on its own)
 
 **Portrait**:
