@@ -1,8 +1,9 @@
 ---
-// Intro: the Name heading, the Role word behind the portrait and the Role sticker
+// Intro: the Name heading (the greeting, his name and a Pixel smile), the Role word behind the portrait and the Role sticker
 // beside it. The Grid is in its markup, and stays there only with reduced
 // motion (see `grid.ts`). The section has no paper of its own: the page's shows through.
 import Grid from '@components/Grid.astro';
+import PixelSmile from '@components/PixelSmile.astro';
 import Portrait from '@components/Portrait.astro';
 ---
 
@@ -14,7 +15,13 @@ import Portrait from '@components/Portrait.astro';
       first and fastest (see `passage.css`). */}
   <div class='intro__layer' data-layer='near'>
     <header class='intro__head'>
-      <h1>Sergio<br />Rodríguez <br class='intro__break' />Gundín</h1>
+      <h1>
+        Hi! I'm<br />Sergio<br />Rodríguez <br class='intro__break' /><span class='intro__last'>Gundín<svg
+            class='intro__smile'
+            viewBox='0 0 5 5'
+            aria-hidden='true'><PixelSmile /></svg
+          ></span>
+      </h1>
       <p class='sr-only'>Software Engineer</p>
     </header>
 
@@ -74,6 +81,15 @@ import Portrait from '@components/Portrait.astro';
     left: calc(var(--stage-gutter) + var(--space-12));
   }
   .intro__break { display: none; }
+  /* The Pixel smile ends the last line, as tall as the capitals, and never goes to a line of its own. */
+  .intro__last { white-space: nowrap; }
+  .intro__smile {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-left: 0.22em;
+    fill: currentColor;
+  }
   .intro__head h1 {
     font-family: var(--font-display);
     font-weight: 400;

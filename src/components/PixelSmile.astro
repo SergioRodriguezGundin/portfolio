@@ -1,0 +1,19 @@
+---
+// The Pixel smile: two eyes and a smile in squares on a 5×5 grid. It is drawn as a group of
+// squares to go inside an SVG, one unit per square unless `square` says otherwise, so a 5×5
+// viewBox holds it whole. It takes the fill of what it is in.
+interface Props {
+  /** The side of one square, in the units of the drawing it goes in. */
+  square?: number;
+}
+const { square = 1 } = Astro.props;
+
+const squares = [
+  [1, 0], [3, 0], [1, 1], [3, 1],
+  [0, 3], [4, 3], [1, 4], [2, 4], [3, 4],
+];
+---
+
+<g>
+  {squares.map(([x, y]) => <rect x={x * square} y={y * square} width={square} height={square} />)}
+</g>

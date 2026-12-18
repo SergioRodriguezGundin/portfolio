@@ -4,6 +4,8 @@
 // The Connect bubble, "Let's go!", fills its hole when the pointer or the focus is in the ring.
 // The ring wipes in once the Loading screen has left. On a narrow screen it steps aside while
 // Journey is on screen, where the Details card takes the foot of the screen.
+import PixelSmile from '@components/PixelSmile.astro';
+
 const href = 'https://www.linkedin.com/in/sergio-rodr%C3%ADguez-gundin-435a6713b';
 const phrase = 'feel free to contact me';
 
@@ -26,12 +28,8 @@ const phraseLength = (PHRASE_ARC / 360) * 2 * Math.PI * TEXT_RADIUS;
 const phraseCentres = ['25%', '75%'];
 const faceAngles = [0, 180];
 
-// The smiling face, on a 5×5 grid of squares.
+// The Pixel smile, on its 5×5 grid of squares.
 const FACE_SQUARE = 2;
-const faceSquares = [
-  [1, 0], [3, 0], [1, 1], [3, 1],
-  [0, 3], [4, 3], [1, 4], [2, 4], [3, 4],
-];
 const faceSize = 5 * FACE_SQUARE;
 ---
 
@@ -60,9 +58,7 @@ const faceSize = 5 * FACE_SQUARE;
             <g
               transform={`rotate(${angle} ${CENTRE} ${CENTRE}) translate(${CENTRE - faceSize / 2} ${CENTRE - TEXT_RADIUS - faceSize - 1})`}
             >
-              {faceSquares.map(([x, y]) => (
-                <rect x={x * FACE_SQUARE} y={y * FACE_SQUARE} width={FACE_SQUARE} height={FACE_SQUARE} />
-              ))}
+              <PixelSmile square={FACE_SQUARE} />
             </g>
           ))
         }

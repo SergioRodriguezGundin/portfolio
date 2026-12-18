@@ -7,7 +7,10 @@ test.beforeEach(async ({ page }) => {
 test('the Name heading is the page heading', async ({ page }) => {
   const heading = page.getByRole('heading', { level: 1 });
   await expect(heading).toHaveCount(1);
-  await expect(heading).toHaveText(/Sergio\s*Rodríguez\s*Gundín/);
+  await expect(heading).toHaveText(/^\s*Hi! I'm\s*Sergio\s*Rodríguez\s*Gundín\s*$/);
+  // The Pixel smile at its end is decoration.
+  await expect(heading.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  await expect(heading.locator('svg')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Intro' }).getByRole('heading', { level: 1 })).toBeVisible();
 });
 
