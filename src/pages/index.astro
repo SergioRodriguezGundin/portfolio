@@ -4,6 +4,7 @@ import Intro from '@components/Intro.astro';
 import Journey from '@components/Journey.astro';
 import Layout from '@layouts/Layout.astro';
 import LoadingScreen from '@components/LoadingScreen.astro';
+import PrototypeSwitcher from '@components/PrototypeSwitcher.astro';
 import '@styles/passage.css';
 // The display typeface is asked for first: the Loading screen's percentage is set in it.
 import displayType from '@fontsource/audiowide/files/audiowide-latin-400-normal.woff2?url';
@@ -20,6 +21,7 @@ import displayType from '@fontsource/audiowide/files/audiowide-latin-400-normal.
     <Journey />
   </main>
   <ConnectRing />
+  <PrototypeSwitcher />
 </Layout>
 
 <script>

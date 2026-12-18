@@ -16,7 +16,9 @@ import Portrait from '@components/Portrait.astro';
   <div class='intro__layer' data-layer='near'>
     <header class='intro__head'>
       <h1>
-        Hi! I'm<br />Sergio<br />Rodríguez <br class='intro__break' /><span class='intro__last'>Gundín<svg
+        <span class='intro__hi'>Hi! I'm</span><br class='intro__hi-break' /><span class='intro__first'>Sergio</span><br
+          class='intro__first-break'
+        />Rodríguez <br class='intro__break' /><span class='intro__last'>Gundín<svg
             class='intro__smile'
             viewBox='0 0 5 5'
             aria-hidden='true'><PixelSmile /></svg
@@ -154,5 +156,61 @@ import Portrait from '@components/Portrait.astro';
     .intro__break { display: inline; }
     .intro__sticker { left: var(--space-4); bottom: calc(var(--role-bottom) - 0.5 * var(--sticker-size) - 12px); }
     .intro__sticker::after { bottom: -12px; height: var(--space-1); }
+  }
+
+  /* ── PROTOTYPE (throwaway): Name heading on a narrow screen and Pixel smile colour.
+     `?variant=` A–E and `?smile=` night | ultramarine | tennis-ball | sticker, set on <html>
+     by PrototypeSwitcher. Not production code. ── */
+  @media (max-width: 640px) {
+    /* B · Eyebrow: the greeting is a small label over the name. */
+    :global(html[data-proto-variant='B']) .intro__hi {
+      display: block;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+    :global(html[data-proto-variant='B']) .intro__hi-break { display: none; }
+
+    /* C · Two lines: "Hi! I'm Sergio" / "Rodríguez Gundín", smaller type. */
+    :global(html[data-proto-variant='C']) .intro__head h1 { font-size: min(32px, 7.3vw); }
+    :global(html[data-proto-variant='C']) .intro__hi-break,
+    :global(html[data-proto-variant='C']) .intro__break { display: none; }
+    :global(html[data-proto-variant='C']) .intro__hi::after { content: ' '; }
+
+    /* D · Sticker: the greeting is a tilted sticker on the line of "Sergio". */
+    :global(html[data-proto-variant='D']) .intro__hi-break { display: none; }
+    :global(html[data-proto-variant='D']) .intro__hi {
+      display: inline-block;
+      margin-right: 0.3em;
+      padding: 0.08em 0.3em 0.14em;
+      border-radius: var(--radius-sticker);
+      background: var(--tennis-ball);
+      color: var(--night);
+      font-size: 0.6em;
+      vertical-align: 0.25em;
+      transform: rotate(-4deg);
+    }
+
+    /* E · Room for it: four lines, and the Role word (with the sticker) moves down below the heading. */
+    :global(html[data-proto-variant='E']) .intro {
+      --role-size: clamp(calc(72 * var(--u)), calc(0.19 * var(--stage-width)), calc(320 * var(--u)));
+      --role-bottom: calc(100svh - var(--space-6) - 4 * 1.02 * 32px - 0.9 * var(--role-size) - 10px);
+    }
+  }
+
+  :global(html[data-proto-smile='ultramarine']) .intro__smile { fill: var(--ultramarine); }
+  :global(html[data-proto-smile='tennis-ball']) .intro__smile {
+    fill: var(--tennis-ball);
+    filter: drop-shadow(0.06em 0.06em 0 var(--night));
+  }
+  :global(html[data-proto-smile='sticker']) .intro__smile {
+    fill: var(--tennis-ball);
+    padding: 0.1em;
+    width: 0.82em;
+    height: 0.82em;
+    border-radius: var(--radius-sticker);
+    background: var(--ultramarine);
+    transform: rotate(-6deg);
+    vertical-align: -0.04em;
   }
 </style>

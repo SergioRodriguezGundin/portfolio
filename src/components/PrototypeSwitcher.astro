@@ -1,0 +1,118 @@
+---
+// PROTOTYPE (throwaway): the floating bar that switches the Name heading variants (`?variant=`)
+// and the Pixel smile colours (`?smile=`). Only in the dev server. Not production code.
+const variants = [
+  ['A', '4 lines (now)'],
+  ['B', 'Eyebrow'],
+  ['C', 'Two lines'],
+  ['D', 'Sticker'],
+  ['E', 'Software moves down'],
+];
+const smiles = [
+  ['night', 'Night'],
+  ['ultramarine', 'Ultramarine'],
+  ['tennis-ball', 'Tennis-ball + shadow'],
+  ['sticker', 'On a sticker'],
+];
+const show = import.meta.env.DEV;
+---
+
+<script is:inline>
+  // Before paint, so the chosen variant is there from the first frame.
+  {
+    const q = new URLSearchParams(location.search);
+    document.documentElement.dataset.protoVariant = q.get('variant') ?? 'A';
+    document.documentElement.dataset.protoSmile = q.get('smile') ?? 'night';
+  }
+</script>
+
+{
+  show && (
+    <div class='proto-bar' data-proto-bar data-variants={JSON.stringify(variants)} data-smiles={JSON.stringify(smiles)}>
+      <div class='proto-bar__row'>
+        <button type='button' data-axis='variant' data-step='-1' aria-label='Previous variant'>‹</button>
+        <span data-label='variant' />
+        <button type='button' data-axis='variant' data-step='1' aria-label='Next variant'>›</button>
+      </div>
+      <div class='proto-bar__row'>
+        <button type='button' data-axis='smile' data-step='-1' aria-label='Previous smile colour'>‹</button>
+        <span data-label='smile' />
+        <button type='button' data-axis='smile' data-step='1' aria-label='Next smile colour'>›</button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-proto-bar]');
+  if (bar) {
+    const lists = {
+      variant: JSON.parse(bar.dataset.variants!) as [string, string][],
+      smile: JSON.parse(bar.dataset.smiles!) as [string, string][],
+    };
+    const keyOf = { variant: 'protoVariant', smile: 'protoSmile' } as const;
+    type Axis = keyof typeof lists;
+
+    const render = () => {
+      for (const axis of Object.keys(lists) as Axis[]) {
+        const current = document.documentElement.dataset[keyOf[axis]];
+        const entry = lists[axis].find(([k]) => k === current) ?? lists[axis][0];
+        bar.querySelector(`[data-label='${axis}']`)!.textContent = `${axis === 'variant' ? entry[0] + ' · ' : ''}${entry[1]}`;
+      }
+    };
+    const step = (axis: Axis, by: number) => {
+      const list = lists[axis];
+      const i = list.findIndex(([k]) => k === document.documentElement.dataset[keyOf[axis]]);
+      const next = list[(Math.max(i, 0) + by + list.length) % list.length][0];
+      document.documentElement.dataset[keyOf[axis]] = next;
+      const url = new URL(location.href);
+      url.searchParams.set(axis, next);
+      history.replaceState(null, '', url);
+      render();
+    };
+
+    bar.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-axis]');
+      if (b) step(b.dataset.axis as Axis, Number(b.dataset.step));
+    });
+    // Shift + arrows, since the plain arrows already choose the Active Case in Journey.
+    addEventListener('keydown', (e) => {
+      if (!e.shiftKey) return;
+      if (e.key === 'ArrowLeft') step('variant', -1);
+      else if (e.key === 'ArrowRight') step('variant', 1);
+      else if (e.key === 'ArrowUp') step('smile', -1);
+      else if (e.key === 'ArrowDown') step('smile', 1);
+    });
+    render();
+  }
+</script>
+
+<style>
+  .proto-bar {
+    position: fixed;
+    z-index: 9999;
+    left: 50%;
+    bottom: 64px;
+    transform: translateX(-50%);
+    display: grid;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: #ff2d87;
+    color: #fff;
+    font: 600 12px/1.2 system-ui, sans-serif;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  }
+  .proto-bar__row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  .proto-bar span { min-width: 150px; text-align: center; white-space: nowrap; }
+  .proto-bar button {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.25);
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+</style>
