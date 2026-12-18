@@ -29,7 +29,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // The Vercel adapter does not support `astro preview`, so the tests run against the dev server.
+    // The tests run against the dev server: only there can they open the page without the Loading
+    // screen, and only there does the settings panel exist. A production build carries neither.
     // Run node directly: through pnpm, Windows leaves the server running after the tests.
     command: `node node_modules/astro/astro.js dev --port ${port}`,
     url: `http://localhost:${port}`,
