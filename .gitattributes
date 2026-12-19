@@ -1,0 +1,2 @@
+# One line ending everywhere, so exact-match edits and diffs behave the same on Windows.
+* text=auto eol=lf

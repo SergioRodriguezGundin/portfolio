@@ -1,15 +1,13 @@
 import { defineConfig } from 'astro/config';
-import vercel from '@astrojs/vercel/serverless';
-import react from '@astrojs/react';
 import tailwind from '@astrojs/tailwind';
 
 export default defineConfig({
+  // The canonical address and the sharing image's are built from it.
+  site: 'https://www.sergiorodriguezgundin.dev',
   integrations: [
-    react(),
     tailwind({
       applyBaseStyles: false,
     }),
   ],
-  output: 'server',
-  adapter: vercel(),
+  output: 'static',
 });

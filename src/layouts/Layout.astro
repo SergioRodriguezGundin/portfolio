@@ -1,5 +1,7 @@
 ---
 import SEO from '@components/SEO.astro';
+import '@fontsource/audiowide/400.css';
+import '@fontsource-variable/karla/wght.css';
 import '@styles/globals.css';
 
 interface Props {
@@ -14,6 +16,7 @@ const { title, description } = Astro.props;
 <html lang='en'>
   <head>
     <SEO {title} {description} canonical={Astro.url.href} />
+    <slot name='head' />
   </head>
   <body>
     <slot />
@@ -21,18 +24,6 @@ const { title, description } = Astro.props;
 </html>
 <style is:global>
   html {
-    font-family: 'Roboto Mono Variable', sans-serif;
-    font-size: var(--font-size-base);
-    background: hsl(var(--background));
-  }
-  body {
-    position: relative;
-    overflow: hidden;
-  }
-
-  @media (max-width: 768px) {
-    body {
-      overflow: auto;
-    }
+    background: var(--surface);
   }
 </style>

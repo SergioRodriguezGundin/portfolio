@@ -1,10 +1,26 @@
 {
-  "id": "dreamfit",
-  "sortOrder": 5,
+  "sortOrder": 6,
   "title": "Dreamfit",
-  "logo": "/images/dreamfit/dreamfit-logo.png",
+  "employer": "Webtools",
+  "role": "Frontend Developer",
+  "period": "2015 - 2016",
+  "roleLine": "Frontend Developer at Webtools, on a survey and insights tool.",
+  "logo": "/images/dreamfit/dreamfit-logo.svg",
+  "brandColours": [
+    "#84bd00"
+  ],
+  "illustration": "/images/dreamfit/cover-illustration.png",
+  "screenshots": [
+    "/images/dreamfit/screenshot-1.webp",
+    "/images/dreamfit/screenshot-2.webp"
+  ],
+  "tagline": "Round one starts here.",
   "description": "Webtools-Dreamfit implemented a tailor-made evaluation system, to listen to your voice through surveys. Manage your data and get insights.",
-  "company": "Webtools",
+  "discStickers": [
+    "First steps",
+    "Architecture design",
+    "Fullstack"
+  ],
   "milestones": [
     {
       "strongPoints": [
@@ -40,9 +56,5 @@
       "icon": "thymeleaf"
     }
   ],
-  "url": "https://www.webtools.com",
-  "colors": {
-    "project-primary": "webtools-dreamfit"
-  },
-  "background": "/images/dreamfit/dreamfit.webp"
+  "url": "https://www.webtools.com"
 }

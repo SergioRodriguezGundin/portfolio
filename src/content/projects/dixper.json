@@ -1,10 +1,26 @@
 {
-  "id": "dixper",
-  "sortOrder": 2,
+  "sortOrder": 3,
   "title": "Dixper",
-  "logo": "/images/dixper/dixper-logo.webp",
+  "employer": "Dixper",
+  "role": "Software Engineer & Squad Lead",
+  "period": "2020 - 2024",
+  "roleLine": "Software Engineer and Squad Lead on live streaming interactions.",
+  "logo": "/images/dixper/dixper-logo.svg",
+  "brandColours": [
+    "#14f5bf"
+  ],
+  "illustration": "/images/dixper/cover-illustration.png",
+  "screenshots": [
+    "/images/dixper/screenshot-1.webp",
+    "/images/dixper/screenshot-2.webp"
+  ],
+  "tagline": "Your viewers take the wheel.",
   "description": "Dixper allows you to take your streaming to another level with a real time interactions between viewers and streamers.",
-  "company": "Dixper",
+  "discStickers": [
+    "Squad Lead",
+    "Tech startup",
+    "Payments & subscriptions"
+  ],
   "milestones": [
     {
       "strongPoints": [
@@ -53,9 +69,5 @@
       "icon": "firebase"
     }
   ],
-  "url": "https://dixper.gg",
-  "colors": {
-    "project-primary": "dixper"
-  },
-  "background": "/images/dixper/dixper.webp"
+  "url": "https://dixper.gg"
 }

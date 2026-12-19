@@ -11,7 +11,7 @@ const {
   title,
   description,
   canonical,
-  image = '/images/preview-dark.webp',
+  image = '/images/preview.jpg',
 }: Props = Astro.props;
 
 const determineCanonicalURL = () => {
@@ -29,7 +29,7 @@ const canonicalURL = determineCanonicalURL();
 <link rel='canonical' href={canonicalURL} />
 <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
 <meta name='viewport' content='width=device-width' />
-<meta name='theme-color' content='hsl(var(--primary))' />
+<meta name='theme-color' content='#eef1e9' />
 
 <meta
   name='keywords'

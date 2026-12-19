@@ -1,0 +1,144 @@
+/*
+ * Design system component classes (docs/design-system/README.md, "Component CSS").
+ * Fonts are self-hosted, so the Google Fonts import is left out.
+ * Paper-coloured defaults (body, quiet button, tag, card, paper wordmark and
+ * field) and the focus ring use the surface/text/link aliases.
+ * Coloured variants keep fixed palette pairs.
+ */
+:root {
+  --sp-ease: cubic-bezier(.77,0,.18,1);
+  --sp-dur: 900ms;
+  --sp-stagger: 55ms;
+}
+
+body { margin: 0; background: var(--surface); color: var(--text); font-family: var(--font-sans); font-size: calc(16 * var(--u)); line-height: 1.48; letter-spacing: -0.002em; }
+
+.sp-label { font-family: var(--font-sans); font-weight: 500; font-size: calc(13 * var(--u)); letter-spacing: 0.007em; text-transform: lowercase; line-height: 1.3; }
+.sp-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.031em; line-height: 1.02; }
+
+/* Shared: no borders, hard offset shadow, 2px lift up-left on hover */
+.sp-btn, .sp-card, .sp-tag, .sp-frame {
+  border: 0; box-shadow: var(--shadow-hard);
+  transition: transform var(--sp-dur) var(--sp-ease), box-shadow var(--sp-dur) var(--sp-ease);
+}
+.sp-btn:hover, .sp-card:hover { transform: translate(calc(-2 * var(--u)), calc(-2 * var(--u))); box-shadow: var(--shadow-hard-lift); }
+
+/* Button — softly rounded */
+.sp-btn {
+  font-family: var(--font-sans); font-weight: 500; font-size: calc(13 * var(--u)); letter-spacing: 0.007em; text-transform: lowercase; line-height: 1.3;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-4) var(--space-6); border-radius: var(--radius-button);
+  cursor: pointer; text-decoration: none;
+}
+.sp-btn:active { transform: translate(calc(5 * var(--u)), calc(5 * var(--u))); box-shadow: var(--shadow-none); }
+.sp-btn:focus-visible { outline: calc(2 * var(--u)) solid var(--link); outline-offset: calc(4 * var(--u)); }
+.sp-btn--primary { background: var(--tennis-ball); color: var(--night); }
+.sp-btn--secondary { background: var(--ultramarine); color: var(--paper); }
+.sp-btn--ink { background: var(--night); color: var(--tennis-ball); }
+.sp-btn--quiet { background: var(--surface); color: var(--text); }
+.sp-btn[disabled] { cursor: not-allowed; background: var(--paper-tint); color: var(--night); transform: none; box-shadow: var(--shadow-none); }
+
+/* Sticker — rounded, tilted emphasis */
+.sp-sticker {
+  display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-sticker);
+  transform: rotate(-3deg); background: var(--tennis-ball); color: var(--ultramarine);
+}
+.sp-sticker--blue { background: var(--ultramarine); color: var(--tennis-ball); }
+.sp-sticker--ink { background: var(--night); color: var(--tennis-ball); }
+
+/* Tag */
+.sp-tag {
+  font-family: var(--font-sans); font-weight: 500; font-size: calc(13 * var(--u)); letter-spacing: 0.007em; text-transform: lowercase; line-height: 1.3;
+  display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-none);
+  color: var(--text); background: var(--surface); box-shadow: calc(3 * var(--u)) calc(3 * var(--u)) 0 0 var(--text);
+}
+.sp-tag--primary { background: var(--tennis-ball); color: var(--night); }
+.sp-tag--blue { background: var(--ultramarine); color: var(--paper); }
+
+/* Card — 0 radius, no border, hard shadow */
+.sp-card { border-radius: var(--radius-none); background: var(--surface); color: var(--text); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.sp-card h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: calc(21 * var(--u)); line-height: 1.02; letter-spacing: -0.031em; }
+.sp-card p { margin: 0; }
+.sp-card--primary { background: var(--tennis-ball); color: var(--night); }
+.sp-card--blue { background: var(--ultramarine); color: var(--paper); }
+.sp-card--ink { background: var(--night); color: var(--paper); }
+.sp-card--ink h3 { color: var(--tennis-ball); }
+
+/* Image frame — square corners, hard shadow */
+.sp-frame { display: block; border-radius: var(--radius-none); overflow: hidden; }
+
+/* Wipe — entrance wipes in left to right; ambient loop breathes slowly */
+@keyframes sp-wipe-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+/* backwards, not both: a lingering clip-path would cut the hard shadows once the wipe ends. */
+.sp-wipe-in { animation: sp-wipe-in var(--sp-dur) var(--sp-ease) backwards; }
+/* Stagger: set --i on each item (0, 1, 2…) */
+.sp-wipe-in[style*="--i"] { animation-delay: calc(var(--i) * var(--sp-stagger)); }
+@keyframes sp-breathe {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.04) rotate(-2deg); }
+}
+.sp-breathe { animation: sp-breathe 6s var(--sp-ease) infinite; transform-origin: 50% 50%; }
+/* Portrait — rests on the bottom edge of its section and rises in from below it.
+   The section needs overflow hidden so the portrait is clipped while it rises.
+   The canvas draws the same image through the pointer shader and replaces the img once ready. */
+@keyframes sp-rise-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sp-portrait {
+  position: relative; aspect-ratio: 1012 / 840;
+  width: min(100%, calc(80svh * 1012 / 840));
+  animation: sp-rise-in var(--sp-dur) var(--sp-ease) backwards;
+}
+.sp-portrait img, .sp-portrait canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.sp-portrait canvas { visibility: hidden; }
+.sp-portrait[data-portrait="ready"] canvas { visibility: visible; }
+.sp-portrait[data-portrait="ready"] img { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .sp-wipe-in, .sp-breathe, .sp-portrait { animation: none; }
+  .sp-btn, .sp-card, .sp-tag, .sp-frame { transition: none; }
+}
+
+/* Logo — wordmark-led; the mark lives apart as an icon */
+.sp-wordmark { display: inline-block; padding: var(--space-4) var(--space-6); font-family: var(--font-display); font-weight: 400; font-size: calc(28 * var(--u)); line-height: 1.02; letter-spacing: -0.031em; }
+.sp-wordmark--paper { background: var(--surface); color: var(--text); }
+.sp-wordmark--ink { background: var(--night); color: var(--tennis-ball); }
+.sp-wordmark--primary { background: var(--tennis-ball); color: var(--ultramarine); }
+.sp-mark { width: calc(64 * var(--u)); height: calc(64 * var(--u)); display: block; }
+
+/* Colour field — full-bleed sections in a brand colour; text pairs fixed per field */
+.sp-field { padding: var(--space-12); }
+.sp-field--primary { background: var(--tennis-ball); color: var(--night); }
+.sp-field--primary .sp-accent { color: var(--ultramarine); }
+.sp-field--blue { background: var(--ultramarine); color: var(--paper); }
+.sp-field--blue .sp-accent { color: var(--tennis-ball); }
+.sp-field--ink { background: var(--night); color: var(--paper); }
+.sp-field--ink .sp-accent { color: var(--tennis-ball); }
+.sp-field--paper { background: var(--surface); color: var(--text); }
+.sp-field--paper .sp-accent { color: var(--link); }
+
+/* Hero — poster layout on a colour field */
+.sp-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-6); align-items: center; padding: var(--space-12) var(--space-12) 0; }
+.sp-hero__copy { display: flex; flex-direction: column; gap: var(--space-6); align-items: flex-start; padding-bottom: var(--space-12); position: relative; z-index: 1; }
+.sp-hero h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: calc(67 * var(--u)); line-height: 1.02; letter-spacing: -0.031em; }
+.sp-hero p { margin: 0; font-size: calc(21 * var(--u)); max-width: 32ch; }
+.sp-hero__art { align-self: end; }
+.sp-hero__art img { display: block; width: 100%; image-rendering: pixelated; }
+.sp-hero__floor { grid-column: 1 / -1; margin: 0 calc(-1 * var(--space-12)); }
+.sp-hero__floor img { display: block; width: 100%; height: calc(96 * var(--u)); object-fit: cover; object-position: bottom; image-rendering: pixelated; }
+@media (max-width: 640px) {
+  .sp-hero { grid-template-columns: 1fr; padding: var(--space-6) var(--space-4) 0; }
+  .sp-hero h1 { font-size: calc(38 * var(--u)); }
+  .sp-hero__floor { margin: 0 calc(-1 * var(--space-4)); }
+}
+
+/* Photo — dithered image in a square frame, optional caption over a scrim */
+.sp-photo { position: relative; }
+.sp-photo img { display: block; width: 100%; image-rendering: pixelated; }
+.sp-photo__caption { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--space-12) var(--space-4) var(--space-4); color: var(--night); background: linear-gradient(to top, var(--paper) 45%, rgba(238, 241, 233, 0)); }
+
+/* Pixel field motif */
+.sp-pixels { display: block; width: 100%; image-rendering: pixelated; }

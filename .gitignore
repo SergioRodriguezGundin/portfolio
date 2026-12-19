@@ -1,5 +1,6 @@
 # build output
 dist/
+.vercel/
 
 # generated types
 .astro/
@@ -23,8 +24,9 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# vercel build output
-.vercel/
-
-# test results
+# playwright
 test-results/
+playwright-report/
+
+# blender backups
+*.blend1

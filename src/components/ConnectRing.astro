@@ -1,0 +1,165 @@
+---
+// The Connect ring: a tennis-ball band with "feel free to contact me" turning on it, fixed at
+// the bottom right of the Stage over every section. The whole circle is one link to LinkedIn.
+// The Connect bubble, "Let's go!", fills its hole when the pointer or the focus is in the ring.
+// The ring wipes in once the Loading screen has left. On a narrow screen it steps aside while
+// Journey is on screen, where the Details card takes the foot of the screen.
+import PixelSmile from '@components/PixelSmile.astro';
+
+const href = 'https://www.linkedin.com/in/sergio-rodr%C3%ADguez-gundin-435a6713b';
+const phrase = 'feel free to contact me';
+
+// Measurements in px, in a box of SIZE.
+const SIZE = 136;
+const CENTRE = SIZE / 2;
+/** The radius of the empty circle inside the band. */
+const HOLE = 44;
+const BAND = 22;
+/** The radius of the circle the text's baseline runs on. */
+const TEXT_RADIUS = 51;
+/** How much of the circle one repetition of the phrase is spread over, in degrees. */
+const PHRASE_ARC = 160;
+
+// A full circle from the top, clockwise, so the text reads from outside the ring.
+const textPath = `M ${CENTRE},${CENTRE - TEXT_RADIUS} a ${TEXT_RADIUS},${TEXT_RADIUS} 0 1,1 0,${2 * TEXT_RADIUS} a ${TEXT_RADIUS},${TEXT_RADIUS} 0 1,1 0,${-2 * TEXT_RADIUS}`;
+const phraseLength = (PHRASE_ARC / 360) * 2 * Math.PI * TEXT_RADIUS;
+// The two repetitions are centred on the right and on the left of the circle; the faces sit in
+// the gaps between them, at the top and at the bottom.
+const phraseCentres = ['25%', '75%'];
+const faceAngles = [0, 180];
+
+// The Pixel smile, on its 5×5 grid of squares.
+const FACE_SQUARE = 2;
+const faceSize = 5 * FACE_SQUARE;
+---
+
+<div class='connect-ring sp-wipe-in' data-connect-ring>
+  <a class='connect-ring__link' href={href} target='_blank' rel='noopener' aria-label='Contact me on LinkedIn'>
+    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden='true'>
+      <circle class='connect-ring__band' cx={CENTRE} cy={CENTRE} r={HOLE + BAND / 2} stroke-width={BAND} />
+      <g class='connect-ring__turn' data-connect-ring-turn>
+        <path id='connect-ring-text-path' d={textPath} fill='none' />
+        {
+          phraseCentres.map((centre) => (
+            <text class='connect-ring__text' text-anchor='middle'>
+              <textPath
+                href='#connect-ring-text-path'
+                startOffset={centre}
+                textLength={phraseLength}
+                lengthAdjust='spacing'
+              >
+                {phrase}
+              </textPath>
+            </text>
+          ))
+        }
+        {
+          faceAngles.map((angle) => (
+            <g
+              transform={`rotate(${angle} ${CENTRE} ${CENTRE}) translate(${CENTRE - faceSize / 2} ${CENTRE - TEXT_RADIUS - faceSize - 1})`}
+            >
+              <PixelSmile square={FACE_SQUARE} />
+            </g>
+          ))
+        }
+      </g>
+    </svg>
+  </a>
+  <span class='connect-ring__bubble' data-connect-bubble aria-hidden='true'>Let's go!</span>
+</div>
+
+<script>
+  import '../scripts/connect-ring';
+</script>
+
+<style>
+  .connect-ring {
+    --size: calc(136 * var(--u));
+    position: fixed;
+    right: calc(var(--stage-gutter) + var(--space-6));
+    bottom: var(--space-6);
+    z-index: 50;
+    width: var(--size);
+    height: var(--size);
+  }
+
+  /* Aside (the script says when): wiped away from left to right, as the Loading screen leaves,
+     and taking no tap from the first moment. Back, it wipes in again as it first did. */
+  .connect-ring[data-aside] {
+    visibility: hidden;
+    pointer-events: none;
+    animation: connect-ring-wipe-out var(--sp-dur) var(--sp-ease) forwards;
+  }
+  @keyframes connect-ring-wipe-out {
+    from { clip-path: inset(0 0 0 0); visibility: visible; }
+    to { clip-path: inset(0 0 0 100%); visibility: hidden; }
+  }
+
+  /* Round, so the corners of its box take no click. */
+  .connect-ring__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+  .connect-ring__link:focus-visible { outline: calc(2 * var(--u)) solid var(--link); outline-offset: calc(4 * var(--u)); }
+
+  .connect-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* The hard shadow, on the band alone: it does not turn with the text. */
+  .connect-ring__band {
+    fill: none;
+    stroke: var(--tennis-ball);
+    /* In the units of the drawing, which the ring's size scales. */
+    filter: drop-shadow(5px 5px 0 var(--night));
+  }
+  .connect-ring__turn {
+    fill: var(--night);
+    transform-origin: 50% 50%;
+    animation: connect-ring-turn 16s linear infinite;
+  }
+  @keyframes connect-ring-turn {
+    to { transform: rotate(360deg); }
+  }
+  .connect-ring__text {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.007em;
+  }
+
+  /* The Connect bubble: as wide as the ring's hole and centred on it. The script draws it and
+     moves it after the pointer; until it does, and without JavaScript, there is no bubble. It
+     never takes a click: aligned, the click goes through it to the link. */
+  .connect-ring__bubble {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: calc(var(--size) * 88 / 136);
+    height: calc(var(--size) * 88 / 136);
+    border-radius: var(--radius-round);
+    background: var(--night);
+    color: var(--tennis-ball);
+    font-family: var(--font-display);
+    font-size: calc(var(--size) * 16 / 136);
+    line-height: 1.02;
+    letter-spacing: -0.031em;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    will-change: transform, opacity;
+  }
+
+  .connect-ring__bubble:not([data-seen]) { display: none; }
+
+  @media (max-width: 640px) {
+    .connect-ring { --size: 108.8px; right: var(--space-4); bottom: var(--space-4); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .connect-ring__turn { animation: none; }
+    /* It leaves and comes back with a cut. */
+    .connect-ring[data-aside] { animation: none; }
+  }
+</style>
