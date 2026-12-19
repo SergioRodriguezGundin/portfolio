@@ -10,17 +10,8 @@ concurrency:
 
 jobs:
   check:
-    # The 3D scenes are drawn in software on the runner, so one test can take half a minute. Run
-    # in a single job, the tests outlast any reasonable time limit; split eight ways, each part
-    # finishes in about a quarter of an hour.
-    name: check (${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      # Every part runs to the end, so one run shows every failure.
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       # pnpm's version comes from `packageManager` in package.json.
@@ -31,13 +22,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      # `pnpm check` with the shard passed on to Playwright.
-      - run: pnpm check --shard=${{ matrix.shard }}/8
+      - run: pnpm check
         env:
           CI: 'true'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-results-${{ matrix.shard }}
+          name: playwright-results
           path: test-results/
           retention-days: 7

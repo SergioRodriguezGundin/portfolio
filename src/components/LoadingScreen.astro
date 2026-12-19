@@ -7,7 +7,7 @@
 ---
 
 <script is:inline define:vars={{ skippable: import.meta.env.DEV }}>
-  // Before the page paints. On the dev server the tests can open the page without it (`opened.ts`).
+  // Before the page paints. On the dev server a screenshot script can open the page without it.
   if (!(skippable && window.__noLoadingScreen)) document.documentElement.dataset.loading = '';
 </script>
 
