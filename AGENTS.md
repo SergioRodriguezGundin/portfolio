@@ -8,7 +8,9 @@ Vercel deploys `main` alone (`vercel.json`): other branches and PRs get no Previ
 
 ## Checks
 
-Run `pnpm check` (types, then the Playwright tests) before calling work done. CI runs the same command on every PR.
+`pnpm check` runs the types, then one Playwright smoke test: the production build opens and its parts arrive. CI runs it on every PR.
+
+That is the only test, on purpose: `GLOSSARY.md` and `docs/adr/` hold the specification. Don't add others; look at a change in the browser instead.
 
 ## Agent skills
 

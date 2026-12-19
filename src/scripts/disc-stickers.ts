@@ -499,21 +499,3 @@ export async function composeDiscStickers(
     return { template, words: setIdea };
   });
 }
-
-/**
- * Draws one Disc sticker alone onto `canvas`, upright and at the size it has on the Disc image.
- * Resolves with how its words were set, if it has any.
- */
-export async function composeDiscSticker(
-  canvas: HTMLCanvasElement,
-  template: Template,
-  idea: string | undefined,
-  colours: string[],
-): Promise<SetWords | undefined> {
-  const { w, h } = SHAPES[template];
-  canvas.width = Math.ceil(w * SIZE);
-  canvas.height = Math.ceil(h * SIZE);
-  const ctx = canvas.getContext('2d')!;
-  const inks = await inksFor(ctx, colours, idea ?? '');
-  return drawDiscSticker(ctx, template, idea, w * SIZE, h * SIZE, inks);
-}
