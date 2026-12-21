@@ -27,7 +27,8 @@ type Scene = import('./cascade-scene').CascadeScene;
 
 /**
  * Whether Journey has arrived: always, unless the Passage into it is on (`passage.ts`) and the
- * page is before its end. Until then the section answers neither the pointer nor the keyboard.
+ * page is before its end. Until then the section answers neither the pointer nor the keyboard,
+ * and is inert.
  */
 function arrived(): boolean {
   const { passage } = document.documentElement.dataset;
