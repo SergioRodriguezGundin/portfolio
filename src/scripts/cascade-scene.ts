@@ -9,7 +9,7 @@
 // stand clear of it, and that the open Case lies in the part of the pane it is told is free.
 
 import * as THREE from 'three';
-import type { CaseMaterial, CaseModel } from './case-model';
+import type { CaseMaterial, CaseModel, SharedMaterial } from './case-model';
 import { MOBILE_QUERY, type CascadeSettings } from './cascade-settings';
 
 /** What is printed for one Case, composed. */
@@ -473,7 +473,7 @@ export function createCascadeScene(
     [glass, reflections],
     [ringGlass, ringReflections],
   ]);
-  const shared: Record<Exclude<CaseMaterial, 'portada' | 'contraportada'>, THREE.Material> = {
+  const shared: Record<SharedMaterial, THREE.Material> = {
     plastico_transparente: glass,
     plastico_negro: plastic,
     papel: paper,
@@ -546,7 +546,7 @@ export function createCascadeScene(
   const interior = new THREE.Group();
   for (const part of model.parts) {
     if (part.drawnIn !== 'held') continue;
-    interior.add(new THREE.Mesh(part.geometry, shared[part.material as keyof typeof shared]));
+    interior.add(new THREE.Mesh(part.geometry, shared[part.material]));
   }
   // The open Case's spread, in Case sizes: the lid lies as far to the left of the hinge as the
   // tray reaches to its right.
