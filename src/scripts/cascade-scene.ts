@@ -387,12 +387,19 @@ export function createCascadeScene(
 ): CascadeScene {
   // Clear where nothing is drawn, so the Grid shows through behind the Cascade.
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  const pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
-  renderer.setPixelRatio(pixelRatio);
-  // What shows through glass is read from a picture of the scene without its glass, and the read
-  // softens it by about a pixel of that picture. So the picture is always taken at the highest
-  // pixel ratio, and on a screen with fewer pixels a Cover behind glass stays sharp.
-  renderer.transmissionResolutionScale = MAX_PIXEL_RATIO / pixelRatio;
+  /** Takes the screen's pixel ratio as it is now: a zoom or another screen changes it under the scene. */
+  function followPixelRatio() {
+    const pixelRatio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+    if (pixelRatio === renderer.getPixelRatio()) return;
+    renderer.setPixelRatio(pixelRatio);
+    // What shows through glass is read from a picture of the scene without its glass, and the read
+    // softens it by about a pixel of that picture. So the picture is always taken at the highest
+    // pixel ratio, and on a screen with fewer pixels a Cover behind glass stays sharp.
+    renderer.transmissionResolutionScale = MAX_PIXEL_RATIO / pixelRatio;
+  }
+  // A new renderer's ratio is 1, and on a screen of that ratio the glass's picture is still to be set.
+  renderer.transmissionResolutionScale = MAX_PIXEL_RATIO;
+  followPixelRatio();
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
 
@@ -1090,6 +1097,7 @@ export function createCascadeScene(
     const width = pane.clientWidth;
     const height = pane.clientHeight;
     if (!width || !height) return;
+    followPixelRatio();
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     draw();
@@ -1104,6 +1112,18 @@ export function createCascadeScene(
   onScreen.observe(pane);
   const resized = new ResizeObserver(resize);
   resized.observe(pane);
+  // Another screen's density, or a zoom, can leave the pane the size it was. The query is for the
+  // ratio as it is now, so it changes once and is asked again for the new one.
+  let density: MediaQueryList;
+  function densityChanged() {
+    resize();
+    watchDensity();
+  }
+  function watchDensity() {
+    density = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    density.addEventListener('change', densityChanged, { once: true });
+  }
+  watchDensity();
   // Crossing the mobile width swaps the settings in use: the Case that is out of the Cascade is
   // shut and faces the front again, and its Disc is laid anew.
   function swapSettings() {
@@ -1214,6 +1234,7 @@ export function createCascadeScene(
       cancelAnimationFrame(frame);
       onScreen.disconnect();
       resized.disconnect();
+      density.removeEventListener('change', densityChanged);
       mobile.removeEventListener('change', swapSettings);
       pane.removeEventListener('pointermove', followCursor);
       pane.removeEventListener('pointerleave', rest);
