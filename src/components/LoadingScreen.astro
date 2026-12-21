@@ -3,12 +3,21 @@
 // has arrived (see `loading.ts`), and then leaves, wiped away from left to right. While it is up
 // the root carries `data-loading`, and the entrances of Intro and of the Connect ring wait at their
 // first frame; the script keeps the page from being scrolled. The attribute is set by a script, so
-// without JavaScript there is no Loading screen.
+// without JavaScript there is no Loading screen; and if the page's script never takes it over, it
+// leaves by itself.
 ---
 
 <script is:inline define:vars={{ skippable: import.meta.env.DEV }}>
   // Before the page paints. On the dev server a screenshot script can open the page without it.
-  if (!(skippable && window.__noLoadingScreen)) document.documentElement.dataset.loading = '';
+  if (!(skippable && window.__noLoadingScreen)) {
+    const root = document.documentElement;
+    root.dataset.loading = '';
+    // Only the page's script takes the screen down, and it says so when it takes it over. If it
+    // has not by then, it is not coming: the screen leaves at a cut and the page is as without it.
+    setTimeout(() => {
+      if (root.dataset.loading === '') delete root.dataset.loading;
+    }, 5000);
+  }
 </script>
 
 <div class='loading-screen' data-loading-screen>

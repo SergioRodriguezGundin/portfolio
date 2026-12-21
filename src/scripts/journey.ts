@@ -109,7 +109,8 @@ async function mount(section: HTMLElement) {
       // The Details card is there only while the Case is held (`data-held`).
       section.toggleAttribute('data-held', state !== 'cascade');
     });
-  } catch {
+  } catch (error) {
+    console.error('Journey: the Cascade could not be built, so the list stays.', error);
     delete section.dataset.cascade;
     return;
   }
