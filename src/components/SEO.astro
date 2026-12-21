@@ -2,31 +2,17 @@
 interface Props {
   title: string;
   description: string;
-  canonical?: string;
   image?: string;
-  preload?: [];
 }
 
-const {
-  title,
-  description,
-  canonical,
-  image = '/images/preview.jpg',
-}: Props = Astro.props;
-
-const determineCanonicalURL = () => {
-  if (canonical?.includes('localhost')) return 'http://localhost:4321';
-  return canonical || Astro.url.href;
-};
-
-const canonicalURL = determineCanonicalURL();
+const { title, description, image = '/images/preview.jpg' }: Props = Astro.props;
 ---
 
+<meta charset='UTF-8' />
 <title>{title}</title>
 
-<meta charset='UTF-8' />
 <meta name='description' content={description} />
-<link rel='canonical' href={canonicalURL} />
+<link rel='canonical' href={Astro.url.href} />
 <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
 <meta name='viewport' content='width=device-width' />
 <meta name='theme-color' content='#eef1e9' />
@@ -39,8 +25,6 @@ const canonicalURL = determineCanonicalURL();
 <meta name='Googlebot' content='index, follow' />
 
 <meta name='twitter:card' content='summary_large_image' />
-<meta name='twitter:site' content='@sergiorodriguezgundindev' />
-<meta name='twitter:creator' content='@sergiorodriguezgundin' />
 <meta name='twitter:title' content={title} />
 <meta name='twitter:description' content={description} />
 <meta name='twitter:image' content={new URL(image, Astro.url)} />
@@ -48,7 +32,7 @@ const canonicalURL = determineCanonicalURL();
 <meta property='og:image' content={new URL(image, Astro.url)} />
 <meta property='og:title' content={title} />
 <meta property='og:description' content={description} />
-<meta property='og:url' content={canonicalURL} />
+<meta property='og:url' content={Astro.url.href} />
 <meta property='og:site_name' content='Sergio Rodriguez Gundin portfolio' />
 <meta property='og:type' content='website' />
 <meta property='og:locale' content='en_US' />
