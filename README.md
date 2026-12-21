@@ -4,7 +4,7 @@ My career as a shelf of 3D game cases you can pick up, turn round and open.
 
 **[www.sergiorodriguezgundin.dev](https://www.sergiorodriguezgundin.dev)**
 
-<!-- The tour video goes here, as a GitHub attachment. -->
+https://github.com/user-attachments/assets/9a51e9e5-a02f-42cc-a400-9b8cfb33693d
 
 ![Six game cases in a row, one per project, in front of a ribbon of blue and yellow squares](docs/readme/cascade.webp)
 
