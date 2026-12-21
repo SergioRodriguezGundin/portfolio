@@ -14,8 +14,7 @@
     "astro": "astro",
     "test:e2e": "playwright test",
     "check": "astro check && playwright test",
-    "dither": "node scripts/dither/cli.ts",
-    "capture": "node scripts/readme/capture.ts"
+    "dither": "node scripts/dither/cli.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.3",

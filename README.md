@@ -4,7 +4,7 @@ My career as a shelf of 3D game cases you can pick up, turn round and open.
 
 **[www.sergiorodriguezgundin.dev](https://www.sergiorodriguezgundin.dev)**
 
-<!-- The tour video goes here: drag `tour-small.webm` (from `pnpm capture small-video`) into GitHub's editor and keep the line it writes. -->
+<!-- The tour video goes here, as a GitHub attachment. -->
 
 ![Six game cases in a row, one per project, in front of a ribbon of blue and yellow squares](docs/readme/cascade.webp)
 
@@ -47,4 +47,3 @@ I built it working with AI agents, and those two are what they work from.
 | `pnpm preview` | Serves the build locally |
 | `pnpm check` | Checks the types and runs the smoke test |
 | `pnpm dither` | Turns a picture into a cover illustration |
-| `pnpm capture` | Takes this README's pictures and video from the build, raw |
