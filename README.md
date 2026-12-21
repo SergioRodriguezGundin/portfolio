@@ -1,44 +1,50 @@
-# 🧑🏻‍💻 My Journey
+# Sergio Rodríguez Gundín
 
-Welcome to my portfolio! Here, you'll find a showcase of my work as a software developer, blending creativity with technical expertise to deliver modern, high-quality web applications.
-I'm always excited to take on new challenges and continue learning, so feel free to explore my projects and reach out!
+My career as a shelf of 3D game cases you can pick up, turn round and open.
 
-## **Dark or Light side?** The Force is strong with you!
+**[www.sergiorodriguezgundin.dev](https://www.sergiorodriguezgundin.dev)**
 
-| Dark Mode | Light Mode |
-|-----------|------------|
-| ![dark](https://github.com/user-attachments/assets/923b8de7-ce8d-4493-a5d0-77d531643719) | ![light](https://github.com/user-attachments/assets/1eba697a-e133-4e0d-a083-dcffed05a201) |
+<!-- The tour video goes here: drag `tour-small.webm` (from `pnpm capture small-video`) into GitHub's editor and keep the line it writes. -->
 
+![Six game cases in a row, one per project, in front of a ribbon of blue and yellow squares](docs/readme/cascade.webp)
 
-## 🛠 Tech Stack
+## What is in it
 
-This portfolio was built with a modern and flexible tech stack:
+Each project I have worked on is a game case. Its cover is drawn in three inks after a game genre that fits the project, its back lists the stack as system requirements, and the disc inside carries the project's key ideas as stickers.
 
-- 🚀 **Astro**: For a fast and optimized static site generation.
+| Intro | A case, held |
+| :---: | :---: |
+| ![The first screen: a low-poly portrait behind the words "Software Engineer"](docs/readme/intro.webp) | ![The La Liga Fantasy case out of the row, beside the project's details](docs/readme/selected.webp) |
 
-- 🎨 **Tailwind CSS**: For a highly customizable and responsive design.
+| Intro, on a phone | The cases, on a phone |
+| :---: | :---: |
+| ![The first screen on a phone](docs/readme/mobile-intro.webp) | ![The row of cases on a phone, the Fanship case at the front](docs/readme/mobile.webp) |
 
-- ⚛️ **React**: Leveraging React components for interactivity and dynamic content.
+## Built with
 
-- ✨ **Magic UI**: Enhancing the UI with pre-built, beautifully crafted components.
+- **Astro**, as a static site.
+- **three.js** for the cases, the disc and the portrait, drawn in real time. Where 3D cannot be drawn, or motion is not welcome, the projects are a plain list.
+- **Tailwind CSS** and a small design system of four colours, kept in [`docs/design-system/`](docs/design-system/).
+- **TypeScript** throughout.
+- A [three-ink dither](scripts/dither/) of my own for the cover illustrations.
 
-This combination ensures a smooth, responsive, and visually appealing experience across all devices.
+## How it is specified
 
+There is no test suite beyond one smoke test. What the site does, and why, is written down instead:
 
-## 🧞 Commands
+- [`GLOSSARY.md`](GLOSSARY.md) names every part of the page and says how it behaves.
+- [`docs/adr/`](docs/adr/) records the decisions that would be hard to undo.
 
-All commands are run from the root of the project, from a terminal:
+I built it working with AI agents, and those two are what they work from.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm run dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm run build`           | Build your production site to `./dist/`          |
-| `pnpm run preview`         | Preview your build locally, before deploying     |
-| `pnpm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm run astro -- --help` | Get help using the Astro CLI                     |
+## Commands
 
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Command | Action |
+| :--- | :--- |
+| `pnpm install` | Installs dependencies |
+| `pnpm dev` | Starts the dev server at `localhost:4321` |
+| `pnpm build` | Checks the types and builds the site to `./dist/` |
+| `pnpm preview` | Serves the build locally |
+| `pnpm check` | Checks the types and runs the smoke test |
+| `pnpm dither` | Turns a picture into a cover illustration |
+| `pnpm capture` | Takes this README's pictures and video from the build, raw |

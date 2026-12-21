@@ -30,3 +30,6 @@ playwright-report/
 
 # blender backups
 *.blend1
+
+# raw captures for the README (pnpm capture)
+.scratch/readme/
