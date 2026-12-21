@@ -20,7 +20,7 @@ export type CaseMaterial =
   | 'cd_canto'
   | 'cd_cara_lectura';
 
-export interface CasePart {
+interface CasePart {
   /** Centred on the closed Case, front towards +Z, in scene units. */
   geometry: THREE.BufferGeometry;
   material: CaseMaterial;

@@ -44,10 +44,7 @@ function canDraw3D(): boolean {
 async function mount(section: HTMLElement) {
   const covers = [...section.querySelectorAll<HTMLCanvasElement>('canvas[data-cover]')];
   const composed = Promise.all(
-    covers.map(async (canvas) => {
-      await composeCover(canvas, JSON.parse(canvas.dataset.parts!));
-      canvas.dataset.cover = 'ready';
-    }),
+    covers.map((canvas) => composeCover(canvas, JSON.parse(canvas.dataset.parts!))),
   );
   const covered = () => settle('covers');
   void composed.then(covered, covered);

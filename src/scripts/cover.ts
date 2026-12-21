@@ -25,9 +25,9 @@ const LOGO_LEFT = 36;
 const LOGO_MAX_HEIGHT = STRIP_HEIGHT * 0.46;
 const LOGO_MAX_WIDTH = CORNER_BOTTOM - LOGO_LEFT * 2.5;
 // The panel of the Cover illustration: a whole number of the illustration's x4 pixels each way.
-export const PANEL_MARGIN = 20;
-export const PANEL_WIDTH = COVER_WIDTH - PANEL_MARGIN * 2;
-export const PANEL_HEIGHT = 572;
+const PANEL_MARGIN = 20;
+const PANEL_WIDTH = COVER_WIDTH - PANEL_MARGIN * 2;
+const PANEL_HEIGHT = 572;
 const PANEL_TOP = COVER_HEIGHT - PANEL_HEIGHT;
 // The Cover title, between the strip and the panel.
 const TITLE_MARGIN = 30;
@@ -103,24 +103,24 @@ export const DISPLAY_LINE_HEIGHT = 0.92;
 
 /**
  * The text in display type as large as fits the room, on one line or two, and no larger than
- * `room.maxSize`: its lines, its size and the width of its widest line. Of two settings of one
- * size, the one on a single line is taken. `ctx` is left set to that size and tracking.
+ * `room.maxSize`: its lines and its size. Of two settings of one size, the one on a single line
+ * is taken. `ctx` is left set to that size and tracking.
  */
 export function fitDisplay(
   ctx: CanvasRenderingContext2D,
   text: string,
   room: { width: number; height: number; maxSize?: number },
   fontOf: (size: number) => string,
-): { lines: string[]; size: number; width: number } {
+): { lines: string[]; size: number } {
   ctx.font = fontOf(100);
   ctx.letterSpacing = `${100 * DISPLAY_TRACKING}px`;
-  let fit = { lines: [text], size: 0, width: 0 };
+  let fit = { lines: [text], size: 0 };
   for (const lines of settings(text)) {
     const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
     const size = Math.floor(
       Math.min((room.width / widest) * 100, room.height / (lines.length * DISPLAY_LINE_HEIGHT), room.maxSize ?? Infinity),
     );
-    if (size > fit.size) fit = { lines, size, width: (widest * size) / 100 };
+    if (size > fit.size) fit = { lines, size };
   }
   ctx.font = fontOf(fit.size);
   ctx.letterSpacing = `${fit.size * DISPLAY_TRACKING}px`;

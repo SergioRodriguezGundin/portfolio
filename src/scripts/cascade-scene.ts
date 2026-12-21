@@ -13,7 +13,7 @@ import type { CaseMaterial, CaseModel } from './case-model';
 import { MOBILE_QUERY, type CascadeSettings } from './cascade-settings';
 
 /** What is printed for one Case, composed. */
-export interface CasePrint {
+interface CasePrint {
   cover: HTMLCanvasElement;
   /** The sheet with the Back cover and both Spines. */
   backCover: HTMLCanvasElement;
@@ -40,34 +40,24 @@ export interface CascadeScene {
    * rest of the Cascade a whole pane higher, out of sight. In between, the Cascade is that share
    * of the pane's height on its way up, and the front Case alone travels from its place in it to
    * the held pose, over the stretch of the Approach the settings give it. It is drawn exactly
-   * where it is told, with no catching up. The canvas's `data-case` says `held` once the Case has
-   * arrived, and `cascade` again as soon as it sets off back; an open Case closes on its way.
-   * While a Case is out of the Cascade, `data-case-box` says where on the canvas it is drawn, lid
-   * and tray: the left, top, right and bottom of the box around it, in CSS pixels. It is the box
-   * of where the Case stands: the Float is not in it. `data-float` says where the Float has the
-   * front Case at this moment, away from where it stands: how far up, in scene units, how far
-   * leant to one side and how far nodded towards the camera, in degrees, and how many times its
-   * own size. It is `0 0 0 1` while there is no Float, which is while the Case is open.
-   * `data-float-shadow` says where the front Case's Float shadow is drawn, its left, top, right
-   * and bottom in CSS pixels, and how dark it is at its centre, from 0 to 1; there is no such
-   * attribute while it has none.
+   * where it is told, with no catching up. The Case is held once it has arrived, and in the
+   * Cascade again as soon as it sets off back; an open Case closes on its way.
    */
   approach(progress: number): void;
   /**
    * Turns the Held Case by a drag of this many pixels to the right and downwards: freely about
-   * the vertical axis, and up to a limit of tilt. It stays as it is left. The canvas's
-   * `data-turn` says how it is turned, in degrees: about the vertical axis, then of tilt.
+   * the vertical axis, and up to a limit of tilt. It stays as it is left.
    */
   turn(right: number, down: number): void;
   /**
    * Opens the Held Case like a book: it comes to the front if it was left turned, then makes one
-   * full turn while its lid opens. `data-case` says `open` once the opening has ended. Asked
-   * while the Case is closing, it reverses the closing from where it is.
+   * full turn while its lid opens. Asked while the Case is closing, it reverses the closing
+   * from where it is.
    */
   open(): void;
   /**
-   * Closes the Held Case; `data-case` says `held` again once it is closed. Asked during the
-   * opening, it is kept, and the Case closes when the opening ends.
+   * Closes the Held Case. Asked during the opening, it is kept, and the Case closes when the
+   * opening ends.
    */
   close(): void;
   /**
@@ -591,7 +581,6 @@ export function createCascadeScene(
    */
   function stickOn(index: number) {
     stickers.value = bare;
-    delete canvas.dataset.discStickers;
     if (mobile.matches) return;
     let composed = discStickers.get(index);
     if (!composed) {
@@ -614,7 +603,6 @@ export function createCascadeScene(
         // The interior may have moved on to another Case in the meantime.
         if (lifted !== index) return;
         stickers.value = texture;
-        canvas.dataset.discStickers = String(index);
         wake();
       },
       // Without its Disc stickers, the Disc face stays bare.
@@ -666,16 +654,12 @@ export function createCascadeScene(
   // The relief under way: the Case that is leaving, how it was left turned, where it set off
   // from, in pane widths to the right of the held pose, and how far through the relief is.
   let relief: { leaving: number; yaw: number; tilt: number; from: number; through: number } | undefined;
-  canvas.dataset.case = 'cascade';
-  /** Has the Case that is out of the Cascade turned this way, as far as its tilt goes, and says so in `data-turn`. */
+  /** Has the Case that is out of the Cascade turned this way, as far as its tilt goes. */
   function setTurn(yaw: number, heldTilt: number) {
     const limit = THREE.MathUtils.degToRad(current().held.tiltLimit);
     turned.yaw = yaw;
     turned.tilt = THREE.MathUtils.clamp(heldTilt, -limit, limit);
-    const degrees = (angle: number) => Math.round(THREE.MathUtils.radToDeg(angle));
-    canvas.dataset.turn = `${degrees(turned.yaw)} ${degrees(turned.tilt)}`;
   }
-  setTurn(0, 0);
   /** Takes a Case out of the Cascade, or with no Case, has the one that is out be in it again. */
   function takeOut(index?: number) {
     if (lifted !== undefined) {
@@ -727,8 +711,7 @@ export function createCascadeScene(
     if (lift > 0 && lifted === undefined) takeOut(front);
     if (holding === (lift === 1)) return;
     holding = lift === 1;
-    if (holding) canvas.dataset.case = 'held';
-    else {
+    if (!holding) {
       // It has set off back: it closes on its way, and a relief is over. One that was waiting
       // for the Case to close is not made: the front Case takes its place at once.
       wantOpen = false;
@@ -738,7 +721,6 @@ export function createCascadeScene(
         shut();
         takeOut(front);
       }
-      canvas.dataset.case = 'cascade';
     }
     reportState();
   }
@@ -748,7 +730,6 @@ export function createCascadeScene(
     closeAfterOpening = false;
     openness = 0;
     if (lifted !== undefined) lids[lifted].rotation.y = 0;
-    if (holding) canvas.dataset.case = 'held';
     reportState();
   }
   function state(): CascadeScene['state'] {
@@ -776,7 +757,7 @@ export function createCascadeScene(
   const pose = new THREE.Matrix4();
   const intoCascade = new THREE.Matrix4();
 
-  // Which glass the Cases are drawn with, readable from outside the scene.
+  // Every pane of glass, with its physical material and its fallback.
   const panes: { mesh: THREE.Mesh; physical: THREE.Material; reflections: THREE.Material }[] = [];
   for (const group of [...cases, interior]) {
     group.traverse((part) => {
@@ -787,7 +768,6 @@ export function createCascadeScene(
   }
   function glaze(name: 'physical' | 'reflections') {
     for (const pane of panes) pane.mesh.material = pane[name];
-    canvas.dataset.glass = name;
   }
   glaze('physical');
   // How long the last frames of motion took, in milliseconds, until the glass is settled.
@@ -878,65 +858,6 @@ export function createCascadeScene(
     shadow.visible = darkness > 0.001;
     // With its Case: over the pane while the Case is out of the Cascade.
     shadow.layers.set(index === lifted || index === relief?.leaving ? HELD_LAYER : 0);
-  }
-  /** Says in `data-float-shadow` where a Float shadow is drawn and how dark, or that there is none. */
-  function sayShadow(shadow: THREE.Mesh | undefined) {
-    if (!shadow?.visible) {
-      delete canvas.dataset.floatShadow;
-      return;
-    }
-    const { position: at, scale: sized } = shadow;
-    under.set(at.x - sized.x / 2, at.y + sized.y / 2, at.z).project(camera);
-    const left = ((under.x + 1) / 2) * canvas.clientWidth;
-    const top = ((1 - under.y) / 2) * canvas.clientHeight;
-    under.set(at.x + sized.x / 2, at.y - sized.y / 2, at.z).project(camera);
-    const right = ((under.x + 1) / 2) * canvas.clientWidth;
-    const bottom = ((1 - under.y) / 2) * canvas.clientHeight;
-    const darkness = (shadow.material as THREE.MeshBasicMaterial).opacity;
-    const said = [...[left, top, right, bottom].map((edge) => edge.toFixed(1)), darkness.toFixed(3)].join(' ');
-    if (canvas.dataset.floatShadow !== said) canvas.dataset.floatShadow = said;
-  }
-  /** Says in `data-float` where the Float has the front Case, which has this much of it. */
-  function sayFloat(strength: number) {
-    const said = [
-      afloat.rise * strength,
-      THREE.MathUtils.radToDeg(afloat.lean * strength),
-      THREE.MathUtils.radToDeg(afloat.nod * strength),
-      1 + afloat.swell * strength,
-    ]
-      // Without the sign of a nought.
-      .map((value) => Number(value.toFixed(4)) + 0)
-      .join(' ');
-    if (canvas.dataset.float !== said) canvas.dataset.float = said;
-  }
-
-  const corner = new THREE.Vector3();
-  /** Says in `data-case-box` where on the canvas a Case is about to be drawn, lid and tray. */
-  function sayBox(group: THREE.Group) {
-    camera.updateMatrixWorld();
-    cascade.updateMatrixWorld(true);
-    let left = Infinity;
-    let top = Infinity;
-    let right = -Infinity;
-    let bottom = -Infinity;
-    group.traverse((part) => {
-      if (!(part instanceof THREE.Mesh) || !part.visible) return;
-      if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
-      const { min, max } = part.geometry.boundingBox as THREE.Box3;
-      for (let i = 0; i < 8; i++) {
-        corner
-          .set(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z)
-          .applyMatrix4(part.matrixWorld)
-          .project(camera);
-        const x = ((corner.x + 1) / 2) * canvas.clientWidth;
-        const y = ((1 - corner.y) / 2) * canvas.clientHeight;
-        left = Math.min(left, x);
-        right = Math.max(right, x);
-        top = Math.min(top, y);
-        bottom = Math.max(bottom, y);
-      }
-    });
-    canvas.dataset.caseBox = [left, top, right, bottom].map(Math.round).join(' ');
   }
 
   function draw() {
@@ -1043,16 +964,13 @@ export function createCascadeScene(
         .compose(position, facing, scale)
         .premultiply(intoCascade)
         .decompose(group.position, group.quaternion, group.scale);
-      sayBox(group);
       castShadow(lifted, position, facing, scale, out);
       setAfloat(floats[lifted], position, facing, scale);
       pose
         .compose(position, facing, scale)
         .premultiply(intoCascade)
         .decompose(group.position, group.quaternion, group.scale);
-    } else delete canvas.dataset.caseBox;
-    sayFloat(floats[Math.round(target)] ?? 0);
-    sayShadow(shadows[Math.round(target)]);
+    }
     // The Cascade goes up with the page: it is drawn through a window on the scene that is as
     // far down as the Approach has got, so it leaves by the top exactly as the page would take
     // it. At the end of the Approach none of it is left on the pane, and it is not drawn.
@@ -1140,10 +1058,7 @@ export function createCascadeScene(
         setTurn(0, 0);
         openness = Math.min(1, openness + elapsed / openTime);
       }
-      if (state() === 'open') {
-        canvas.dataset.case = 'open';
-        if (closeAfterOpening) wantOpen = closeAfterOpening = false;
-      } else if (state() === 'held') canvas.dataset.case = 'held';
+      if (state() === 'open' && closeAfterOpening) wantOpen = closeAfterOpening = false;
       reportState();
     }
     draw();
