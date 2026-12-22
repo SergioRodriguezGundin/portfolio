@@ -33,7 +33,7 @@
 }
 
 /* On a narrow screen, the same Passage with less scale. */
-@media (max-width: 767px) {
+@media (width < 768px) {
   :root {
     --passage-near-grow: 1.8;
     --passage-mid-grow: 1.45;

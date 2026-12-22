@@ -6,7 +6,11 @@
 
 **Status:** ready-for-agent
 
-- [ ] At any width, fractional ones included, exactly one of the two layouts applies.
-- [ ] The script's narrow-screen check and the stylesheets agree on the same boundary.
-- [ ] The Passage and the Connect ring's stepping aside use the same boundary.
-- [ ] Looked at in the browser at 767px, 768px and at a zoom that gives a width between them.
+- [x] At any width, fractional ones included, exactly one of the two layouts applies.
+- [x] The script's narrow-screen check and the stylesheets agree on the same boundary.
+- [x] The Passage and the Connect ring's stepping aside use the same boundary.
+- [x] Looked at in the browser at 767px, 768px and at a zoom that gives a width between them.
+
+## Comments
+
+**2026-12-22, agent.** The narrow layout is now `(width < 768px)` and the wide one `(width >= 768px)`, in `Journey.astro`, `passage.css` and `MOBILE_QUERY` (which the scene, Journey's script, the settings panel and the Connect ring all read). Looked at in Chromium at 767px, 768px and at a forced device scale of 1.5, 1.25, 1.1 and 1.75, which give widths of 767.2 to 767.45px: there the old pair of queries both fail and the new pair gives exactly the narrow one, and the page looks as it does at 767px. CDP emulation and an iframe both round the width, so only the forced scale shows the gap. Not looked at in Firefox or Safari.
