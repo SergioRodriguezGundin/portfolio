@@ -130,11 +130,16 @@ const STRIPS = [0.64, 0.875, 0.985];
 const STRIP_WIDTH = 0.01;
 const STRIP_LIGHT = 0.4;
 // Whether the Cascade is smooth with physical glass is judged on the device, while the Cascade
-// moves, by the median time of this many frames in a row. Longer than this many milliseconds
-// is not smooth: on a 60 Hz screen, half the frames or more are missing their turn.
-const JUDGED_FRAMES = 30;
+// moves, by the median time of the frames of this many milliseconds of motion: thirty frames on
+// a 60 Hz screen. A slow phone draws few frames in that time, and a change of Active Case is all
+// the motion a touch screen has, so the frames of one change and the next are judged together.
+// Never fewer than this many, so that one long frame alone is no verdict. A median longer than
+// `SMOOTH_FRAME` milliseconds is not smooth: on a 60 Hz screen, half the frames or more are
+// missing their turn.
+const JUDGED_TIME = 500;
+const JUDGED_FRAMES = 5;
 const SMOOTH_FRAME = 25;
-// The fallback glass is then tried over as many frames, and kept only if their median time is
+// The fallback glass is then tried over as much motion, and kept only if its median time is
 // this fraction of the physical glass's or less. Where frames are slow for another reason, such
 // as a browser that halves the frame rate to save battery, the physical glass comes back.
 const WORTH_FALLING_BACK = 0.8;
@@ -777,8 +782,10 @@ export function createCascadeScene(
     for (const pane of panes) pane.mesh.material = pane[name];
   }
   glaze('physical');
-  // How long the last frames of motion took, in milliseconds, until the glass is settled.
+  // How long each frame of motion took since the last verdict, in milliseconds, and how long they
+  // took in all, until the glass is settled.
   let frameTimes: number[] = [];
+  let judgedTime = 0;
   // The median frame time that put the fallback on trial; unset before any trial.
   let slow: number | undefined;
   let settled = false;
@@ -786,9 +793,11 @@ export function createCascadeScene(
   function judge(frameTime: number) {
     if (settled) return;
     frameTimes.push(frameTime);
-    if (frameTimes.length < JUDGED_FRAMES) return;
-    const median = frameTimes.sort((a, b) => a - b)[JUDGED_FRAMES >> 1];
+    judgedTime += frameTime;
+    if (judgedTime < JUDGED_TIME || frameTimes.length < JUDGED_FRAMES) return;
+    const median = frameTimes.sort((a, b) => a - b)[frameTimes.length >> 1];
     frameTimes = [];
+    judgedTime = 0;
     if (slow === undefined) {
       if (median <= SMOOTH_FRAME) return;
       slow = median;
@@ -1026,9 +1035,9 @@ export function createCascadeScene(
     movedThisFrame = false;
     // Only frames between two drawn in motion count: at rest there is only the Float to draw.
     // Nor do frames with a Case out of the Cascade: that Case is drawn a second time, with its
-    // interior, and its frames say nothing of how smooth the Cascade is.
+    // interior, and its frames say nothing of how smooth the Cascade is. The frames that count
+    // need not be in a row: those of one stretch of motion are kept for the next.
     if (inMotion && !resting && lifted === undefined) judge(frameTime);
-    else frameTimes = [];
     inMotion = !resting;
     progress += (target - progress) * Math.min(1, dt * CATCH_UP);
     if (Math.abs(target - progress) < SETTLED) progress = target;
