@@ -54,6 +54,12 @@ export interface CascadeScene {
    */
   approach(progress: number): void;
   /**
+   * Says whether the pane can be seen at all. While it cannot, as under Intro before the Passage
+   * brings it up, the scene rests: no frames run and the Float stands still. What changes it at
+   * once is still drawn, so the pane appears with the scene as it is.
+   */
+  seen(is: boolean): void;
+  /**
    * Turns the Held Case by a drag of this many pixels to the right and downwards: freely about
    * the vertical axis, and up to a limit of tilt. It stays as it is left. The canvas's
    * `data-turn` says how it is turned, in degrees: about the vertical axis, then of tilt.
@@ -632,6 +638,8 @@ export function createCascadeScene(
   let progress: number | undefined;
   // Nothing is drawn while the pane is off screen.
   let visible = false;
+  // No frames run while the pane is on screen but cannot be seen (`seen`).
+  let inSight = true;
   // How far through its cycle the Float is, from 0 to 1: it stands still while the pane is off
   // screen.
   let floated = 0;
@@ -1076,7 +1084,7 @@ export function createCascadeScene(
     }
   }
 
-  // Frames run only while the pane is on screen. The Float never rests, so there they run on,
+  // Frames run only while the pane is on screen and can be seen. The Float never rests, so there they run on,
   // every one of them drawn: at fewer the Float would be seen to step.
   let frame = 0;
   let last = 0;
@@ -1147,10 +1155,10 @@ export function createCascadeScene(
       reportState();
     }
     draw();
-    if (visible) frame = requestAnimationFrame(tick);
+    if (visible && inSight) frame = requestAnimationFrame(tick);
   }
   function wake() {
-    if (frame || !visible) return;
+    if (frame || !visible || !inSight) return;
     inMotion = false;
     last = performance.now();
     frame = requestAnimationFrame(tick);
@@ -1260,6 +1268,11 @@ export function createCascadeScene(
       approached = asked;
       bringOut();
       movedThisFrame = true;
+      wake();
+    },
+    seen(is) {
+      if (is === inSight) return;
+      inSight = is;
       wake();
     },
     turn(right, down) {
