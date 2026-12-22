@@ -4,10 +4,8 @@
     "baseUrl": ".",
     "paths": {
       "@layouts/*": ["src/layouts/*"],
-      "@pages/*": ["src/pages/*"],
       "@components/*": ["src/components/*"],
-      "@styles/*": ["src/styles/*"],
-      "@assets/*": ["public/*"]
+      "@styles/*": ["src/styles/*"]
     },
     "verbatimModuleSyntax": false
   }

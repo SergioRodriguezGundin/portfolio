@@ -30,12 +30,10 @@
       "title": "First steps as Engineer"
     },
     {
-      "title": "Fullstack project",
-      "icon": "thunder"
+      "title": "Fullstack project"
     },
     {
-      "title": "Final Customer",
-      "icon": "hand"
+      "title": "Final Customer"
     }
   ],
   "stack": [
@@ -55,6 +53,5 @@
       "name": "Thymeleaf",
       "icon": "thymeleaf"
     }
-  ],
-  "url": "https://www.webtools.com"
+  ]
 }
