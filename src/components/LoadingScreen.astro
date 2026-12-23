@@ -12,11 +12,13 @@
   if (!(skippable && window.__noLoadingScreen)) {
     const root = document.documentElement;
     root.dataset.loading = '';
-    // Only the page's script takes the screen down, and it says so when it takes it over. If it
-    // has not by then, it is not coming: the screen leaves at a cut and the page is as without it.
-    setTimeout(() => {
+    // Only the page's script takes the screen down, and it says so when it takes it over. The
+    // document is not done until that script has run or failed, however long it takes to arrive:
+    // if it has not taken the screen over by then, it is not coming, and the screen leaves at a
+    // cut and the page is as without it.
+    document.addEventListener('DOMContentLoaded', () => {
       if (root.dataset.loading === '') delete root.dataset.loading;
-    }, 5000);
+    });
   }
 </script>
 
