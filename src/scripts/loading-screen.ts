@@ -49,6 +49,8 @@ function mount(screen: HTMLElement, canvas: HTMLCanvasElement, percentage: HTMLE
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ctx = still ? null : canvas.getContext('2d');
+  // The screen is this script's to take down now: the inline script no longer does it by itself.
+  root.dataset.loading = 'taken';
 
   // Behind the screen the page is out of reach of the keyboard and of assistive technology.
   const behind = [...document.querySelectorAll<HTMLElement>('main, [data-connect-ring]')];

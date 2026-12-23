@@ -61,7 +61,7 @@ export interface CascadeSettings {
 }
 
 /** The viewport is "mobile", and the mobile set applies, below 768px wide. */
-export const MOBILE_QUERY = '(max-width: 767px)';
+export const MOBILE_QUERY = '(width < 768px)';
 
 export const cascadeSettings: CascadeSettings = {
   desktop: {

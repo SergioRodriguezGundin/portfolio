@@ -115,7 +115,7 @@ The Case at the front of the Cascade: the one whose entry is filled in the Index
 _Avoid_: selected card, current slide, selected Case
 
 **Held Case**:
-The Active Case once the Approach has brought it out of the Cascade, to turn and open. There is at most one. Choosing another entry of the Index while a Case is held relieves it: it leaves by the left and the new one arrives from the right, already held.
+The Active Case once the Approach has brought it out of the Cascade, to turn and open. A click on it opens it, and a click anywhere closes it again; a drag turns it. There is at most one. Choosing another entry of the Index while a Case is held relieves it: it leaves by the left and the new one arrives from the right, already held.
 _Avoid_: selected Case, focused Case, zoomed Case, picked-up Case
 
 **Float**:
@@ -143,7 +143,7 @@ The Active Case's project name in display type, in night, standing behind the Ac
 _Avoid_: Name heading, Cover title, watermark, glow, ghost text
 
 **Details card**:
-The block of text beside the Held Case that describes its project: its name, employer, role, period and what was done there, with the button that opens and closes the Case. It is there only once the Approach has ended. On a wide screen it is at the right; on a narrow one it takes the lower half of the screen, under the Held Case, and leaves out the stack and the milestones.
+The block of text beside the Held Case that describes its project: its name, employer, role, period and what was done there. It is there only once the Approach has ended. On a wide screen it is at the right; on a narrow one it takes the lower half of the screen, under the Held Case, and leaves out the stack and the milestones.
 _Avoid_: card (on its own), panel, experience card, drawer, bottom sheet, folded, unfolded
 
 **Disc**:

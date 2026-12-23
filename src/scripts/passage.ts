@@ -4,7 +4,8 @@
 // the progress is written into `--passage-intro` on the root for it, on every scroll.
 //
 // The root's `data-passage` says where the page is: `intro` before the Passage, `moving` during
-// it, `journey` after it. With reduced motion none of this runs and the page is as it was.
+// it, `journey` after it. Until it has arrived, Journey is inert. With reduced motion none of this
+// runs and the page is as it was.
 
 const root = document.documentElement;
 const intro = document.querySelector<HTMLElement>('#intro');
@@ -22,7 +23,14 @@ if (intro && journey && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     if (!drawnByScroll) root.style.setProperty('--passage-intro', progress.toFixed(4));
 
     const where = progress === 0 ? 'intro' : progress === 1 ? 'journey' : 'moving';
-    if (root.dataset.passage !== where) root.dataset.passage = where;
+    if (root.dataset.passage === where) return;
+    root.dataset.passage = where;
+    // Until Journey has arrived it cannot be seen, so nothing in it takes focus, a click or
+    // assistive technology; focus that was in it when the page scrolls back up leaves it.
+    journey.inert = where !== 'journey';
+    if (journey.inert && document.activeElement instanceof HTMLElement && journey.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
   };
 
   window.addEventListener('scroll', update, { passive: true });

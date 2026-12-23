@@ -17,19 +17,13 @@ import {
   type WordTemplate,
 } from './disc-sticker-templates';
 
-export interface DiscStickerParts {
+interface DiscStickerParts {
   /** The project's key ideas: one Disc sticker each. */
   ideas: string[];
   /** Third-party brand colours; a project with one uses it for every ink drawn in colour. */
   colours: string[];
   /** The project's seed: which templates the Disc carries, and where each sits, are worked out from it. */
   seed: number;
-}
-
-/** How an idea's words were set: their size in the image's pixels, and their lines. */
-export interface SetWords {
-  size: number;
-  lines: string[];
 }
 
 // The image, square, over the whole Disc: its centre is the Disc's, and its edge the Disc's edge.
@@ -86,9 +80,9 @@ function breaks(words: string[]): string[][] {
  * Sets the idea in `ink`, as large as it fits in the box, broken into two lines where that makes
  * it larger. Centred, or from the box's left edge.
  */
-function setWords(ctx: Context, idea: string, inks: Inks, ink: string, box: Box, align: 'center' | 'left' = 'center'): SetWords {
+function setWords(ctx: Context, idea: string, inks: Inks, ink: string, box: Box, align: 'center' | 'left' = 'center') {
   ctx.font = `${WORDS_WEIGHT} 100px ${inks.font}`;
-  let best: SetWords = { size: 0, lines: [idea] };
+  let best = { size: 0, lines: [idea] };
   for (const lines of breaks(idea.split(/\s+/).filter(Boolean))) {
     const widest = Math.max(...lines.map((line) => ctx.measureText(line).width / 100));
     const size = Math.min(box.w / widest, box.h / (lines.length * LINE_HEIGHT));
@@ -102,7 +96,6 @@ function setWords(ctx: Context, idea: string, inks: Inks, ink: string, box: Box,
   const top = box.y + (box.h - lineHeight * best.lines.length) / 2;
   const x = align === 'center' ? box.x + box.w / 2 : box.x;
   best.lines.forEach((line, i) => ctx.fillText(line, x, top + lineHeight * (i + 0.5)));
-  return best;
 }
 
 /** Fills the points, moved to (x, y), as one closed shape. */
@@ -128,7 +121,7 @@ function dot(ctx: Context, x: number, y: number, r: number) {
  * Portal: a door ajar, its leaf swung out in colour, with orbits round it, a dashed path rising
  * out of it, stars and dots; the words below. Our own drawing on the lobed outline.
  */
-function drawPortal(ctx: Context, idea: string, w: number, h: number, inks: Inks): SetWords {
+function drawPortal(ctx: Context, idea: string, w: number, h: number, inks: Inks) {
   const X = (x: number) => x * w;
   const Y = (y: number) => y * h;
 
@@ -206,14 +199,14 @@ function drawPortal(ctx: Context, idea: string, w: number, h: number, inks: Inks
   // A short rule in colour, and the words under it.
   ctx.fillStyle = inks.main;
   ctx.fillRect(X(0.36), Y(0.68), X(0.28), h * 0.014);
-  return setWords(ctx, idea, inks, inks.night, { x: X(0.08), y: Y(0.7), w: X(0.84), h: Y(0.25) });
+  setWords(ctx, idea, inks, inks.night, { x: X(0.08), y: Y(0.7), w: X(0.84), h: Y(0.25) });
 }
 
 /**
  * Window: a window with a title bar in colour, inside two crossed orbits with dots and stars; the
  * words inside the window, from its left edge. Our own drawing on the lobed outline.
  */
-function drawWindow(ctx: Context, idea: string, w: number, h: number, inks: Inks): SetWords {
+function drawWindow(ctx: Context, idea: string, w: number, h: number, inks: Inks) {
   const X = (x: number) => x * w;
   const Y = (y: number) => y * h;
 
@@ -257,7 +250,7 @@ function drawWindow(ctx: Context, idea: string, w: number, h: number, inks: Inks
   // A prompt in colour, and the words from the window's left edge.
   ctx.fillStyle = inks.second;
   ctx.fillRect(win.x + w * 0.035, win.y + win.h - h * 0.08, w * 0.06, h * 0.022);
-  return setWords(ctx, idea, inks, inks.night, { x: win.x + w * 0.03, y: win.y + bar + h * 0.04, w: win.w - w * 0.06, h: win.h - bar - h * 0.13 }, 'left');
+  setWords(ctx, idea, inks, inks.night, { x: win.x + w * 0.03, y: win.y + bar + h * 0.04, w: win.w - w * 0.06, h: win.h - bar - h * 0.13 }, 'left');
 }
 
 /**
@@ -265,7 +258,7 @@ function drawWindow(ctx: Context, idea: string, w: number, h: number, inks: Inks
  * rule under them, a globe between two stars, and a night footer. All of it is the design
  * system's shapes; none of it is anyone's emblem.
  */
-function drawPass(ctx: Context, idea: string, w: number, h: number, inks: Inks): SetWords {
+function drawPass(ctx: Context, idea: string, w: number, h: number, inks: Inks) {
   const at = (x: number, y: number, bw: number, bh: number) => ({ x: x * w, y: y * h, w: bw * w, h: bh * h });
 
   // The frame: a night line just inside the cut.
@@ -286,7 +279,7 @@ function drawPass(ctx: Context, idea: string, w: number, h: number, inks: Inks):
   }
 
   // The words, and a rule under them.
-  const words = setWords(ctx, idea, inks, inks.night, at(0.08, 0.22, 0.84, 0.27));
+  setWords(ctx, idea, inks, inks.night, at(0.08, 0.22, 0.84, 0.27));
   const rule = at(0.11, 0.51, 0.78, 0.014);
   ctx.fillStyle = inks.second;
   ctx.fillRect(rule.x, rule.y, rule.w, rule.h);
@@ -326,7 +319,6 @@ function drawPass(ctx: Context, idea: string, w: number, h: number, inks: Inks):
       footer.y,
     );
   }
-  return words;
 }
 
 /**
@@ -334,7 +326,7 @@ function drawPass(ctx: Context, idea: string, w: number, h: number, inks: Inks):
  * underline. No hand lettering: the words are the design system's type, in paper or night,
  * whichever reads better on the band. Our own drawing on the bumpy outline.
  */
-function drawBanner(ctx: Context, idea: string, w: number, h: number, inks: Inks): SetWords {
+function drawBanner(ctx: Context, idea: string, w: number, h: number, inks: Inks) {
   const X = (x: number) => x * w;
   const Y = (y: number) => y * h;
 
@@ -372,9 +364,8 @@ function drawBanner(ctx: Context, idea: string, w: number, h: number, inks: Inks
   ctx.save();
   ctx.translate(X(0.52), Y(0.58));
   ctx.rotate(slant);
-  const words = setWords(ctx, idea, inks, inks.onMain, { x: -X(0.36), y: -Y(0.15), w: X(0.72), h: Y(0.3) });
+  setWords(ctx, idea, inks, inks.onMain, { x: -X(0.36), y: -Y(0.15), w: X(0.72), h: Y(0.3) });
   ctx.restore();
-  return words;
 }
 
 /** The ornaments: a shape in colour and night on the paper of its die-cut. */
@@ -412,7 +403,7 @@ function drawOrnament(ctx: Context, template: Ornament, w: number, h: number, in
 }
 
 /** How each template with words is drawn. */
-const DRAW_WITH_WORDS: Record<WordTemplate, (ctx: Context, idea: string, w: number, h: number, inks: Inks) => SetWords> = {
+const DRAW_WITH_WORDS: Record<WordTemplate, (ctx: Context, idea: string, w: number, h: number, inks: Inks) => void> = {
   portal: drawPortal,
   window: drawWindow,
   pass: drawPass,
@@ -423,7 +414,7 @@ const DRAW_WITH_WORDS: Record<WordTemplate, (ctx: Context, idea: string, w: numb
  * Draws one Disc sticker with the top-left corner of its box at the origin, `w` by `h` pixels: its
  * vinyl cut along the template's outline, then the template's drawing, kept inside the cut.
  */
-function drawDiscSticker(ctx: Context, template: Template, idea: string | undefined, w: number, h: number, inks: Inks): SetWords | undefined {
+function drawDiscSticker(ctx: Context, template: Template, idea: string | undefined, w: number, h: number, inks: Inks) {
   const { outline, w: shapeW } = SHAPES[template];
   const scale = w / shapeW;
   ctx.save();
@@ -435,11 +426,9 @@ function drawDiscSticker(ctx: Context, template: Template, idea: string | undefi
     h / 2,
   );
   ctx.clip();
-  let words: SetWords | undefined;
-  if (template in DRAW_WITH_WORDS) words = DRAW_WITH_WORDS[template as WordTemplate](ctx, idea ?? '', w, h, inks);
+  if (template in DRAW_WITH_WORDS) DRAW_WITH_WORDS[template as WordTemplate](ctx, idea ?? '', w, h, inks);
   else drawOrnament(ctx, template as Ornament, w, h, inks);
   ctx.restore();
-  return words;
 }
 
 /** How light a colour is, as the WCAG's relative luminance. */
@@ -469,14 +458,8 @@ async function inksFor(ctx: Context, colours: string[], words: string): Promise<
   return { paper, night, main, second, onMain, font };
 }
 
-/**
- * Draws the Disc stickers onto `canvas`. Resolves, once it is complete, with the template of each
- * and how its words were set; the page's fonts are awaited first.
- */
-export async function composeDiscStickers(
-  canvas: HTMLCanvasElement,
-  parts: DiscStickerParts,
-): Promise<{ template: Template; words?: SetWords }[]> {
+/** Draws the Disc stickers onto `canvas`. Resolves once it is complete; the page's fonts are awaited first. */
+export async function composeDiscStickers(canvas: HTMLCanvasElement, parts: DiscStickerParts): Promise<void> {
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext('2d')!;
@@ -487,15 +470,14 @@ export async function composeDiscStickers(
   const { words, ornaments } = chooseDiscStickers(parts.seed, ideas.length);
   const templates: Template[] = [...words, ...ornaments];
   const places = placeDiscStickers(parts.seed, templates.map((template) => SHAPES[template].outline), FACE);
-  return templates.map((template, i) => {
+  templates.forEach((template, i) => {
     const { w, h } = SHAPES[template];
     const { x, y, angle } = places[i];
     ctx.save();
     ctx.translate(SIZE / 2 + x * SIZE, SIZE / 2 + y * SIZE);
     ctx.rotate(angle);
     ctx.translate((-w * SIZE) / 2, (-h * SIZE) / 2);
-    const setIdea = drawDiscSticker(ctx, template, ideas[i], w * SIZE, h * SIZE, inks);
+    drawDiscSticker(ctx, template, ideas[i], w * SIZE, h * SIZE, inks);
     ctx.restore();
-    return { template, words: setIdea };
   });
 }

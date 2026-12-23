@@ -15,7 +15,7 @@ import {
   type CoverParts,
 } from './cover';
 
-export interface BackCoverParts extends Pick<CoverParts, 'name' | 'colours'> {
+interface BackCoverParts extends Pick<CoverParts, 'name' | 'colours'> {
   tagline: string;
   /** Addresses of the Screenshots: none, one or two. */
   screenshots: string[];
@@ -25,26 +25,6 @@ export interface BackCoverParts extends Pick<CoverParts, 'name' | 'colours'> {
   stack: { name: string; icon?: string }[];
   /** The Credits line: employer, role and period. */
   credits: string[];
-}
-
-/** Where a part is printed, in the sheet's pixels. */
-export interface Box {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
-/** Where each part of a composed Back cover is; a part that was left out has no box. */
-export interface BackCoverLayout {
-  backCover: Box;
-  tagline: Box;
-  screenshots: Box[];
-  features?: Box;
-  requirementsStrip?: Box;
-  /** One per technology of the stack, in its order. */
-  requirements: Box[];
-  credits?: Box;
 }
 
 // The sheet unfolded, in pixels: 165.6 x 122.6 mm. From left to right, as seen from behind
@@ -74,11 +54,6 @@ const REQUIREMENTS = { top: 752, height: 128, label: 'requires', labelSize: 24, 
 const CREDITS = { middle: 952, size: 26 };
 const LABEL_TRACKING = 0.007;
 
-/** The whole pixels that a part of this place and size covers. */
-function box(left: number, top: number, width: number, height: number): Box {
-  return { left: Math.floor(left), top: Math.floor(top), right: Math.ceil(left + width), bottom: Math.ceil(top + height) };
-}
-
 /** The text broken into lines no wider than `room`, in the font `ctx` is set to. */
 function wrap(ctx: CanvasRenderingContext2D, text: string, room: number): string[] {
   const lines: string[] = [];
@@ -90,8 +65,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, room: number): string
   return lines;
 }
 
-/** Draws the sheet onto `canvas`. Resolves once it is complete, with where each part is; the page's fonts are awaited first. */
-export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCoverParts): Promise<BackCoverLayout> {
+/** Draws the sheet onto `canvas`. Resolves once it is complete; the page's fonts are awaited first. */
+export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCoverParts): Promise<void> {
   const { night, paper, display, sans } = printInks();
   const displayFont = (size: number) => `400 ${size}px ${display}`;
   const sansFont = (size: number, weight = 700) => `${weight} ${size}px ${sans}`;
@@ -114,8 +89,6 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
   ctx.textBaseline = 'middle';
   const brand = parts.colours[0];
   const onBrand = inkOn(brand, night, paper);
-  const backCover = box(SPINE_WIDTH, 0, SHEET_WIDTH - SPINE_WIDTH * 2, SHEET_HEIGHT);
-  const layout: BackCoverLayout = { backCover, tagline: backCover, screenshots: [], requirements: [] };
 
   // The ground: the brand colour.
   ctx.fillStyle = brand;
@@ -123,13 +96,12 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
 
   // Tagline: display type, as large as fits its room on one line or two.
   {
-    const { lines, size, width } = fitDisplay(ctx, parts.tagline, TAGLINE, displayFont);
+    const { lines, size } = fitDisplay(ctx, parts.tagline, TAGLINE, displayFont);
     const lineHeight = size * DISPLAY_LINE_HEIGHT;
     ctx.fillStyle = onBrand;
     for (const [i, line] of lines.entries()) {
       ctx.fillText(line, LEFT, TAGLINE.top + (i + 0.5) * lineHeight + size * OPTICAL_DROP);
     }
-    layout.tagline = box(LEFT, TAGLINE.top, width, lines.length * lineHeight);
   }
 
   // Screenshots: square frames side by side, each with the hard offset shadow. They are real screens of
@@ -142,7 +114,6 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
     // The middle square of the picture fills the frame.
     const side = Math.min(picture.width, picture.height);
     ctx.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, left, MIDDLE_TOP, FRAME, FRAME);
-    layout.screenshots.push(box(left, MIDDLE_TOP, FRAME, FRAME));
   }
 
   // Feature list: beside the Screenshots, or across the whole column when there are none.
@@ -175,14 +146,13 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
       }
       y += size * FEATURE_GAP;
     }
-    layout.features = box(left, MIDDLE_TOP, list.width, list.height);
   }
 
   // Requirements strip: a night band from Spine to Spine, the stack's icons on it in paper.
   if (parts.stack.length) {
     const middle = REQUIREMENTS.top + REQUIREMENTS.height / 2;
     ctx.fillStyle = night;
-    ctx.fillRect(backCover.left, REQUIREMENTS.top, backCover.right - backCover.left, REQUIREMENTS.height);
+    ctx.fillRect(SPINE_WIDTH, REQUIREMENTS.top, SHEET_WIDTH - SPINE_WIDTH * 2, REQUIREMENTS.height);
     ctx.fillStyle = paper;
     ctx.font = sansFont(REQUIREMENTS.labelSize, 500);
     ctx.letterSpacing = `${REQUIREMENTS.labelSize * LABEL_TRACKING}px`;
@@ -206,10 +176,8 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
       const [w, h] = [width * scale, height * scale];
       if (icon) ctx.drawImage(inked(icon, w, h, paper), Math.round(x), Math.round(middle - h / 2));
       else ctx.fillText(tech.name, x, middle);
-      layout.requirements.push(box(x, middle - h / 2, w, h));
       x += w + REQUIREMENTS.gap * scale;
     }
-    layout.requirementsStrip = box(backCover.left, REQUIREMENTS.top, backCover.right - backCover.left, REQUIREMENTS.height);
   }
 
   // Credits line: employer, role and period, at the foot.
@@ -219,8 +187,6 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
     ctx.font = sansFont(CREDITS.size, 500);
     ctx.letterSpacing = `${CREDITS.size * LABEL_TRACKING}px`;
     ctx.fillText(credits.toLowerCase(), LEFT, CREDITS.middle, WIDTH);
-    const width = Math.min(WIDTH, ctx.measureText(credits.toLowerCase()).width);
-    layout.credits = box(LEFT, CREDITS.middle - CREDITS.size, width, CREDITS.size * 2);
   }
 
   // Spines: night, with the name reading top to bottom. Each strip is seen upright from its
@@ -237,6 +203,4 @@ export async function composeBackCover(canvas: HTMLCanvasElement, parts: BackCov
     ctx.fillText(parts.name, 0, SPINE_WIDTH * OPTICAL_DROP, SHEET_HEIGHT - SPINE_MARGIN * 2);
     ctx.restore();
   }
-
-  return layout;
 }
