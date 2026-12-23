@@ -33,7 +33,7 @@
 }
 
 /* On a narrow screen, the same Passage with less scale. */
-@media (max-width: 767px) {
+@media (width < 768px) {
   :root {
     --passage-near-grow: 1.8;
     --passage-mid-grow: 1.45;
@@ -146,7 +146,8 @@ html[data-passage] #journey [data-pane] {
   }
 }
 
-/* Journey takes the pointer only once it has arrived, and Intro only before the Passage. */
+/* Journey takes the pointer only once it has arrived, and Intro only before the Passage. Until
+   then `passage.ts` makes Journey inert too, which keeps focus and assistive technology out. */
 html[data-passage]:not([data-passage='intro']) #intro,
 html[data-passage]:not([data-passage='intro']) #intro [data-layer] > *,
 html[data-passage]:not([data-passage='journey']) #journey {

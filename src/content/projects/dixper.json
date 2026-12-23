@@ -31,12 +31,10 @@
       "title": "Facing challenging projects"
     },
     {
-      "title": "Squad Lead",
-      "icon": "thunder"
+      "title": "Squad Lead"
     },
     {
-      "title": "Tech Startup",
-      "icon": "rocket"
+      "title": "Tech Startup"
     }
   ],
   "stack": [
@@ -68,6 +66,5 @@
       "name": "Firebase",
       "icon": "firebase"
     }
-  ],
-  "url": "https://dixper.gg"
+  ]
 }

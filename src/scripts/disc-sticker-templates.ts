@@ -10,8 +10,8 @@ export type WordTemplate = 'portal' | 'window' | 'pass' | 'banner';
 export type Ornament = 'star' | 'bolt' | 'orbit';
 export type Template = WordTemplate | Ornament;
 
-export const WORD_TEMPLATES: readonly WordTemplate[] = ['portal', 'window', 'pass', 'banner'];
-export const ORNAMENTS: readonly Ornament[] = ['star', 'bolt', 'orbit'];
+const WORD_TEMPLATES: readonly WordTemplate[] = ['portal', 'window', 'pass', 'banner'];
+const ORNAMENTS: readonly Ornament[] = ['star', 'bolt', 'orbit'];
 
 // A Disc has five Disc stickers at most: its ideas, plus ornaments up to five.
 const MAX_DISC_STICKERS = 5;
@@ -37,7 +37,7 @@ export function chooseDiscStickers(seed: number, ideas: number): { words: WordTe
 }
 
 /** A template's size, as fractions of the Disc image's width, and its die-cut outline. */
-export interface Shape {
+interface Shape {
   w: number;
   h: number;
   /** The die-cut outline, centred on the middle of the template's box, as fractions of the image's width. */

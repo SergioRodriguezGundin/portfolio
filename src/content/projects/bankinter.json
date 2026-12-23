@@ -31,12 +31,10 @@
       "title": "Integrating new products"
     },
     {
-      "title": "Angular Projects",
-      "icon": "flame"
+      "title": "Angular Projects"
     },
     {
-      "title": "Agile Team",
-      "icon": "pinned"
+      "title": "Agile Team"
     }
   ],
   "stack": [
@@ -56,6 +54,5 @@
       "name": "Angular",
       "icon": "angular"
     }
-  ],
-  "url": "https://www.bankinter.com"
+  ]
 }

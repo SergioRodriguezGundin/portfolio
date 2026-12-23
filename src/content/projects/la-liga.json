@@ -31,16 +31,13 @@
       "title": "Evolve as Frontend Developer"
     },
     {
-      "title": "+200K users",
-      "icon": "flame"
+      "title": "+200K users"
     },
     {
-      "title": "Agile Team",
-      "icon": "pinned"
+      "title": "Agile Team"
     },
     {
-      "title": "Worldwide audience",
-      "icon": "audience"
+      "title": "Worldwide audience"
     }
   ],
   "stack": [
@@ -68,6 +65,5 @@
       "name": "Amazon Web Services",
       "icon": "aws"
     }
-  ],
-  "url": "https://www.laliga.com"
+  ]
 }

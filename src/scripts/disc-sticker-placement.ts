@@ -6,13 +6,13 @@
 export type Point = readonly [number, number];
 
 /** The Disc face: the band from the Clear ring, `inner` from the Disc's centre, out to the silver rim, `outer`. */
-export interface DiscFace {
+interface DiscFace {
   inner: number;
   outer: number;
 }
 
 /** Where one Disc sticker's outline sits: its origin moved to (x, y) from the Disc's centre, then turned by `angle` radians. */
-export interface Place {
+interface Place {
   x: number;
   y: number;
   angle: number;
@@ -31,7 +31,7 @@ export function seededStream(seed: number): () => number {
 }
 
 /** The outline as it lies on the Disc: turned by `angle`, then moved to (x, y). */
-export function laid(outline: readonly Point[], { x, y, angle }: Place): Point[] {
+function laid(outline: readonly Point[], { x, y, angle }: Place): Point[] {
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   return outline.map(([px, py]) => [x + px * cos - py * sin, y + px * sin + py * cos]);
