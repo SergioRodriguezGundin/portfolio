@@ -3,7 +3,7 @@
 // where the browser cannot draw it), and the Loading screen reads how much of the page is here.
 
 const PARTS = ['display type', 'text type', 'grid', 'portrait', 'covers', 'case model', 'cascade'] as const;
-export type Part = (typeof PARTS)[number];
+type Part = (typeof PARTS)[number];
 
 const here = new Set<Part>();
 

@@ -345,7 +345,7 @@ const projects = (await getCollection('projects'))
 
   /* The Index: a column at the left of the pane, over the scene. It hangs from its top, so an
      entry that unfolds under the pointer stays under it and moves only the entries below. */
-  @media (min-width: 768px) {
+  @media (width >= 768px) {
     .journey[data-cascade] .journey__index {
       position: absolute;
       left: calc(var(--stage-gutter) + var(--space-12));
@@ -410,7 +410,7 @@ const projects = (await getCollection('projects'))
   .journey__index-more-in > :first-child { margin-top: var(--space-1); }
 
   /* Below 768px, the same width at which the scene takes its mobile settings. */
-  @media (max-width: 767px) {
+  @media (width < 768px) {
     /* The Case is nearly as wide as the screen, so the Backdrop name stands lower than it and
        shows under its foot, larger, and a title of several words takes a line for each. */
     .journey[data-cascade] .journey__backdrop {

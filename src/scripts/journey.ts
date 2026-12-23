@@ -27,7 +27,8 @@ type Scene = import('./cascade-scene').CascadeScene;
 
 /**
  * Whether Journey has arrived: always, unless the Passage into it is on (`passage.ts`) and the
- * page is before its end. Until then the section answers neither the pointer nor the keyboard.
+ * page is before its end. Until then the section answers neither the pointer nor the keyboard,
+ * and is inert.
  */
 function arrived(): boolean {
   const { passage } = document.documentElement.dataset;
@@ -43,10 +44,7 @@ function canDraw3D(): boolean {
 async function mount(section: HTMLElement) {
   const covers = [...section.querySelectorAll<HTMLCanvasElement>('canvas[data-cover]')];
   const composed = Promise.all(
-    covers.map(async (canvas) => {
-      await composeCover(canvas, JSON.parse(canvas.dataset.parts!));
-      canvas.dataset.cover = 'ready';
-    }),
+    covers.map((canvas) => composeCover(canvas, JSON.parse(canvas.dataset.parts!))),
   );
   const covered = () => settle('covers');
   void composed.then(covered, covered);
@@ -111,7 +109,8 @@ async function mount(section: HTMLElement) {
       // The Details card is there only while the Case is held (`data-held`).
       section.toggleAttribute('data-held', state !== 'cascade');
     });
-  } catch {
+  } catch (error) {
+    console.error('Journey: the Cascade could not be built, so the list stays.', error);
     delete section.dataset.cascade;
     return;
   }

@@ -239,7 +239,6 @@ function mount(canvas: HTMLCanvasElement) {
         }
       }
     }
-    canvas.dataset.grid = 'ready';
     settle('grid');
   };
 
