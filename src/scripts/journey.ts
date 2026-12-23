@@ -356,14 +356,29 @@ async function mount(section: HTMLElement) {
     scene.approach(through);
     pane.style.setProperty('--approached', String(through));
   };
+  // Until the Passage brings the pane up it is on screen, under Intro, and cannot be seen: the
+  // scene rests until it can. The pane appears at its own point of the Passage (`passage.css`),
+  // and how far through the Passage the page is, is worked out as `passage.ts` does. The pane's
+  // opacity is not asked: where the scroll draws the Passage, it is a frame behind the scroll.
+  const intro = document.querySelector<HTMLElement>('#intro');
+  const appearsAt = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--passage-journey-from')) || 0;
+  const sight = () => {
+    if (!intro || document.documentElement.dataset.passage === undefined) return scene.seen(true);
+    scene.seen(1 + scrolledInto() / intro.offsetHeight > appearsAt);
+  };
   window.addEventListener('scroll', () => {
     scene.close();
     approach();
+    sight();
   }, { passive: true });
-  window.addEventListener('resize', approach);
+  window.addEventListener('resize', () => {
+    approach();
+    sight();
+  });
   // On arrival the most recent project is the Active Case.
   choose(0);
   approach();
+  sight();
 
   // The settings panel: in a development build only, and only when the address asks for it
   // (`?settings`). The condition is false at build time, so a production build drops the panel's code.
